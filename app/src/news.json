@@ -1521,5 +1521,96 @@
         "said": "在 Windows 上，開機後複製的第一項內容現在也會儲存，除非磁碟過於忙碌。在 Mac 上快速連續複製不再導致 CoPanda 關閉；辨識較慢的圖片現在也能透過其中的文字找到。"
       }
     ]
+  },
+  {
+    "version": "3.18.0",
+    "es": [
+      {
+        "title": "Abre CoPanda otra vez y elige",
+        "said": "Si ya está en marcha, la ventana que aparece te lleva a tu historial o a los ajustes."
+      },
+      {
+        "title": "Pega aunque tardes en soltar las teclas",
+        "said": "Mantener el atajo un momento de más ya no pierde el pegado en Mac ni escribe letras sueltas en Windows."
+      },
+      {
+        "title": "Ventanas de administrador en Windows",
+        "said": "Windows no deja que CoPanda pegue en ellas. Ahora te lo dice y te devuelve el teclado, para que pegues con Ctrl+V."
+      },
+      {
+        "title": "«Pegar como» respeta lo que copiaste",
+        "said": "Los números de un JSON, el código con comentarios y el texto tachado llegan como estaban."
+      },
+      {
+        "title": "Imágenes que se ven bien",
+        "said": "En Mac, una imagen copiada como archivo ya se ve en su tarjeta. Las fotos salen derechas, también en Windows."
+      }
+    ],
+    "en": [
+      {
+        "title": "Open CoPanda again and choose",
+        "said": "If it is already running, the window that appears takes you to your history or the settings."
+      },
+      {
+        "title": "Paste even if you let go of the keys late",
+        "said": "Holding the shortcut a moment too long no longer loses the paste on a Mac, nor types stray letters on Windows."
+      },
+      {
+        "title": "Administrator windows on Windows",
+        "said": "Windows does not let CoPanda paste into them. Now it tells you and gives you the keyboard back, so you can paste with Ctrl+V."
+      },
+      {
+        "title": "“Paste as” keeps what you copied",
+        "said": "The numbers in a JSON, code with comments and struck text arrive as they were."
+      },
+      {
+        "title": "Pictures that look right",
+        "said": "On a Mac, an image copied as a file now shows on its card. Photos are the right way up, on Windows too."
+      }
+    ],
+    "zh": [
+      {
+        "title": "再次打开 CoPanda，直接选择",
+        "said": "如果它已在运行，出现的窗口会带你前往历史记录或设置。"
+      },
+      {
+        "title": "松开按键慢一点也能粘贴",
+        "said": "快捷键多按住一会儿，在 Mac 上不再丢失粘贴，在 Windows 上也不再输入多余的字母。"
+      },
+      {
+        "title": "Windows 上的管理员窗口",
+        "said": "Windows 不允许 CoPanda 向这类窗口粘贴。现在它会告诉你，并把键盘交还给你，你可以用 Ctrl+V 粘贴。"
+      },
+      {
+        "title": "“选择粘贴格式”保留你复制的内容",
+        "said": "JSON 中的数字、带注释的代码和带删除线的文字都会保持原样。"
+      },
+      {
+        "title": "图片显示正确",
+        "said": "在 Mac 上，以文件形式复制的图片现在会显示在卡片上。照片方向也正确了，Windows 上同样如此。"
+      }
+    ],
+    "zhHant": [
+      {
+        "title": "再次打開 CoPanda，直接選擇",
+        "said": "如果它已在執行，出現的視窗會帶你前往歷史紀錄或設定。"
+      },
+      {
+        "title": "放開按鍵慢一點也能貼上",
+        "said": "快速鍵多按住一會兒，在 Mac 上不再遺失貼上，在 Windows 上也不再輸入多餘的字母。"
+      },
+      {
+        "title": "Windows 上的管理員視窗",
+        "said": "Windows 不允許 CoPanda 向這類視窗貼上。現在它會告訴你，並把鍵盤交還給你，你可以用 Ctrl+V 貼上。"
+      },
+      {
+        "title": "「選擇貼上格式」保留你複製的內容",
+        "said": "JSON 中的數字、帶註解的程式碼和帶刪除線的文字都會保持原樣。"
+      },
+      {
+        "title": "圖片顯示正確",
+        "said": "在 Mac 上，以檔案形式複製的圖片現在會顯示在卡片上。照片方向也正確了，Windows 上同樣如此。"
+      }
+    ]
   }
 ]
