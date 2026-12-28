@@ -1,7 +1,8 @@
 use crate::note::note;
 use cp_config::Config;
 use std::collections::HashMap;
-use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Manager, Runtime};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
@@ -140,19 +141,55 @@ pub fn bind<R: Runtime>(app: &AppHandle<R>, role: Role, said: &str) -> Result<()
         .parse()
         .map_err(|_| format!("«{said}» is not a combination the system understands"))?;
     let handle = app.clone();
+    let down = Down::default();
     app.global_shortcut()
-        .on_shortcut(wanted, move |_app, _shortcut, event| {
-            if event.state() == ShortcutState::Pressed {
+        .on_shortcut(wanted, move |_app, _shortcut, event| match event.state() {
+            ShortcutState::Pressed if down.again() => {}
+            ShortcutState::Pressed => {
+                let_go_with_its_keys(&down);
                 if role.masks_the_menu() {
                     unmenued();
                 }
                 role.answer(&handle);
             }
+            ShortcutState::Released => down.let_go(),
         })
         .map_err(|why| format!("the system would not give up «{said}»: {why}"))?;
     remember(app, role, Some(said));
     Ok(())
 }
+
+// Windows repeats a held shortcut, for all its MOD_NOREPEAT, once a mask is typed over it
+#[derive(Clone, Default)]
+struct Down(Arc<AtomicBool>);
+
+impl Down {
+    fn again(&self) -> bool {
+        cfg!(windows) && self.0.swap(true, Ordering::Relaxed)
+    }
+
+    fn let_go(&self) {
+        self.0.store(false, Ordering::Relaxed);
+    }
+}
+
+// the release the system tells comes late enough to swallow a quick second press
+#[cfg(windows)]
+fn let_go_with_its_keys(down: &Down) {
+    let (down, mut keys) = (down.clone(), cp_win_sys::keystroke::keys_down());
+    if keys.is_empty() {
+        return;
+    }
+    std::thread::spawn(move || {
+        while cp_win_sys::keystroke::still_down(&mut keys) {
+            std::thread::sleep(cp_core::paste::KEYS_LOOKED_AT);
+        }
+        down.let_go();
+    });
+}
+
+#[cfg(not(windows))]
+fn let_go_with_its_keys(_down: &Down) {}
 
 fn unmenued() {
     #[cfg(windows)]

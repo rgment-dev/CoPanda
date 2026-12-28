@@ -1,5 +1,8 @@
 use cp_core::destination::Destination;
-use cp_core::paste::{Attempt, Failure, Focus, Next, ORDER, Phase, Route, SETTLE, route_for};
+use cp_core::paste::{
+    Attempt, Failure, Focus, Held, KEYS_LOOKED_AT, LettingGo, Next, ORDER, Phase, Route, SETTLE,
+    route_for,
+};
 use cp_mac_sys::frontmost;
 use cp_mac_sys::keyboard::{self, QWERTY_V};
 use cp_mac_sys::keystroke::{self, Keystroke};
@@ -7,13 +10,11 @@ use cp_mac_sys::menu;
 use cp_mac_sys::permissions::Readiness;
 use std::time::{Duration, Instant};
 
-pub const KEYS_LET_GO: Duration = Duration::from_millis(120);
-pub const KEYS_LOOKED_AT: Duration = Duration::from_millis(4);
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Outcome {
     Sent {
-        took: std::time::Duration,
+        took: Duration,
+        waited: Duration,
         via: Route,
     },
     Degraded(Failure),
@@ -55,16 +56,30 @@ impl Paster {
             return Err(Outcome::Degraded(Failure::SendDenied));
         };
         hide_panel();
-        Ok(Pasting::new(route, target, Instant::now()))
+        Ok(Pasting::new(
+            route,
+            target,
+            keystroke::keys_down(),
+            Instant::now(),
+        ))
     }
 
     pub fn advance(&self, pasting: &mut Pasting) -> Advance {
         let pid = pasting.target.pid;
         let front = frontmost::frontmost().map(|(front, _)| front);
+        let modifiers = keystroke::modifiers_still_held();
+        if modifiers {
+            // a key pressed along with them is the shortcut again
+            pasting.keys_down = keystroke::keys_down();
+        }
+        let held = Held {
+            modifiers,
+            keys: keystroke::still_down(&mut pasting.keys_down),
+        };
         let step = pasting.next(
             frontmost::is_alive(pid),
             focus_from(front, pid),
-            keystroke::modifiers_still_held(),
+            held,
             Instant::now(),
         );
         match step {
@@ -90,6 +105,7 @@ impl Paster {
         if sent {
             Outcome::Sent {
                 took: pasting.started.elapsed(),
+                waited: pasting.letting_go.waited(),
                 via: route,
             }
         } else {
@@ -119,22 +135,24 @@ pub struct Pasting {
     started: Instant,
     attempt: Attempt,
     raised: bool,
-    keys_since: Option<Instant>,
+    keys_down: Vec<u16>,
+    letting_go: LettingGo,
 }
 
 impl Pasting {
-    pub fn new(route: Route, target: Destination, now: Instant) -> Self {
+    pub fn new(route: Route, target: Destination, keys_down: Vec<u16>, now: Instant) -> Self {
         Self {
             route,
             target,
             started: now,
             attempt: Attempt::default(),
             raised: false,
-            keys_since: None,
+            keys_down,
+            letting_go: LettingGo::default(),
         }
     }
 
-    pub fn next(&mut self, alive: bool, focus: Focus, keys_held: bool, now: Instant) -> Step {
+    pub fn next(&mut self, alive: bool, focus: Focus, held: Held, now: Instant) -> Step {
         if !alive {
             return Step::Stop(Failure::TargetGone);
         }
@@ -145,8 +163,7 @@ impl Pasting {
             self.raised = true;
             return Step::Raise;
         }
-        let since = *self.keys_since.get_or_insert(now);
-        if keys_held && now.duration_since(since) < KEYS_LET_GO {
+        if self.letting_go.goes_on(held, now) {
             return Step::Wait(KEYS_LOOKED_AT);
         }
         Step::Send

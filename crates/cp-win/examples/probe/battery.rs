@@ -967,7 +967,7 @@ fn main() -> std::process::ExitCode {
             }
             let seen = frontmost::target_for(target.window());
             match paste_into(&seen, || {}) {
-                Outcome::Sent { took } => println!("            sent in {took:?}"),
+                Outcome::Sent { took, .. } => println!("            sent in {took:?}"),
                 Outcome::Degraded(why) => return Err(format!("degraded to {why:?}")),
             }
             target.pump(std::time::Duration::from_millis(400));

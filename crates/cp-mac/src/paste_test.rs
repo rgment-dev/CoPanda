@@ -1,4 +1,5 @@
 use super::*;
+use cp_core::paste::{KEYS_LET_GO, MODIFIERS_LET_GO};
 use std::time::{Duration, Instant};
 
 fn ready(can_post: bool, accessibility: bool, secure_input: bool) -> Readiness {
@@ -65,20 +66,33 @@ fn somewhere() -> Destination {
 
 fn fresh(route: Route) -> (Pasting, Instant) {
     let now = Instant::now();
-    (Pasting::new(route, somewhere(), now), now)
+    (Pasting::new(route, somewhere(), Vec::new(), now), now)
 }
+
+const FREE: Held = Held {
+    modifiers: false,
+    keys: false,
+};
+const MODIFIERS: Held = Held {
+    modifiers: true,
+    keys: false,
+};
+const KEYS: Held = Held {
+    modifiers: false,
+    keys: true,
+};
 
 #[test]
 fn a_target_already_in_front_with_no_keys_held_is_pasted_at_once() {
     let (mut pasting, now) = fresh(Route::Keystroke);
-    assert_eq!(pasting.next(true, Focus::OnTarget, false, now), Step::Send);
+    assert_eq!(pasting.next(true, Focus::OnTarget, FREE, now), Step::Send);
 }
 
 #[test]
 fn a_target_that_is_gone_stops_the_paste_before_anything_else() {
     let (mut pasting, now) = fresh(Route::Keystroke);
     assert_eq!(
-        pasting.next(false, Focus::OnTarget, false, now),
+        pasting.next(false, Focus::OnTarget, FREE, now),
         Step::Stop(Failure::TargetGone)
     );
 }
@@ -86,12 +100,9 @@ fn a_target_that_is_gone_stops_the_paste_before_anything_else() {
 #[test]
 fn a_target_that_dies_while_being_raised_is_reported_as_gone() {
     let (mut pasting, now) = fresh(Route::Keystroke);
+    assert_eq!(pasting.next(true, Focus::Elsewhere, FREE, now), Step::Raise);
     assert_eq!(
-        pasting.next(true, Focus::Elsewhere, false, now),
-        Step::Raise
-    );
-    assert_eq!(
-        pasting.next(false, Focus::Elsewhere, false, now),
+        pasting.next(false, Focus::Elsewhere, FREE, now),
         Step::Stop(Failure::TargetGone)
     );
 }
@@ -99,30 +110,21 @@ fn a_target_that_dies_while_being_raised_is_reported_as_gone() {
 #[test]
 fn a_target_behind_another_app_is_raised_first() {
     let (mut pasting, now) = fresh(Route::Keystroke);
-    assert_eq!(
-        pasting.next(true, Focus::Elsewhere, false, now),
-        Step::Raise
-    );
+    assert_eq!(pasting.next(true, Focus::Elsewhere, FREE, now), Step::Raise);
 }
 
 #[test]
 fn not_knowing_who_is_in_front_is_treated_as_not_being_there() {
     let (mut pasting, now) = fresh(Route::Keystroke);
-    assert_eq!(pasting.next(true, Focus::Unknown, false, now), Step::Raise);
+    assert_eq!(pasting.next(true, Focus::Unknown, FREE, now), Step::Raise);
 }
 
 #[test]
 fn once_the_target_comes_forward_the_paste_goes_out() {
     let (mut pasting, now) = fresh(Route::Keystroke);
-    assert_eq!(
-        pasting.next(true, Focus::Elsewhere, false, now),
-        Step::Raise
-    );
-    assert_eq!(
-        pasting.next(true, Focus::Elsewhere, false, now),
-        Step::Raise
-    );
-    assert_eq!(pasting.next(true, Focus::OnTarget, false, now), Step::Send);
+    assert_eq!(pasting.next(true, Focus::Elsewhere, FREE, now), Step::Raise);
+    assert_eq!(pasting.next(true, Focus::Elsewhere, FREE, now), Step::Raise);
+    assert_eq!(pasting.next(true, Focus::OnTarget, FREE, now), Step::Send);
 }
 
 #[test]
@@ -130,7 +132,7 @@ fn a_target_that_never_comes_forward_gives_up_after_every_retry() {
     let (mut pasting, now) = fresh(Route::Keystroke);
     let mut raised = 0;
     loop {
-        match pasting.next(true, Focus::Elsewhere, false, now) {
+        match pasting.next(true, Focus::Elsewhere, FREE, now) {
             Step::Raise => raised += 1,
             Step::Stop(why) => {
                 assert_eq!(why, Failure::ForegroundTimeout);
@@ -146,14 +148,14 @@ fn a_target_that_never_comes_forward_gives_up_after_every_retry() {
 #[test]
 fn the_first_raise_is_free_and_does_not_spend_a_retry() {
     let (mut once, now) = fresh(Route::Keystroke);
-    once.next(true, Focus::Elsewhere, false, now);
+    once.next(true, Focus::Elsewhere, FREE, now);
     let (mut never, _) = fresh(Route::Keystroke);
     let mut left_once = 0;
-    while once.next(true, Focus::Elsewhere, false, now) == Step::Raise {
+    while once.next(true, Focus::Elsewhere, FREE, now) == Step::Raise {
         left_once += 1;
     }
     let mut left_never = 0;
-    while never.next(true, Focus::Elsewhere, false, now) == Step::Raise {
+    while never.next(true, Focus::Elsewhere, FREE, now) == Step::Raise {
         left_never += 1;
     }
     assert_eq!(left_never, left_once + 1);
@@ -163,12 +165,12 @@ fn the_first_raise_is_free_and_does_not_spend_a_retry() {
 fn held_modifiers_are_waited_for_in_short_looks() {
     let (mut pasting, now) = fresh(Route::Keystroke);
     assert_eq!(
-        pasting.next(true, Focus::OnTarget, true, now),
+        pasting.next(true, Focus::OnTarget, MODIFIERS, now),
         Step::Wait(KEYS_LOOKED_AT)
     );
     let later = now + KEYS_LOOKED_AT;
     assert_eq!(
-        pasting.next(true, Focus::OnTarget, true, later),
+        pasting.next(true, Focus::OnTarget, MODIFIERS, later),
         Step::Wait(KEYS_LOOKED_AT)
     );
 }
@@ -176,9 +178,9 @@ fn held_modifiers_are_waited_for_in_short_looks() {
 #[test]
 fn letting_go_of_the_modifiers_sends_the_paste() {
     let (mut pasting, now) = fresh(Route::Keystroke);
-    pasting.next(true, Focus::OnTarget, true, now);
+    pasting.next(true, Focus::OnTarget, MODIFIERS, now);
     assert_eq!(
-        pasting.next(true, Focus::OnTarget, false, now + KEYS_LOOKED_AT),
+        pasting.next(true, Focus::OnTarget, FREE, now + KEYS_LOOKED_AT),
         Step::Send
     );
 }
@@ -186,20 +188,57 @@ fn letting_go_of_the_modifiers_sends_the_paste() {
 #[test]
 fn modifiers_held_too_long_do_not_hold_the_paste_forever() {
     let (mut pasting, now) = fresh(Route::Keystroke);
-    pasting.next(true, Focus::OnTarget, true, now);
+    pasting.next(true, Focus::OnTarget, MODIFIERS, now);
     assert_eq!(
-        pasting.next(true, Focus::OnTarget, true, now + KEYS_LET_GO),
+        pasting.next(true, Focus::OnTarget, MODIFIERS, now + MODIFIERS_LET_GO),
         Step::Send
+    );
+}
+
+#[test]
+fn the_key_of_the_shortcut_holds_the_paste_until_it_is_let_go() {
+    let (mut pasting, now) = fresh(Route::Keystroke);
+    pasting.next(true, Focus::OnTarget, KEYS, now);
+    let later = now + Duration::from_secs(2);
+    assert_eq!(
+        pasting.next(true, Focus::OnTarget, KEYS, later),
+        Step::Wait(KEYS_LOOKED_AT),
+        "macOS drops the V that is posted while the V of the shortcut is down"
+    );
+    assert_eq!(
+        pasting.next(true, Focus::OnTarget, FREE, later + KEYS_LOOKED_AT),
+        Step::Send
+    );
+    assert_eq!(pasting.letting_go.waited(), Duration::from_millis(2_004));
+}
+
+#[test]
+fn a_key_that_never_comes_up_does_not_hold_the_paste_forever() {
+    let (mut pasting, now) = fresh(Route::Keystroke);
+    pasting.next(true, Focus::OnTarget, KEYS, now);
+    assert_eq!(
+        pasting.next(true, Focus::OnTarget, KEYS, now + KEYS_LET_GO),
+        Step::Send
+    );
+}
+
+#[test]
+fn a_target_that_dies_while_a_key_is_held_stops_the_paste() {
+    let (mut pasting, now) = fresh(Route::Keystroke);
+    pasting.next(true, Focus::OnTarget, KEYS, now);
+    assert_eq!(
+        pasting.next(false, Focus::Unknown, KEYS, now + KEYS_LOOKED_AT),
+        Step::Stop(Failure::TargetGone)
     );
 }
 
 #[test]
 fn the_wait_for_the_keys_counts_from_when_the_target_came_forward() {
     let (mut pasting, now) = fresh(Route::Keystroke);
-    pasting.next(true, Focus::Elsewhere, true, now);
-    let forward = now + KEYS_LET_GO * 2;
+    pasting.next(true, Focus::Elsewhere, MODIFIERS, now);
+    let forward = now + MODIFIERS_LET_GO * 2;
     assert_eq!(
-        pasting.next(true, Focus::OnTarget, true, forward),
+        pasting.next(true, Focus::OnTarget, MODIFIERS, forward),
         Step::Wait(KEYS_LOOKED_AT)
     );
 }
@@ -208,7 +247,7 @@ fn the_wait_for_the_keys_counts_from_when_the_target_came_forward() {
 fn a_paste_through_the_menu_ignores_held_keys_only_after_the_same_wait() {
     let (mut pasting, now) = fresh(Route::Menu);
     assert_eq!(
-        pasting.next(true, Focus::OnTarget, true, now),
+        pasting.next(true, Focus::OnTarget, MODIFIERS, now),
         Step::Wait(KEYS_LOOKED_AT)
     );
 }
@@ -260,13 +299,13 @@ fn the_app_in_front_is_told_apart_from_the_target() {
 
 #[test]
 fn looking_at_the_keys_is_much_shorter_than_waiting_for_them() {
-    assert!(KEYS_LOOKED_AT * 10 <= KEYS_LET_GO);
+    assert!(KEYS_LOOKED_AT * 10 <= MODIFIERS_LET_GO);
 }
 
 #[test]
-fn the_longest_paste_still_ends_within_a_second() {
+fn with_no_key_held_the_longest_paste_still_ends_within_a_second() {
     let raises = u32::from(cp_core::paste::RACE_RETRIES) + 1;
-    assert!(SETTLE * raises + KEYS_LET_GO < Duration::from_secs(1));
+    assert!(SETTLE * raises < Duration::from_secs(1));
 }
 
 #[test]

@@ -4,6 +4,7 @@ use cp_core::paste::Failure;
 use cp_core::paste_as::Content;
 use raw_window_handle::RawWindowHandle;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 pub use platform::{
     BUBBLE_DRESSED_FIRST, BUBBLE_FILLS_WINDOW, BUBBLE_MADE_EARLY, BUBBLE_TAKES_KEYS, Dragged,
@@ -13,10 +14,10 @@ pub use platform::{
     clock_hours, content_of, copied_from, double_click, drag_out, dress, files_in, forward, front,
     front_now, ground, hand_back, holds_front, host, in_front, is_screen_capture, keep_awake,
     kept_at, keys_with_another_of_ours, kind_of_files, left_in_the_cloud, marked_late_since,
-    media_of, narrowed, ocr_available, on_foreground, open_link, open_path, ours_up_front,
-    paste_into, pointer, read_stuck, rebuilds_whole, screen_of, sequence, still_open,
-    system_is_light, system_wants_contrast, tell_the_stuck_read, text_in, thumb_of_file, tie,
-    to_clipboard, towards, unreadable, utc_offset_at, watch_start, worn_sequence,
+    media_of, narrowed, ocr_available, on_foreground, open_link, open_path, ours_up_front, pointer,
+    read_stuck, rebuilds_whole, screen_of, sequence, still_open, system_is_light,
+    system_wants_contrast, tell_the_stuck_read, text_in, thumb_of_file, tie, to_clipboard, towards,
+    unreadable, utc_offset_at, watch_start, worn_sequence,
 };
 
 #[cfg(test)]
@@ -59,15 +60,32 @@ fn kept_inside(kept: (isize, isize), ahead: isize) -> isize {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Sent {
     Nobody,
-    Done,
+    Done { waited: Duration },
     Degraded(Failure),
+}
+
+pub fn paste_into(ahead: isize, hide: impl FnOnce(), finished: impl FnOnce(Sent) + 'static) {
+    crate::pending::begun();
+    platform::paste_into(ahead, hide, move |sent| {
+        let done = matches!(sent, Sent::Done { .. });
+        finished(sent);
+        crate::pending::ended(done);
+    });
+}
+
+fn tell_the_wait(waited: Duration) {
+    if !waited.is_zero() {
+        crate::note::note(&format!(
+            "a paste waited {} ms for the keys to be let go",
+            waited.as_millis()
+        ));
+    }
 }
 
 #[cfg(target_os = "windows")]
 mod platform {
     use super::*;
     use cp_win_sys::clipboard::Clipboard;
-    use std::time::Duration;
 
     const STUCK_FOLLOWED: Duration = Duration::from_secs(60);
 
@@ -475,7 +493,10 @@ mod platform {
 
     pub fn sent_of(outcome: cp_win::paste::Outcome) -> Sent {
         match outcome {
-            cp_win::paste::Outcome::Sent { .. } => Sent::Done,
+            cp_win::paste::Outcome::Sent { waited, .. } => {
+                super::tell_the_wait(waited);
+                Sent::Done { waited }
+            }
             cp_win::paste::Outcome::Degraded(why) => Sent::Degraded(why),
         }
     }
@@ -559,7 +580,6 @@ mod platform {
     use super::*;
     use cp_core::destination::Destination;
     use cp_mac_sys::pasteboard::Pasteboard;
-    use std::time::Duration;
 
     pub const FILE_LISTS: &[&str] = &["public.file-url"];
     pub use cp_core::thumbnail::THUMBNAILS_FILES;
@@ -914,7 +934,10 @@ mod platform {
 
     pub fn sent_of(outcome: cp_mac::paste::Outcome) -> Sent {
         match outcome {
-            cp_mac::paste::Outcome::Sent { .. } => Sent::Done,
+            cp_mac::paste::Outcome::Sent { waited, .. } => {
+                super::tell_the_wait(waited);
+                Sent::Done { waited }
+            }
             cp_mac::paste::Outcome::Degraded(why) => Sent::Degraded(why),
         }
     }

@@ -107,7 +107,7 @@ impl Quick {
             ahead,
             || {},
             move |sent| match sent {
-                here::Sent::Done => {}
+                here::Sent::Done { .. } => {}
                 here::Sent::Nobody => note("no window was left to paste plain into"),
                 here::Sent::Degraded(why) => {
                     let said = crate::excuse::why_not(why, crate::say::current());
@@ -402,7 +402,7 @@ fn delivered(later: &Weak<Quick>, ahead: isize, sent: here::Sent) {
         return;
     };
     match sent {
-        here::Sent::Done => {}
+        here::Sent::Done { .. } => {}
         here::Sent::Nobody => {
             note("no window was left to paste into, it stays on the clipboard");
             let _ = chooser.hide();

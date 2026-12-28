@@ -400,7 +400,13 @@ fn a_paste_with_nowhere_to_go_closes_the_card() {
     delivered(&Rc::downgrade(&bench.quick), 42, here::Sent::Nobody);
     assert!(!chooser.window().is_visible());
     bench.quick.choose();
-    delivered(&Rc::downgrade(&bench.quick), 42, here::Sent::Done);
+    delivered(
+        &Rc::downgrade(&bench.quick),
+        42,
+        here::Sent::Done {
+            waited: std::time::Duration::ZERO,
+        },
+    );
     assert!(chooser.window().is_visible());
 }
 
