@@ -275,3 +275,22 @@ fn windows_ships_with_a_shortcut_no_keyboard_here_types_with() {
         assert_eq!(typed(combination(&shortcut)), None, "«{shortcut}»");
     }
 }
+
+#[cfg(windows)]
+#[test]
+fn a_held_shortcut_answers_once_until_it_is_let_go() {
+    let down = Down::default();
+    assert!(!down.again(), "the first press answers");
+    assert!(down.again(), "what repeats while it is held does not");
+    assert!(down.again());
+    down.let_go();
+    assert!(!down.again(), "a new press answers");
+}
+
+#[cfg(not(windows))]
+#[test]
+fn a_shortcut_answers_every_press_where_the_system_does_not_repeat_it() {
+    let down = Down::default();
+    assert!(!down.again());
+    assert!(!down.again());
+}
