@@ -146,6 +146,8 @@ fn mark<R: Runtime>(app: &AppHandle<R>) {
 }
 
 pub fn open<R: Runtime>(app: &AppHandle<R>) {
+    #[cfg(target_os = "macos")]
+    crate::front::take(app);
     if let Some(window) = app.get_webview_window(LABEL) {
         let _ = window.show();
         let _ = window.unminimize();

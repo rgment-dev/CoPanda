@@ -400,9 +400,30 @@ describe("opening the app while it is already running", () => {
 
       await press("Settings");
       expect(invoke).toHaveBeenCalledWith("open_settings", { rail: "general" });
-      expect(theWindow.close).toHaveBeenCalledTimes(1);
+      await waitFor(() => expect(theWindow.close).toHaveBeenCalledTimes(1));
     },
   );
+
+  it("stays until Settings is open", async () => {
+    asked.greeting = { kind: "keys" };
+    asked.locale = "en";
+    const { invoke } = await import("@tauri-apps/api/core");
+    const mocked = vi.mocked(invoke);
+    const real = mocked.getMockImplementation() as (...said: unknown[]) => unknown;
+    let opened = () => {};
+    mocked.mockImplementation(((what: string, ...rest: unknown[]) =>
+      what === "open_settings"
+        ? new Promise<void>((done) => {
+            opened = done;
+          })
+        : real(what, ...rest)) as never);
+    render(<Welcome />);
+    await press("Settings");
+    expect(theWindow.close).not.toHaveBeenCalled();
+    opened();
+    await waitFor(() => expect(theWindow.close).toHaveBeenCalledTimes(1));
+    mocked.mockImplementation(real as never);
+  });
 
   it("keeps the tour to its own steps, without the two ways out", async () => {
     asked.greeting = { kind: "tour", former: false };

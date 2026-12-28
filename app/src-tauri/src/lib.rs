@@ -10,6 +10,8 @@ mod chips;
 mod elsewhere;
 mod erasing;
 mod feed;
+#[cfg(any(target_os = "macos", test))]
+mod front;
 #[cfg(windows)]
 mod home;
 mod keys;
@@ -157,6 +159,11 @@ pub fn run() {
             has_visible_windows: false,
             ..
         } => welcome::reopened(app),
+        #[cfg(target_os = "macos")]
+        tauri::RunEvent::WindowEvent {
+            event: tauri::WindowEvent::Destroyed,
+            ..
+        } => front::give_back(app),
         _ => {}
     });
 }
