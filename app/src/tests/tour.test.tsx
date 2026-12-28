@@ -391,8 +391,9 @@ describe("opening the app while it is already running", () => {
       const { invoke } = await import("@tauri-apps/api/core");
       render(<Welcome />);
 
-      const history = await screen.findByRole("button", { name: "Show history" });
-      await waitFor(() => expect(history).toHaveFocus());
+      await waitFor(() =>
+        expect(screen.getByRole("button", { name: "Show history" })).toHaveFocus(),
+      );
       await userEvent.keyboard("{Enter}");
       expect(invoke).toHaveBeenCalledWith("show_panel");
       expect(theWindow.close).not.toHaveBeenCalled();
