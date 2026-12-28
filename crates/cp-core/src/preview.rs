@@ -1,3 +1,5 @@
+use crate::kind::Kind;
+use crate::line_comments;
 use crate::paste_as::{
     Content, Form, Rendered, angled, common_indent, dedent_by, fence_for, fenced_by,
     markdown_link_as, one_line, quoted, render, title_of,
@@ -52,7 +54,11 @@ pub fn cut_short(form: Form) -> bool {
 
 pub fn preview(form: Form, content: &Content) -> Option<Rendered> {
     let whole = match content.text.as_deref() {
-        Some(whole) if cut_short(form) && whole.len() > FIRST_CUT => whole,
+        Some(whole)
+            if cut_short(form) && whole.len() > FIRST_CUT && !rewritten(form, content, whole) =>
+        {
+            whole
+        }
         _ => return render(form, content),
     };
     let wide = Wide::of(form, whole);
@@ -67,6 +73,12 @@ pub fn preview(form: Form, content: &Content) -> Option<Rendered> {
             None => all(),
         }
     })
+}
+
+fn rewritten(form: Form, content: &Content, whole: &str) -> bool {
+    form == Form::CodeOneLine
+        && content.kind == Some(Kind::Code)
+        && line_comments::known_in(whole.trim())
 }
 
 pub(crate) fn is_json_form(form: Form) -> bool {
@@ -168,7 +180,7 @@ impl std::io::Write for Capped {
     }
 }
 
-pub(crate) fn written(write: impl Fn(&mut Capped) -> serde_json::Result<()>) -> Option<Rendered> {
+pub(crate) fn written(write: impl Fn(&mut Capped) -> std::io::Result<()>) -> Option<Rendered> {
     grown(|room| {
         let mut capped = Capped {
             out: Vec::new(),
@@ -196,7 +208,8 @@ pub fn cost_per_mb(form: Form) -> f64 {
         Form::Markdown => 40.0,
         Form::ImageJpeg => 120.0,
         Form::CodeBlock | Form::CodeDedented | Form::TextUpper | Form::TextLower => 8.0,
-        Form::CodeOneLine | Form::TextQuote | Form::TokenCurl => 4.0,
+        Form::CodeOneLine => 14.0,
+        Form::TextQuote | Form::TokenCurl => 4.0,
         _ => 1.0,
     }
 }
@@ -230,7 +243,10 @@ pub fn render_ms(form: Form, content: &Content) -> f64 {
 }
 
 pub fn preview_ms(form: Form, content: &Content) -> f64 {
-    preview_cost_per_mb(form) * weight(form, content) as f64 / MB
+    match content.text.as_deref() {
+        Some(whole) if rewritten(form, content, whole) => render_ms(form, content),
+        _ => preview_cost_per_mb(form) * weight(form, content) as f64 / MB,
+    }
 }
 
 pub fn previews_ms(content: &Content, forms: &[Form]) -> f64 {

@@ -91,12 +91,20 @@ pub fn heads_claims(text: &str) -> bool {
     !signature.is_empty() && object_of(header).is_some_and(|header| header.contains_key("alg"))
 }
 
+pub(crate) fn payload_of(text: &str) -> Option<String> {
+    claims_of(text)?;
+    decoded(text.trim().split('.').nth(1)?)
+}
+
 fn object_of(segment: &str) -> Option<serde_json::Map<String, serde_json::Value>> {
-    let bytes = base64url(segment)?;
-    match serde_json::from_slice(&bytes).ok()? {
+    match serde_json::from_str(&decoded(segment)?).ok()? {
         serde_json::Value::Object(map) => Some(map),
         _ => None,
     }
+}
+
+fn decoded(segment: &str) -> Option<String> {
+    String::from_utf8(base64url(segment)?).ok()
 }
 
 fn base64url(segment: &str) -> Option<Vec<u8>> {

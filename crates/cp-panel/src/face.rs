@@ -198,10 +198,7 @@ fn shown_of(total: usize, wrapped: i32, cap: i32, language: Language) -> String 
 }
 
 fn pretty(body: &str) -> String {
-    serde_json::from_str::<serde_json::Value>(body)
-        .ok()
-        .and_then(|value| serde_json::to_string_pretty(&value).ok())
-        .unwrap_or_else(|| body.to_owned())
+    cp_core::paste_as::pretty_json(body).unwrap_or_else(|| body.to_owned())
 }
 
 fn wrapped_lines(text: &str, per_line: usize) -> i32 {
