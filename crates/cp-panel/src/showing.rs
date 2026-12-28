@@ -206,6 +206,7 @@ pub enum Gone {
     Lingered,
     SteppedAside,
     NobodyToPaste,
+    Told,
 }
 
 impl Gone {
@@ -219,6 +220,7 @@ impl Gone {
             Self::Lingered => "it lingered after a paste",
             Self::SteppedAside => "it stepped aside",
             Self::NobodyToPaste => "no window was left to paste into",
+            Self::Told => "it told why nothing was pasted",
         }
     }
 }

@@ -300,3 +300,72 @@ fn searching_within_the_wait_after_a_click_leaves_the_offer_out() {
     assert_eq!(bench.panel.get_query(), "c");
     assert!(!offers(&bench));
 }
+
+fn told_aside() -> Bench {
+    let bench = bench_of(2, false, |at| format!("clip {at}"));
+    bench.panel.show().expect("the panel shows");
+    let (panel, state) = (&bench.panel, &bench.app.state);
+    unpasted(panel, state, 0, Failure::TargetElevated, Going::Lingering);
+    bench
+}
+
+fn told_out() {
+    tick(u64::try_from(crate::aside::TOLD_FOR.as_millis()).unwrap_or(u64::MAX) + 50);
+    tick(200);
+}
+
+#[test]
+fn a_window_out_of_reach_is_told_on_a_panel_that_goes_by_itself() {
+    let bench = told_aside();
+    assert!(bench.app.state.borrow().telling.on());
+    assert!(!bench.app.state.borrow().leaving.running());
+    tick(2_500);
+    assert!(bench.panel.window().is_visible());
+    assert!(bench.panel.get_complaining());
+    told_out();
+    assert!(!bench.panel.window().is_visible());
+}
+
+#[test]
+fn a_panel_opened_again_while_it_tells_is_not_put_away() {
+    let bench = told_aside();
+    bench.panel.invoke_fresh_start();
+    assert!(!bench.app.state.borrow().telling.on());
+    told_out();
+    assert!(bench.panel.window().is_visible());
+}
+
+#[test]
+fn telling_twice_keeps_the_second_reason_its_whole_time() {
+    let bench = told_aside();
+    tick(2_000);
+    let (panel, state) = (&bench.panel, &bench.app.state);
+    unpasted(panel, state, 0, Failure::TargetElevated, Going::Lingering);
+    tick(2_500);
+    assert!(bench.panel.window().is_visible());
+    assert!(bench.panel.get_complaining());
+}
+
+#[test]
+fn a_click_that_brings_the_keys_to_a_panel_that_tells_still_reaches_its_card() {
+    let bench = told_aside();
+    bench.panel.set_one_click(true);
+    tick(300);
+    let chosen = std::rc::Rc::new(std::cell::Cell::new(None));
+    let heard = chosen.clone();
+    bench
+        .panel
+        .on_paste_clicked(move |id, _| heard.set(Some(id)));
+    let card = ElementHandle::find_by_element_type_name(&bench.panel, "CardView")
+        .next()
+        .expect("a card in sight");
+    let (corner, size) = (card.absolute_position(), card.size());
+    let position = slint::LogicalPosition::new(corner.x + size.width / 3.0, corner.y + 20.0);
+    let button = slint::platform::PointerEventButton::Left;
+    let window = bench.panel.window();
+    window.dispatch_event(WindowEvent::PointerPressed { position, button });
+    bench.panel.invoke_settled();
+    tick(50);
+    window.dispatch_event(WindowEvent::PointerReleased { position, button });
+    assert!(chosen.get().is_some());
+}

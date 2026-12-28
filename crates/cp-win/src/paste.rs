@@ -67,12 +67,13 @@ enum Hold {
 impl Pasting {
     pub fn start(target: Target, hide_panel: impl FnOnce()) -> Result<Self, Outcome> {
         let started = Instant::now();
+        // only a window still in front can hand the keys back, so this one is told before hiding
+        if frontmost::out_of_reach(target.window) {
+            return Err(Outcome::Degraded(Failure::TargetElevated));
+        }
         hide_panel();
         if !frontmost::is_alive(target.window) {
             return Err(Outcome::Degraded(Failure::TargetGone));
-        }
-        if frontmost::out_of_reach(target.window) {
-            return Err(Outcome::Degraded(Failure::TargetElevated));
         }
         if focus_of(&target) != Focus::OnTarget {
             frontmost::bring_forward(target.window);

@@ -22,8 +22,9 @@ fn arrived(ui: &Panel, state: &Rc<RefCell<State>>, keeps_the_mark: bool) {
 }
 
 pub(super) fn freed(ui: &Panel, state: &Rc<RefCell<State>>) {
-    let behind = state.borrow().behind;
-    if behind && ui.window().is_visible() && !ui.get_rolling() && !busy(ui) {
+    // a click on a panel that tells brings it the keys first, and new cards would swallow it
+    let waits = !state.borrow().behind || state.borrow().telling.on();
+    if !waits && ui.window().is_visible() && !ui.get_rolling() && !busy(ui) {
         catch_up(ui, state);
     }
 }

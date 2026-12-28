@@ -315,11 +315,81 @@ fn a_paste_that_never_landed_brings_the_card_back_with_the_reason() {
     delivered(
         &Rc::downgrade(&bench.quick),
         42,
-        here::Sent::Degraded(cp_core::paste::Failure::TargetElevated),
+        here::Sent::Degraded(Failure::NotForeground),
     );
     assert!(chooser.window().is_visible());
     assert_ne!(chooser.get_complaint(), "");
     assert_eq!(bench.ahead.load(Ordering::Relaxed), 42);
+}
+
+fn told_out() {
+    tick(crate::aside::TOLD_FOR.as_millis() as u64 + 50);
+}
+
+#[test]
+fn a_window_out_of_reach_is_told_on_a_card_that_goes_by_itself() {
+    let bench = bench(&["newest"]);
+    bench.quick.choose();
+    let chooser = card(&bench);
+    delivered(
+        &Rc::downgrade(&bench.quick),
+        42,
+        here::Sent::Degraded(Failure::TargetElevated),
+    );
+    tick(2_500);
+    assert!(chooser.window().is_visible());
+    assert_ne!(chooser.get_complaint(), "");
+    told_out();
+    assert!(!chooser.window().is_visible());
+}
+
+#[test]
+fn a_plain_paste_out_of_reach_opens_the_card_only_to_tell_it() {
+    let bench = bench(&["newest"]);
+    bench
+        .quick
+        .excuse(Failure::TargetElevated, "it stays copied");
+    let chooser = card(&bench);
+    assert!(chooser.window().is_visible());
+    assert_eq!(chooser.get_complaint(), "it stays copied");
+    told_out();
+    assert!(!chooser.window().is_visible());
+}
+
+#[test]
+fn a_card_that_tells_twice_keeps_the_second_reason_its_whole_time() {
+    let bench = bench(&["newest"]);
+    bench.quick.excuse(Failure::TargetElevated, "first");
+    tick(2_000);
+    bench.quick.excuse(Failure::TargetElevated, "second");
+    tick(2_500);
+    assert!(card(&bench).window().is_visible());
+    assert_eq!(card(&bench).get_complaint(), "second");
+}
+
+#[test]
+fn a_card_that_tells_makes_room_for_the_panel_and_any_other_stays() {
+    let bench = bench(&["newest"]);
+    bench.quick.choose();
+    bench.quick.stop_telling();
+    assert!(card(&bench).window().is_visible());
+    bench
+        .quick
+        .excuse(Failure::TargetElevated, "it stays copied");
+    bench.quick.stop_telling();
+    assert!(!card(&bench).window().is_visible());
+}
+
+#[test]
+fn a_card_asked_for_while_it_tells_is_not_put_away() {
+    let bench = bench(&["newest"]);
+    bench
+        .quick
+        .excuse(Failure::TargetElevated, "it stays copied");
+    bench.quick.choose();
+    assert_eq!(card(&bench).get_complaint(), "");
+    told_out();
+    assert!(card(&bench).window().is_visible());
 }
 
 #[test]

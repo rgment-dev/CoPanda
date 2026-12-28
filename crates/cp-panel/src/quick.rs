@@ -1,4 +1,5 @@
 use crate::Chooser;
+use crate::aside::Telling;
 use crate::forming::{self, Making, Ticket};
 use crate::handing::{
     Asked, Awaited, By, PLAIN, forms_answered, forms_of, newest, paste_as, paste_as_soon,
@@ -59,6 +60,7 @@ pub struct Quick {
     ahead: Arc<AtomicIsize>,
     showing: Cell<Option<i64>>,
     making: RefCell<Option<Making>>,
+    telling: Telling,
 }
 
 impl Quick {
@@ -70,6 +72,7 @@ impl Quick {
             ahead,
             showing: Cell::new(None),
             making: RefCell::new(None),
+            telling: Telling::default(),
         });
         let weak = Rc::downgrade(&quick);
         forming::listen(move |id| {
@@ -121,21 +124,26 @@ impl Quick {
     }
 
     pub fn choose(self: &Rc<Self>) {
-        let Some(chooser) = self.chooser() else {
-            return;
-        };
+        if let Some(chooser) = self.prepared() {
+            appear(chooser, &self.telling);
+        }
+    }
+
+    fn prepared(self: &Rc<Self>) -> Option<&Chooser> {
+        let chooser = self.chooser()?;
+        self.telling.stop();
         self.cancel(chooser);
         self.back.set(0);
         chooser.set_telling(false);
         if !self.fill(chooser) {
             note("nothing to paste as: the history is empty");
-            return;
+            return None;
         }
         crate::dress::dress(chooser.global::<crate::Theme>(), (self.reach)().kept);
         crate::app::spoken::dress(&chooser.global::<crate::Words>());
         chooser.set_complaint(Default::default());
         chooser.set_hints(crate::say::say(cp_core::words::panel::QUICK_HINTS).into());
-        appear(chooser);
+        Some(chooser)
     }
 
     pub fn draw(self: &Rc<Self>) -> bool {
@@ -160,13 +168,41 @@ impl Quick {
     }
 
     fn excuse(self: &Rc<Self>, why: Failure, said: &str) {
+        if why.is_permanent() {
+            if let Some(chooser) = self.prepared().filter(|chooser| opened(chooser)) {
+                self.tell_aside(chooser, self.ahead.load(Ordering::Relaxed), said);
+            }
+            return;
+        }
         self.choose();
         if let Some(chooser) = self.chooser.get().filter(|one| one.window().is_visible()) {
             excuse(chooser, why, said);
         }
     }
 
+    fn tell_aside(&self, chooser: &Chooser, ahead: isize, said: &str) {
+        let weak = chooser.as_weak();
+        chooser.set_complaint(said.into());
+        self.telling.start(move || {
+            let Some(chooser) = weak.upgrade() else {
+                return;
+            };
+            chooser.set_complaint(Default::default());
+            if !crate::app::handle_of(chooser.window()).is_some_and(here::holds_front) {
+                let _ = chooser.hide();
+            }
+        });
+        here::hand_back(ahead);
+    }
+
+    pub fn stop_telling(&self) {
+        if self.telling.on() {
+            self.hide();
+        }
+    }
+
     fn hide(&self) {
+        self.telling.stop();
         if let Some(chooser) = self.chooser.get() {
             self.cancel(chooser);
             let _ = chooser.hide();
@@ -343,6 +379,7 @@ impl Quick {
     }
 
     fn send(self: &Rc<Self>, chooser: &Chooser, ahead: isize) {
+        self.telling.stop();
         self.ahead.store(0, Ordering::Relaxed);
         let hiding = chooser.as_weak();
         let hide = move || {
@@ -376,7 +413,10 @@ fn delivered(later: &Weak<Quick>, ahead: isize, sent: here::Sent) {
                 "it stays on the clipboard, unpasted: {why:?}: {said}"
             ));
             quick.ahead.store(ahead, Ordering::Relaxed);
-            appear(&chooser);
+            if why.is_permanent() {
+                return quick.tell_aside(&chooser, ahead, said);
+            }
+            appear(&chooser, &quick.telling);
             excuse(&chooser, why, said);
         }
     }
@@ -420,10 +460,20 @@ fn wire(quick: &Rc<Quick>, chooser: &Chooser) {
             here::hand_back(quick.ahead.swap(0, Ordering::Relaxed));
         }
     });
-    leave_when_left(chooser, quick.ahead.clone());
+    leave_when_left(chooser, quick.ahead.clone(), quick.telling.clone());
 }
 
-fn appear(chooser: &Chooser) {
+fn opened(chooser: &Chooser) -> bool {
+    place(chooser);
+    if chooser.show().is_err() {
+        return false;
+    }
+    crate::showing::rescaled(chooser.window(), kept_zoom(chooser));
+    place(chooser);
+    true
+}
+
+fn appear(chooser: &Chooser, telling: &Telling) {
     crate::granting::show_if_owed(chooser);
     let told = chooser.as_weak();
     slint::Timer::single_shot(crate::showing::TELLS_AFTER, move || {
@@ -431,20 +481,17 @@ fn appear(chooser: &Chooser) {
             chooser.set_telling(true);
         }
     });
-    place(chooser);
-    if chooser.show().is_err() {
+    if !opened(chooser) {
         return;
     }
-    crate::showing::rescaled(chooser.window(), kept_zoom(chooser));
-    place(chooser);
     match crate::app::handle_of(chooser.window()) {
         Some(handle) => here::forward(handle),
         None => note("the paste as card had no window yet to bring forward"),
     }
     chooser.invoke_focus_keys();
-    let later = chooser.as_weak();
+    let (later, telling) = (chooser.as_weak(), telling.clone());
     slint::Timer::single_shot(LOOKS_AGAIN, move || {
-        if let Some(chooser) = later.upgrade() {
+        if let Some(chooser) = later.upgrade().filter(|_| !telling.on()) {
             still_ahead(&chooser);
         }
     });
@@ -491,12 +538,13 @@ fn complain(chooser: &Chooser, said: &str) {
     });
 }
 
-fn leave_when_left(chooser: &Chooser, ahead: Arc<AtomicIsize>) {
+fn leave_when_left(chooser: &Chooser, ahead: Arc<AtomicIsize>, telling: Telling) {
     use i_slint_backend_winit::winit::event::WindowEvent;
     use i_slint_backend_winit::{EventResult, WinitWindowAccessor};
     let weak = chooser.as_weak();
     chooser.window().on_winit_window_event(move |_, event| {
         if let WindowEvent::Focused(false) = event
+            && !telling.on()
             && let Some(chooser) = weak.upgrade()
         {
             left(&chooser, ahead.clone(), here::activated);

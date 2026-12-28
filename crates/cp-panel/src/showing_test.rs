@@ -280,6 +280,7 @@ fn every_reason_to_hide_says_something_different() {
         Gone::Lingered,
         Gone::SteppedAside,
         Gone::NobodyToPaste,
+        Gone::Told,
     ];
     let said: std::collections::HashSet<_> = all.iter().map(|gone| gone.said()).collect();
     assert_eq!(said.len(), all.len());
