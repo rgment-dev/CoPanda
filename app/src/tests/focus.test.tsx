@@ -540,7 +540,7 @@ describe("the welcome", () => {
     asked.bound = true;
     await pressing(spare);
     await screen.findByText("Pruébalo ahora");
-    await focused(() => button("Cerrar"));
+    await focused(() => button("Ver historial"));
   });
 
   it.each([

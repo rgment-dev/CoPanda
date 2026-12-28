@@ -347,6 +347,29 @@ function TryIt({
   const over = alone ? t("welcomeKeysAloneOver") : t("welcomeKeysOver");
   const skip = alone ? t("chromeClose") : t("welcomeSkipStep");
   const [tried, setTried] = useState(false);
+  const history = alone ? (
+    <Strong
+      says={t("readyShow")}
+      onPress={() => {
+        invoke("show_panel").catch(() => {});
+      }}
+    />
+  ) : null;
+  const ways = (main: ReactNode) =>
+    alone ? (
+      <>
+        <Quiet
+          says={t("readySettings")}
+          onPress={() => {
+            settings("general");
+            leave();
+          }}
+        />
+        {main}
+      </>
+    ) : (
+      main
+    );
 
   useEffect(() => {
     const heard = listen("panel-shown", () => setTried(true));
@@ -360,7 +383,12 @@ function TryIt({
 
   if (taken) {
     return (
-      <Screen key="taken" dots={dots} left={<Quiet says={skip} onPress={next} />} right={null}>
+      <Screen
+        key="taken"
+        dots={dots}
+        left={<Quiet says={skip} onPress={next} />}
+        right={ways(history)}
+      >
         <Heading
           over={over}
           title={t("welcomeKeysTaken")}
@@ -396,9 +424,13 @@ function TryIt({
           <Quiet says={skip} onPress={next} />
         )
       }
-      right={
-        tried ? <Strong says={alone ? t("welcomeDone") : t("welcomeNext")} onPress={next} /> : null
-      }
+      right={ways(
+        tried ? (
+          <Strong says={alone ? t("welcomeDone") : t("welcomeNext")} onPress={next} />
+        ) : (
+          history
+        ),
+      )}
     >
       <Heading over={over} title={t("welcomeKeysTitle")} said={t("welcomeKeysWhy")} />
       <div className="welcome-caps">

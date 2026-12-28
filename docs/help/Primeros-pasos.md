@@ -37,6 +37,8 @@ macOS también puede preguntarte si CoPanda puede leer el portapapeles. Responde
 | **Clic** | Abre el panel | Abre el panel |
 | **Clic derecho** | Menú: *Mostrar el panel*, *Ajustes…*, *Reiniciar el panel*, *Salir de CoPanda* | El mismo menú |
 
+Abrir CoPanda otra vez mientras está en marcha, desde el menú Inicio, *Aplicaciones* o un lanzador, muestra una ventana pequeña con tu atajo, **Ver historial** y **Ajustes**.
+
 En Windows, si no ves el ícono, revisa la flechita de íconos ocultos y arrástralo a la barra para tenerlo siempre a la vista. En un Mac con muchos íconos puede quedar escondido detrás de la muesca de la pantalla.
 
 ## Tu primer pegado

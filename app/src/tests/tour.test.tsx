@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PRIVACY_PANE } from "../core";
 import news from "../news.json";
@@ -379,5 +380,36 @@ describe("opening the app while it is already running", () => {
     expect(screen.queryByText("1 · The shortcut")).toBeNull();
     await press("Close");
     expect(theWindow.close).toHaveBeenCalled();
+  });
+
+  it.each([true, false])(
+    "leads to the history and to Settings, shortcut free: %s",
+    async (bound) => {
+      asked.greeting = { kind: "keys" };
+      asked.locale = "en";
+      asked.bound = bound;
+      const { invoke } = await import("@tauri-apps/api/core");
+      render(<Welcome />);
+
+      const history = await screen.findByRole("button", { name: "Show history" });
+      await waitFor(() => expect(history).toHaveFocus());
+      await userEvent.keyboard("{Enter}");
+      expect(invoke).toHaveBeenCalledWith("show_panel");
+      expect(theWindow.close).not.toHaveBeenCalled();
+
+      await press("Settings");
+      expect(invoke).toHaveBeenCalledWith("open_settings", { rail: "general" });
+      expect(theWindow.close).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it("keeps the tour to its own steps, without the two ways out", async () => {
+    asked.greeting = { kind: "tour", former: false };
+    asked.locale = "en";
+    render(<Welcome />);
+    await press("Get started");
+    expect(await screen.findByText("Try it now")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Show history" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Settings" })).toBeNull();
   });
 });

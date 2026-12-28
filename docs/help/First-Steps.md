@@ -37,6 +37,8 @@ macOS may also ask whether CoPanda can read the clipboard. Answer **Allow**: oth
 | **Click** | Opens the panel | Opens the panel |
 | **Right click** | Menu: *Show the panel*, *Settings…*, *Restart the panel*, *Quit CoPanda* | The same menu |
 
+Opening CoPanda again while it is running, from the Start menu, *Applications* or a launcher, shows a small window with your shortcut, **Show history** and **Settings**.
+
 On Windows, if you don't see the icon, check the hidden-icons arrow and drag it onto the taskbar to keep it in view. On a Mac with many icons it can hide behind the notch.
 
 ## Your first paste

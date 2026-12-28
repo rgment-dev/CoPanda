@@ -1683,7 +1683,9 @@ button[aria-disabled="true"] {
 
 .welcome-right {
   display: flex;
+  grid-column: 3;
   justify-content: flex-end;
+  gap: 20px;
 }
 
 .welcome-dots {

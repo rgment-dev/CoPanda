@@ -9,6 +9,8 @@ const NEWS: &str = include_str!("../../src/news.json");
 
 pub const LABEL: &str = "welcome";
 
+const STEPS_ASIDE_WITHIN: std::time::Duration = std::time::Duration::from_secs(1);
+
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Greeting {
@@ -217,6 +219,21 @@ pub fn reopened<R: Runtime>(app: &AppHandle<R>) {
     open(app);
     if let Some(window) = app.get_webview_window(LABEL) {
         let _ = window.set_always_on_top(true);
+    }
+}
+
+pub fn step_aside<R: Runtime>(app: &AppHandle<R>) {
+    let Some(window) = app.get_webview_window(LABEL) else {
+        return;
+    };
+    let (gone, wait) = std::sync::mpsc::channel();
+    let asked = app.run_on_main_thread(move || {
+        let _ = window.hide();
+        let _ = gone.send(());
+        let _ = window.close();
+    });
+    if asked.is_ok() {
+        let _ = wait.recv_timeout(STEPS_ASIDE_WITHIN);
     }
 }
 

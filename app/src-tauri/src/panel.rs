@@ -347,7 +347,7 @@ fn trouble_is<R: Runtime>(app: &AppHandle<R>, reason: Reason) {
     }
 }
 
-fn allow<R: Runtime>(app: &AppHandle<R>) {
+pub fn allow<R: Runtime>(app: &AppHandle<R>) {
     #[cfg(target_os = "windows")]
     if let Some(state) = app.try_state::<Sidecar>()
         && let Ok(held) = state.0.lock()

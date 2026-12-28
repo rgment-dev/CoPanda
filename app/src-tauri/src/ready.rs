@@ -132,6 +132,8 @@ pub fn glance(since: i64) -> Result<cp_store::Glance, String> {
 #[tauri::command]
 pub async fn show_panel(app: AppHandle) {
     close(&app);
+    crate::panel::allow(&app);
+    crate::welcome::step_aside(&app);
     crate::panel::show(&app);
 }
 
