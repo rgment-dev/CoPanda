@@ -324,7 +324,9 @@ pub fn leave_when_left(
     use i_slint_backend_winit::{EventResult, WinitWindowAccessor};
     let weak = panel.as_weak();
     let hides = Rc::new(hides);
-    panel.window().on_winit_window_event(move |_, event| {
+    let mut lifted = crate::lifted::Lifted::default();
+    panel.window().on_winit_window_event(move |window, event| {
+        lifted.hear(window, event);
         if let WindowEvent::Focused(focused) = event {
             focus(*focused);
         }
