@@ -112,7 +112,11 @@ function leave() {
 }
 
 function settings(rail: string) {
-  invoke("open_settings", { rail }).catch(() => {});
+  return invoke("open_settings", { rail }).catch(() => {});
+}
+
+function leaveForSettings() {
+  void settings("general").then(leave);
 }
 
 export default function Welcome() {
@@ -279,15 +283,7 @@ function Tour({
       return (
         <Screen
           dots={dots}
-          left={
-            <Quiet
-              says={t("welcomeOpenSettings")}
-              onPress={() => {
-                settings("general");
-                leave();
-              }}
-            />
-          }
+          left={<Quiet says={t("welcomeOpenSettings")} onPress={leaveForSettings} />}
           right={
             <Strong
               says={at + 1 < all.length ? t("welcomeNext") : t("welcomeDone")}
@@ -313,7 +309,7 @@ function Tour({
               </div>
             ))}
           </dl>
-          <button type="button" className="welcome-link" onClick={() => settings("keys")}>
+          <button type="button" className="welcome-link" onClick={() => void settings("keys")}>
             {t("welcomeAllKeys")}
           </button>
         </Screen>
@@ -358,13 +354,7 @@ function TryIt({
   const ways = (main: ReactNode) =>
     alone ? (
       <>
-        <Quiet
-          says={t("readySettings")}
-          onPress={() => {
-            settings("general");
-            leave();
-          }}
-        />
+        <Quiet says={t("readySettings")} onPress={leaveForSettings} />
         {main}
       </>
     ) : (

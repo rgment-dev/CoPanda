@@ -108,8 +108,9 @@ export default function Ready() {
           aria-label={t("readySettings")}
           title={t("readySettings")}
           onClick={() => {
-            invoke("open_settings", { rail: "general" }).catch(() => {});
-            leave();
+            void invoke("open_settings", { rail: "general" })
+              .catch(() => {})
+              .then(leave);
           }}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">

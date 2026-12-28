@@ -320,8 +320,14 @@ pub fn surface<R: Runtime>(app: &AppHandle<R>) {
 
 pub fn surface_at<R: Runtime>(app: &AppHandle<R>, rail: Option<&str>) {
     crate::panel::hide(app);
-    crate::ready::close(app);
     crate::welcome::unpin(app);
+    #[cfg(target_os = "macos")]
+    crate::front::take(app);
+    settings_ahead(app, rail);
+    crate::ready::close(app);
+}
+
+fn settings_ahead<R: Runtime>(app: &AppHandle<R>, rail: Option<&str>) {
     if let Some(window) = app.get_webview_window("main") {
         if let Some(rail) = rail {
             let _ = app.emit("rail", rail);

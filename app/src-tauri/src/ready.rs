@@ -134,6 +134,8 @@ pub async fn show_panel(app: AppHandle) {
     close(&app);
     crate::panel::allow(&app);
     crate::welcome::step_aside(&app);
+    #[cfg(target_os = "macos")]
+    crate::front::wait_given_back(&app);
     crate::panel::show(&app);
 }
 

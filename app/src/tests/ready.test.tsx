@@ -77,7 +77,26 @@ describe("the ready card", () => {
     expect(await asked()).toHaveBeenCalledWith("show_panel");
     await who.click(screen.getByRole("button", { name: "Ajustes" }));
     expect(await asked()).toHaveBeenCalledWith("open_settings", { rail: "general" });
-    expect(theWindow.close).toHaveBeenCalled();
+    await waitFor(() => expect(theWindow.close).toHaveBeenCalled());
+  });
+
+  it("stays until the settings are open", async () => {
+    adopt("es");
+    const invoke = await asked();
+    const real = invoke.getMockImplementation() as (...said: unknown[]) => unknown;
+    let opened = () => {};
+    invoke.mockImplementation(((what: string, ...rest: unknown[]) =>
+      what === "open_settings"
+        ? new Promise<void>((done) => {
+            opened = done;
+          })
+        : real(what, ...rest)) as never);
+    render(<Ready />);
+    await userEvent.click(await screen.findByRole("button", { name: "Ajustes" }));
+    expect(theWindow.close).not.toHaveBeenCalled();
+    opened();
+    await waitFor(() => expect(theWindow.close).toHaveBeenCalledTimes(1));
+    invoke.mockImplementation(real as never);
   });
 
   it("leaves on its own, but waits while the mouse is over it", async () => {
