@@ -131,3 +131,57 @@ fn only_a_window_above_us_is_worth_giving_up_on() {
         );
     }
 }
+
+const FREE: Held = Held {
+    modifiers: false,
+    keys: false,
+};
+const MODIFIERS: Held = Held {
+    modifiers: true,
+    keys: false,
+};
+const KEYS: Held = Held {
+    modifiers: false,
+    keys: true,
+};
+
+#[test]
+fn with_no_key_held_nothing_is_waited_for() {
+    let mut letting_go = LettingGo::default();
+    assert!(!letting_go.goes_on(FREE, Instant::now()));
+    assert_eq!(letting_go.waited(), Duration::ZERO);
+}
+
+#[test]
+fn a_shortcut_held_past_the_repeat_delay_keeps_waiting() {
+    let (mut letting_go, now) = (LettingGo::default(), Instant::now());
+    let both = Held {
+        modifiers: true,
+        keys: true,
+    };
+    for held_for in [0, 700, 1_000, 2_999] {
+        assert!(
+            letting_go.goes_on(both, now + Duration::from_millis(held_for)),
+            "{held_for}"
+        );
+    }
+    let let_go = now + Duration::from_millis(2_999);
+    assert!(!letting_go.goes_on(FREE, let_go));
+    assert_eq!(letting_go.waited(), Duration::from_millis(2_999));
+}
+
+#[test]
+fn a_key_that_never_comes_up_stops_holding_the_paste() {
+    let (mut letting_go, now) = (LettingGo::default(), Instant::now());
+    assert!(letting_go.goes_on(KEYS, now));
+    assert!(!letting_go.goes_on(KEYS, now + KEYS_LET_GO));
+}
+
+#[test]
+fn modifiers_are_waited_for_less_than_the_keys() {
+    let (mut letting_go, now) = (LettingGo::default(), Instant::now());
+    assert!(letting_go.goes_on(MODIFIERS, now));
+    let almost = MODIFIERS_LET_GO - Duration::from_millis(1);
+    assert!(letting_go.goes_on(MODIFIERS, now + almost));
+    assert!(!letting_go.goes_on(MODIFIERS, now + MODIFIERS_LET_GO));
+}

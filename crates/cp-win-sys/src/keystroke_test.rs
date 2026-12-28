@@ -527,3 +527,48 @@ fn shift_insert_events_carry_scan_codes_and_our_mark() {
         }
     }
 }
+
+#[test]
+fn whatever_key_the_shortcut_ends_in_is_noted_and_its_modifiers_are_not() {
+    let shortcut = [VK_CONTROL, VK_LCONTROL, VK_MENU, VK_LMENU, VK_V];
+    assert_eq!(keys_down_with(|code| shortcut.contains(&code)), [VK_V]);
+}
+
+#[test]
+fn enter_and_a_digit_are_noted_too() {
+    let (enter, two) = (VIRTUAL_KEY(0x0D), VIRTUAL_KEY(0x32));
+    assert_eq!(
+        keys_down_with(|code| code == enter || code == two),
+        [enter, two]
+    );
+}
+
+#[test]
+fn neither_the_mouse_nor_a_modifier_is_a_key_to_wait_for() {
+    let noted = keys_down_with(|_| true);
+    for button in [0x01, 0x02, 0x04, 0x05, 0x06] {
+        assert!(!noted.contains(&VIRTUAL_KEY(button)), "{button:#x}");
+    }
+    for code in MODIFIERS.into_iter().chain(SIDED).chain([VK_UNASSIGNED]) {
+        assert!(!noted.contains(&code), "{code:?}");
+    }
+}
+
+#[test]
+fn a_noted_key_pressed_again_after_it_came_up_does_not_count() {
+    let mut keys = vec![VK_V, VK_INSERT];
+    assert!(still_down_with(&mut keys, |code| code == VK_INSERT));
+    assert_eq!(keys, [VK_INSERT]);
+    assert!(!still_down_with(&mut keys, |code| code == VK_V));
+}
+
+#[test]
+fn a_key_that_types_nothing_is_not_waited_for() {
+    let noted = keys_down_with(|_| true);
+    let (caps, f13, play) = (0x14, 0x7C, 0xB3);
+    for code in [caps, f13, play] {
+        assert!(!noted.contains(&VIRTUAL_KEY(code)), "{code:#x}");
+    }
+    let f12 = 0x7B;
+    assert!(noted.contains(&VIRTUAL_KEY(f12)));
+}

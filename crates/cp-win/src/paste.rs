@@ -1,18 +1,19 @@
-use cp_core::paste::{Attempt, Failure, Focus, Next, ORDER, Phase, SETTLE};
+use cp_core::paste::{
+    Attempt, Failure, Focus, Held, KEYS_LOOKED_AT, LettingGo, Next, ORDER, Phase, SETTLE,
+};
 use cp_win_sys::frontmost::{self, Attached, Target};
 use cp_win_sys::keystroke::{self, Chord};
 use cp_win_sys::source;
 use std::time::{Duration, Instant};
 use windows::Win32::Foundation::HWND;
+use windows::Win32::UI::Input::KeyboardAndMouse::VIRTUAL_KEY;
 
-const MODIFIERS_GO: Duration = Duration::from_millis(120);
 const TARGET_ANSWERS_MS: u32 = 200;
-const KEYS_LOOKED_AT: Duration = Duration::from_millis(4);
 const FOCUS_LANDS: Duration = Duration::from_millis(150);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Outcome {
-    Sent { took: Duration },
+    Sent { took: Duration, waited: Duration },
     Degraded(Failure),
 }
 
@@ -54,7 +55,9 @@ pub struct Pasting {
     stage: Stage,
     inner: Option<HWND>,
     fronted: Option<Instant>,
-    keys_since: Option<Instant>,
+    keys_down: Vec<VIRTUAL_KEY>,
+    letting_go: LettingGo,
+    masked: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -86,7 +89,9 @@ impl Pasting {
             stage: Stage::Forward,
             inner: None,
             fronted: None,
-            keys_since: None,
+            keys_down: keystroke::keys_down(),
+            letting_go: LettingGo::default(),
+            masked: false,
         })
     }
 
@@ -142,12 +147,21 @@ impl Pasting {
         if let Some(waiting) = self.still_in_front() {
             return waiting;
         }
-        let since = *self.keys_since.get_or_insert_with(Instant::now);
         let fronted = self.fronted.unwrap_or(self.started);
         if let Some(pause) = focus_still_landing(fronted.elapsed()) {
             return Advance::After(pause);
         }
-        if keystroke::modifiers_still_held() && since.elapsed() < MODIFIERS_GO {
+        let modifiers = keystroke::modifiers_still_held();
+        if modifiers {
+            // a key pressed along with them is the shortcut again
+            self.keys_down = keystroke::keys_down();
+        }
+        let held = Held {
+            modifiers,
+            keys: keystroke::still_down(&mut self.keys_down),
+        };
+        if self.letting_go.goes_on(held, Instant::now()) {
+            self.keep_the_menu_shut();
             return Advance::After(KEYS_LOOKED_AT);
         }
         self.attempt.sending();
@@ -155,10 +169,20 @@ impl Pasting {
         Advance::Done(if sent {
             Outcome::Sent {
                 took: self.started.elapsed(),
+                waited: self.letting_go.waited(),
             }
         } else {
             Outcome::Degraded(Failure::SendDenied)
         })
+    }
+
+    // an Alt let go in front of the target would open its menu, and that would take the paste
+    fn keep_the_menu_shut(&mut self) {
+        let opener = keystroke::menu_opener_held();
+        if opener && !self.masked {
+            keystroke::mask_menu();
+        }
+        self.masked = opener;
     }
 
     fn still_in_front(&mut self) -> Option<Advance> {

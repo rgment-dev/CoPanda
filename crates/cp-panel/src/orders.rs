@@ -3,6 +3,7 @@ use crate::app::{dress, forward, handle_of};
 use crate::aside::aimed_at;
 use crate::here;
 use crate::note::note;
+use crate::pending::once_over;
 use crate::showing::{SLOW, appear, place, ready, vanish, zoom};
 use cp_core::emptying::{numbered, without_number};
 use slint::ComponentHandle;
@@ -16,6 +17,27 @@ const WAS_QUEUED_WITHIN: Duration = Duration::from_millis(250);
 
 fn stale(order: &str, late: bool, heard: Duration) -> bool {
     late && heard < WAS_QUEUED_WITHIN && matches!(order, "plain" | "forms")
+}
+
+#[derive(Clone, Copy)]
+struct Asked {
+    host: u32,
+    at: Instant,
+    in_front: isize,
+}
+
+impl Asked {
+    fn now(host: u32) -> Self {
+        Self {
+            host,
+            at: Instant::now(),
+            in_front: here::ahead_now(host),
+        }
+    }
+
+    fn after(self, waited: bool) -> Self {
+        if waited { Self::now(self.host) } else { self }
+    }
 }
 
 pub fn listen(
@@ -45,50 +67,55 @@ pub fn listen(
                     );
                 }
                 "show" => {
-                    let asked = Instant::now();
-                    let (in_front, aim) = (here::ahead_now(host), ahead.clone());
+                    let (asked, aim) = (Asked::now(host), ahead.clone());
                     let kept = shelf.renew();
                     crate::say::adopt(kept.language);
                     let dressed = backdrop.clone();
                     let _ = ui.upgrade_in_event_loop(move |panel| {
-                        let before = aim.load(Ordering::Relaxed);
-                        let showing = panel.window().is_visible() || here::activated();
-                        aim.store(aimed_at(in_front, before, showing), Ordering::Relaxed);
-                        ready(&panel);
-                        place(&panel);
-                        if panel.show().is_err() {
-                            return;
-                        }
-                        zoom(&panel);
-                        place(&panel);
-                        dress(&panel, &dressed, kept.light(here::system_is_light()));
-                        forward(&panel);
-                        appear(&panel);
-                        panel.invoke_focus_search();
-                        let took = asked.elapsed();
-                        if took > SLOW {
-                            note(&format!("the panel took {took:?} to show"));
-                        }
+                        once_over(&panel, move |panel, waited| {
+                            let asked = asked.after(waited);
+                            let before = aim.load(Ordering::Relaxed);
+                            let showing = panel.window().is_visible() || here::activated();
+                            aim.store(aimed_at(asked.in_front, before, showing), Ordering::Relaxed);
+                            ready(panel);
+                            place(panel);
+                            if panel.show().is_err() {
+                                return;
+                            }
+                            zoom(panel);
+                            place(panel);
+                            dress(panel, &dressed, kept.light(here::system_is_light()));
+                            forward(panel);
+                            appear(panel);
+                            panel.invoke_focus_search();
+                            let took = asked.at.elapsed();
+                            if took > SLOW {
+                                note(&format!("the panel took {took:?} to show"));
+                            }
+                        });
                     });
                     crate::copies::sweep(&crate::copies::root(), std::time::SystemTime::now());
                 }
                 "plain" | "forms" => {
-                    let in_front = here::ahead_now(host);
+                    let asked = Asked::now(host);
                     let kept = shelf.renew();
                     crate::say::adopt(kept.language);
                     let (aim, plain) = (ahead.clone(), said.trim() == "plain");
                     let _ = ui.upgrade_in_event_loop(move |panel| {
-                        let showing = panel.window().is_visible() || here::activated();
-                        let before = aim.load(Ordering::Relaxed);
-                        aim.store(aimed_at(in_front, before, showing), Ordering::Relaxed);
-                        if showing {
-                            vanish(&panel, crate::showing::Gone::ForAnotherPaste);
-                        }
-                        if plain {
-                            panel.invoke_plain_asked();
-                        } else {
-                            panel.invoke_forms_asked();
-                        }
+                        once_over(&panel, move |panel, waited| {
+                            let asked = asked.after(waited);
+                            let showing = panel.window().is_visible() || here::activated();
+                            let before = aim.load(Ordering::Relaxed);
+                            aim.store(aimed_at(asked.in_front, before, showing), Ordering::Relaxed);
+                            if showing {
+                                vanish(panel, crate::showing::Gone::ForAnotherPaste);
+                            }
+                            if plain {
+                                panel.invoke_plain_asked();
+                            } else {
+                                panel.invoke_forms_asked();
+                            }
+                        });
                     });
                 }
                 order if key_of(order).is_some() => {

@@ -52,6 +52,14 @@ fn nobody_in_front_reads_as_zero_and_pasting_there_reaches_nobody() {
 }
 
 #[test]
+fn a_paste_that_waited_for_the_keys_says_how_long_and_one_that_did_not_says_nothing() {
+    let said = crate::note::heard_during(|| tell_the_wait(Duration::from_millis(712)));
+    assert_eq!(said, "a paste waited 712 ms for the keys to be let go");
+    let said = crate::note::heard_during(|| tell_the_wait(Duration::ZERO));
+    assert_eq!(said, "");
+}
+
+#[test]
 fn nobody_in_front_never_hides_the_panel() {
     let mut hidden = false;
     paste_into(0, || hidden = true, |_| {});
@@ -80,9 +88,12 @@ fn what_the_paste_ends_in_is_what_the_panel_is_told() {
     assert_eq!(
         platform::sent_of(Outcome::Sent {
             took: std::time::Duration::ZERO,
+            waited: std::time::Duration::ZERO,
             via: cp_core::paste::Route::Keystroke,
         }),
-        Sent::Done
+        Sent::Done {
+            waited: std::time::Duration::ZERO
+        }
     );
     assert_eq!(
         platform::sent_of(Outcome::Degraded(Failure::ForegroundTimeout)),
@@ -180,6 +191,7 @@ fn steps(
 fn sent() -> cp_mac::paste::Outcome {
     cp_mac::paste::Outcome::Sent {
         took: std::time::Duration::ZERO,
+        waited: std::time::Duration::ZERO,
         via: cp_core::paste::Route::Keystroke,
     }
 }
@@ -196,7 +208,12 @@ fn the_paste_goes_on_between_turns_of_the_loop_until_it_is_done() {
         }
         i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(10));
     }
-    assert_eq!(*said.borrow(), vec![Sent::Done]);
+    assert_eq!(
+        *said.borrow(),
+        vec![Sent::Done {
+            waited: std::time::Duration::ZERO
+        }]
+    );
     assert_eq!(asked.get(), 4);
 }
 
@@ -498,9 +515,12 @@ mod windows_forwarders {
         use cp_win::paste::Outcome;
         assert_eq!(
             platform::sent_of(Outcome::Sent {
-                took: std::time::Duration::ZERO
+                took: std::time::Duration::ZERO,
+                waited: std::time::Duration::ZERO,
             }),
-            Sent::Done
+            Sent::Done {
+                waited: std::time::Duration::ZERO
+            }
         );
         assert_eq!(
             platform::sent_of(Outcome::Degraded(Failure::ForegroundTimeout)),
@@ -540,6 +560,7 @@ mod windows_forwarders {
     fn sent() -> cp_win::paste::Outcome {
         cp_win::paste::Outcome::Sent {
             took: std::time::Duration::ZERO,
+            waited: std::time::Duration::ZERO,
         }
     }
 
@@ -554,7 +575,12 @@ mod windows_forwarders {
             }
             i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(10));
         }
-        assert_eq!(*said.borrow(), vec![Sent::Done]);
+        assert_eq!(
+            *said.borrow(),
+            vec![Sent::Done {
+                waited: std::time::Duration::ZERO
+            }]
+        );
         assert_eq!(asked.get(), 4);
     }
 

@@ -1,4 +1,5 @@
 use super::*;
+use cp_core::paste::MODIFIERS_LET_GO;
 
 #[test]
 fn the_clipboard_is_written_before_anything_touches_the_focus() {
@@ -18,10 +19,10 @@ fn an_elevated_target_degrades_without_retrying() {
 }
 
 #[test]
-fn the_waits_are_shorter_than_the_paste_they_guard() {
-    assert!(SETTLE <= MODIFIERS_GO);
-    assert!(MODIFIERS_GO < Duration::from_millis(500));
-    assert!(u128::from(TARGET_ANSWERS_MS) < MODIFIERS_GO.as_millis() * 2);
+fn the_waits_for_the_target_are_shorter_than_the_one_for_the_keys() {
+    assert!(SETTLE < FOCUS_LANDS);
+    assert!(FOCUS_LANDS < MODIFIERS_LET_GO);
+    assert!(u128::from(TARGET_ANSWERS_MS) < MODIFIERS_LET_GO.as_millis());
 }
 
 #[test]

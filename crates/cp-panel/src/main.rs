@@ -38,6 +38,7 @@ mod opening;
 mod orders;
 mod paired;
 mod papers;
+mod pending;
 mod pictures;
 mod placing;
 mod private;

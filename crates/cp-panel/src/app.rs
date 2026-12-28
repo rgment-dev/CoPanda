@@ -1363,7 +1363,11 @@ fn deliver(ui: &Panel, state: &Rc<RefCell<State>>, going: Going) {
     let paste = move || {
         let began = std::time::Instant::now();
         here::paste_into(ahead, hide, move |sent| {
-            if let Some(slow) = cp_core::note::slow_paste(began.elapsed()) {
+            let waited = match sent {
+                here::Sent::Done { waited } => waited,
+                _ => Duration::ZERO,
+            };
+            if let Some(slow) = cp_core::note::slow_paste(began.elapsed().saturating_sub(waited)) {
                 note(&slow);
             }
             let Some(ui) = later.upgrade() else {
@@ -1374,7 +1378,7 @@ fn deliver(ui: &Panel, state: &Rc<RefCell<State>>, going: Going) {
                     note("no window was left to paste into, it stays on the clipboard");
                     vanish(&ui, crate::showing::Gone::NobodyToPaste);
                 }
-                here::Sent::Done => {}
+                here::Sent::Done { .. } => {}
                 here::Sent::Degraded(why) => unpasted(&ui, &state, ahead, why, going),
             }
         })
