@@ -27,6 +27,7 @@ mod kept;
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 mod landing;
 mod layout;
+mod lifted;
 mod link;
 mod measure;
 mod media;

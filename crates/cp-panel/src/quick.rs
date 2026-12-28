@@ -542,20 +542,24 @@ fn leave_when_left(chooser: &Chooser, ahead: Arc<AtomicIsize>, telling: Telling)
     use i_slint_backend_winit::winit::event::WindowEvent;
     use i_slint_backend_winit::{EventResult, WinitWindowAccessor};
     let weak = chooser.as_weak();
-    chooser.window().on_winit_window_event(move |_, event| {
-        if let WindowEvent::Focused(false) = event
-            && !telling.on()
-            && let Some(chooser) = weak.upgrade()
-        {
-            left(&chooser, ahead.clone(), here::activated);
-        }
-        if let WindowEvent::KeyboardInput { event, .. } = event
-            && let Some(chooser) = weak.upgrade()
-        {
-            chooser.set_digit(crate::digits::struck(event));
-        }
-        EventResult::Propagate
-    });
+    let mut lifted = crate::lifted::Lifted::default();
+    chooser
+        .window()
+        .on_winit_window_event(move |window, event| {
+            lifted.hear(window, event);
+            if let WindowEvent::Focused(false) = event
+                && !telling.on()
+                && let Some(chooser) = weak.upgrade()
+            {
+                left(&chooser, ahead.clone(), here::activated);
+            }
+            if let WindowEvent::KeyboardInput { event, .. } = event
+                && let Some(chooser) = weak.upgrade()
+            {
+                chooser.set_digit(crate::digits::struck(event));
+            }
+            EventResult::Propagate
+        });
 }
 
 fn left(chooser: &Chooser, ahead: Arc<AtomicIsize>, ours: impl Fn() -> bool + 'static) {
