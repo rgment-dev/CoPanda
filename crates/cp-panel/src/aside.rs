@@ -1,4 +1,25 @@
+use std::rc::Rc;
 use std::sync::atomic::{AtomicIsize, Ordering};
+use std::time::Duration;
+
+pub const TOLD_FOR: Duration = Duration::from_secs(3);
+
+#[derive(Clone, Default)]
+pub struct Telling(Rc<slint::Timer>);
+
+impl Telling {
+    pub fn on(&self) -> bool {
+        self.0.running()
+    }
+
+    pub fn start(&self, over: impl FnMut() + 'static) {
+        self.0.start(slint::TimerMode::SingleShot, TOLD_FOR, over);
+    }
+
+    pub fn stop(&self) {
+        self.0.stop();
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Leaving {

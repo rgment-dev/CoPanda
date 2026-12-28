@@ -55,6 +55,8 @@ struct State {
     typing: slint::Timer,
     leaving: Rc<slint::Timer>,
     lingering: slint::Timer,
+    telling: crate::aside::Telling,
+    card: std::rc::Weak<crate::quick::Quick>,
     arming: slint::Timer,
     balloon: Rc<crate::balloon::Balloon>,
     last_refresh: Duration,
@@ -153,6 +155,8 @@ impl App {
             typing: slint::Timer::default(),
             leaving: Rc::new(slint::Timer::default()),
             lingering: slint::Timer::default(),
+            telling: crate::aside::Telling::default(),
+            card: std::rc::Weak::new(),
             arming: slint::Timer::default(),
             balloon: Rc::new(crate::balloon::Balloon::default()),
             last_refresh: Duration::ZERO,
@@ -225,9 +229,10 @@ impl App {
                 }
             });
             let balloon = Rc::downgrade(&state.balloon);
+            let telling = state.telling.clone();
             leave_when_left(
                 panel,
-                move || shelf.get().hides,
+                move || shelf.get().hides && !telling.on(),
                 move |focused| {
                     if let Some(balloon) = balloon.upgrade() {
                         if focused {
@@ -435,6 +440,7 @@ impl App {
         if !quick.draw() {
             note("the paste as card is drawn on its first use instead");
         }
+        self.state.borrow_mut().card = Rc::downgrade(&quick);
         let plain = quick.clone();
         panel.on_plain_asked(move || plain.plain());
         let forms = quick.clone();
@@ -717,6 +723,7 @@ impl App {
                 ui.set_sheet_open(false);
                 ui.set_chips_scroll(0.0);
                 stop_lingering(&ui, &state.borrow().lingering);
+                stop_telling(&ui, &state);
                 let kept = state.borrow().kept.get();
                 {
                     let metrics = &mut state.borrow_mut().metrics;
@@ -1337,6 +1344,7 @@ fn paste_card_as(ui: &Panel, state: &Rc<RefCell<State>>, id: i32, key: &str, goi
 fn deliver(ui: &Panel, state: &Rc<RefCell<State>>, going: Going) {
     let balloon = state.borrow().balloon.clone();
     balloon.put_away_now();
+    stop_telling(ui, state);
     let ahead = state.borrow().ahead.swap(0, Ordering::Relaxed);
     let (weak, later, state, mine) = (ui.as_weak(), ui.as_weak(), state.clone(), state.clone());
     let hide = move || {
@@ -1437,7 +1445,7 @@ use removing::{pin_now, remove_asked, remove_now};
 
 #[path = "app_granting.rs"]
 mod granting;
-use granting::unpasted;
+use granting::{stop_telling, unpasted};
 
 #[path = "app_tagging.rs"]
 mod tagging;
