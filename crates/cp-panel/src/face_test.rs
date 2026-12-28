@@ -289,3 +289,13 @@ fn open_words_with_more_to_say_leave_room_for_the_note() {
         LINE * 3.0 + GAP + NOTE
     );
 }
+
+#[test]
+fn an_open_json_shows_its_numbers_and_repeated_keys_as_they_were_written() {
+    let body = r#"{"big":123456789012345678901234567890,"a":1.50,"a":-0}"#;
+    let opened = opened_of(Face::Keys(3), true, body, en());
+    assert_eq!(
+        opened.text,
+        "{\n  \"big\": 123456789012345678901234567890,\n  \"a\": 1.50,\n  \"a\": -0\n}"
+    );
+}

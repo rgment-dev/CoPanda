@@ -1,7 +1,9 @@
+use crate::json_text::{self, Keyed};
 use crate::kind::Kind;
-use serde_json::Value;
+use crate::line_comments;
 use std::borrow::Cow;
 
+pub use crate::markdown::markdown_of_html;
 pub use crate::preview::{
     PREVIEW_CHARS, cost_per_mb, cut_short, folded, preview, preview_cost_per_mb, preview_ms,
     previews_ms, render_ms, weight,
@@ -156,37 +158,40 @@ pub fn forms_and_previews(content: &Content) -> Vec<(Form, Option<Rendered>)> {
         .collect()
 }
 
-struct Parsed {
-    json: Option<Value>,
-    claims: Option<crate::token::Claims>,
+struct Parsed<'a> {
+    json: Option<&'a str>,
+    keyed: Option<Keyed<'a>>,
+    claims: Option<String>,
 }
 
-impl Parsed {
-    fn of(content: &Content) -> Self {
+impl<'a> Parsed<'a> {
+    fn of(content: &'a Content) -> Self {
         let text = content.text.as_deref().map(str::trim).unwrap_or_default();
+        let json = (content.kind == Some(Kind::Json))
+            .then(|| json_text::checked(text))
+            .flatten();
         Self {
-            json: (content.kind == Some(Kind::Json))
-                .then(|| json_of(text))
-                .flatten(),
+            json,
+            keyed: json.and_then(Keyed::of),
             claims: (content.kind == Some(Kind::Token))
-                .then(|| crate::token::claims_of(text))
+                .then(|| crate::token::payload_of(text))
                 .flatten(),
         }
     }
 
     fn preview(&self, form: Form, content: &Content) -> Option<Rendered> {
-        match (form, &self.json, &self.claims) {
-            (Form::JsonPretty, Some(value), _) => {
-                written(|out| serde_json::to_writer_pretty(out, value))
+        match (form, self.json, &self.claims) {
+            (Form::JsonPretty, Some(json), _) => written(|out| json_text::pretty(json, out)),
+            (Form::JsonMinified, Some(json), _) => written(|out| json_text::minified(json, out)),
+            (Form::JsonKeys, Some(_), _) => self
+                .keyed
+                .as_ref()
+                .map(|keyed| Rendered::Text(keyed.keys())),
+            (Form::JsonTable, Some(_), _) => {
+                let keyed = self.keyed.as_ref()?;
+                grown(|room| Some(keyed.table_within(room)))
             }
-            (Form::JsonMinified, Some(value), _) => {
-                written(|out| serde_json::to_writer(out, value))
-            }
-            (Form::JsonKeys, Some(value), _) => json_keys(value).map(Rendered::Text),
-            (Form::JsonTable, Some(value), _) => grown(|room| json_table_within(value, room)),
-            (Form::TokenClaims, _, Some(claims)) => {
-                written(|out| serde_json::to_writer_pretty(out, &claims.payload))
-            }
+            (Form::TokenClaims, _, Some(claims)) => written(|out| json_text::pretty(claims, out)),
             (Form::TokenClaims, _, None) => None,
             (other, None, _) if is_json_form(other) => None,
             (other, _, _) => preview(other, content),
@@ -204,20 +209,21 @@ fn offered(content: &Content, read: Option<&Parsed>) -> Vec<Form> {
     }
     let text = content.text.as_deref().map(str::trim).unwrap_or_default();
     match content.kind {
-        Some(Kind::Json) => match read.map(|parsed| parsed.json.as_ref()) {
+        Some(Kind::Json) => match read {
             None => forms.extend([
                 Form::JsonPretty,
                 Form::JsonMinified,
                 Form::JsonKeys,
                 Form::JsonTable,
             ]),
-            Some(Some(value)) => {
-                forms.extend([Form::JsonPretty, Form::JsonMinified]);
-                if json_keys(value).is_some() {
+            Some(parsed) => {
+                if parsed.json.is_some() {
+                    forms.extend([Form::JsonPretty, Form::JsonMinified]);
+                }
+                if parsed.keyed.is_some() {
                     forms.extend([Form::JsonKeys, Form::JsonTable]);
                 }
             }
-            Some(None) => {}
         },
         Some(Kind::Color) => {
             if let Some(color) = parse_color(text) {
@@ -291,10 +297,10 @@ pub fn render(form: Form, content: &Content) -> Option<Rendered> {
     let rendered = match form {
         Form::PlainText => content.text.as_deref()?.to_owned(),
         Form::Markdown => markdown_of_html(content.html.as_deref()?),
-        Form::JsonPretty => serde_json::to_string_pretty(&json_of(text)?).ok()?,
-        Form::JsonMinified => serde_json::to_string(&json_of(text)?).ok()?,
-        Form::JsonKeys => json_keys(&json_of(text)?)?,
-        Form::JsonTable => json_table(&json_of(text)?)?,
+        Form::JsonPretty => pretty_json(text)?,
+        Form::JsonMinified => json_text::text_from(json_text::checked(text)?, json_text::minified)?,
+        Form::JsonKeys => Keyed::of(json_text::checked(text)?)?.keys(),
+        Form::JsonTable => Keyed::of(json_text::checked(text)?)?.table(),
         Form::ColorHex => hex_of(parse_color(text)?),
         Form::ColorRgb => rgb_of(parse_color(text)?),
         Form::ColorHsl => hsl_of(parse_color(text)?),
@@ -302,13 +308,15 @@ pub fn render(form: Form, content: &Content) -> Option<Rendered> {
         Form::LinkMarkdown => markdown_link(title_of(content).unwrap_or(text), text),
         Form::LinkDomain => lowercase_domain(text)?,
         Form::LinkTitled => format!("{} — {text}", title_of(content)?),
+        Form::CodeOneLine if content.kind == Some(Kind::Code) => {
+            one_line(line_comments::as_blocks(text).as_deref().unwrap_or(text))
+        }
         Form::CodeOneLine => one_line(text),
         Form::CodeBlock => fenced(text),
         Form::CodeDedented => dedent(content.text.as_deref()?),
         Form::TokenHeader => format!("Authorization: Bearer {text}"),
         Form::TokenClaims => {
-            let claims = crate::token::claims_of(text)?;
-            serde_json::to_string_pretty(&Value::Object(claims.payload)).ok()?
+            json_text::text_from(&crate::token::payload_of(text)?, json_text::pretty)?
         }
         Form::TokenCurl => format!(
             "curl -H 'Authorization: Bearer {}' \"$URL\"",
@@ -393,77 +401,6 @@ pub(crate) fn fence_for(text: &str) -> String {
 
 pub(crate) fn fenced_by(text: &str, fence: &str) -> String {
     format!("{fence}\n{text}\n{fence}")
-}
-
-pub(crate) fn json_of(text: &str) -> Option<Value> {
-    serde_json::from_str(text).ok()
-}
-
-pub(crate) fn json_keys(value: &Value) -> Option<String> {
-    let keys: Vec<&str> = match value {
-        Value::Object(map) => map.keys().map(String::as_str).collect(),
-        Value::Array(rows) => {
-            let mut seen = Vec::new();
-            for row in rows {
-                let Value::Object(map) = row else {
-                    return None;
-                };
-                for key in map.keys() {
-                    if !seen.contains(&key.as_str()) {
-                        seen.push(key.as_str());
-                    }
-                }
-            }
-            seen
-        }
-        _ => return None,
-    };
-    (!keys.is_empty()).then(|| keys.join("\n"))
-}
-
-fn json_table(value: &Value) -> Option<String> {
-    json_table_within(value, usize::MAX).map(|(table, _)| table)
-}
-
-pub(crate) fn json_table_within(value: &Value, room: usize) -> Option<(String, bool)> {
-    let mut lines: Vec<String> = Vec::new();
-    let mut used = 0;
-    let mut add = |line: String| {
-        used += line.len() + usize::from(!lines.is_empty());
-        lines.push(line);
-        used <= room
-    };
-    let whole = match value {
-        Value::Object(map) => {
-            if map.is_empty() {
-                return None;
-            }
-            map.iter()
-                .all(|(key, value)| add(format!("{key}\t{}", cell(value))))
-        }
-        Value::Array(rows) => {
-            let header = json_keys(value)?;
-            let columns: Vec<&str> = header.lines().collect();
-            add(columns.join("\t"))
-                && rows.iter().all(|row| {
-                    let cells: Vec<String> = columns
-                        .iter()
-                        .map(|column| row.get(*column).map(cell).unwrap_or_default())
-                        .collect();
-                    add(cells.join("\t"))
-                })
-        }
-        _ => return None,
-    };
-    Some((lines.join("\n"), whole))
-}
-
-fn cell(value: &Value) -> String {
-    match value {
-        Value::String(text) => text.replace(['\t', '\n'], " "),
-        Value::Null => String::new(),
-        other => other.to_string(),
-    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -830,6 +767,10 @@ fn lowercase_domain(url: &str) -> Option<String> {
     domain_of(url).map(str::to_ascii_lowercase)
 }
 
+pub fn pretty_json(text: &str) -> Option<String> {
+    json_text::text_from(json_text::checked(text)?, json_text::pretty)
+}
+
 pub(crate) fn one_line(text: &str) -> String {
     text.lines()
         .map(str::trim)
@@ -894,587 +835,6 @@ fn jpeg_of(png: &[u8]) -> Option<Vec<u8>> {
     let encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, JPEG_QUALITY);
     flat.write_with_encoder(encoder).ok()?;
     Some(out)
-}
-
-pub fn markdown_of_html(html: &str) -> String {
-    let fragment = fragment_of(html);
-    let mut writer = MarkdownWriter::default();
-    let mut rest = fragment;
-    while !rest.is_empty() {
-        if let Some(after) = rest.strip_prefix('<')
-            && after
-                .chars()
-                .next()
-                .is_some_and(|c| c.is_ascii_alphabetic() || "/!?".contains(c))
-        {
-            match tag_end(after) {
-                Some(end) => {
-                    writer.tag(&after[..end]);
-                    rest = &after[end + 1..];
-                    continue;
-                }
-                None => {
-                    writer.text(&decode_entities(rest));
-                    break;
-                }
-            }
-        }
-        let first = rest.chars().next().map_or(1, char::len_utf8);
-        let next = rest[first..].find('<').map_or(rest.len(), |at| at + first);
-        writer.text(&decode_entities(&rest[..next]));
-        rest = &rest[next..];
-    }
-    writer.finish()
-}
-
-fn tag_end(after: &str) -> Option<usize> {
-    if after.starts_with("!--") {
-        return after.find("-->").map(|at| at + 2);
-    }
-    let mut quote: Option<char> = None;
-    for (at, c) in after.char_indices() {
-        match (quote, c) {
-            (Some(open), c) if c == open => quote = None,
-            (None, '"' | '\'') => quote = Some(c),
-            (None, '>') => return Some(at),
-            _ => {}
-        }
-    }
-    None
-}
-
-fn fragment_of(html: &str) -> &str {
-    let start = html
-        .find("<!--StartFragment-->")
-        .map_or(0, |at| at + "<!--StartFragment-->".len());
-    let end = html.find("<!--EndFragment-->").unwrap_or(html.len());
-    if start <= end {
-        &html[start..end]
-    } else {
-        html
-    }
-}
-
-const SKIPPED: [&str; 4] = ["script", "style", "head", "title"];
-
-struct MarkdownWriter {
-    out: String,
-    lists: Vec<Option<usize>>,
-    link: Option<(String, usize)>,
-    skipping: Option<&'static str>,
-    preformatted: bool,
-    quoting: Vec<usize>,
-    opening: String,
-    fresh: bool,
-    inline: Vec<&'static str>,
-    last_closed: Option<(&'static str, usize)>,
-    row: Option<Vec<String>>,
-    cell: Option<usize>,
-    rows: usize,
-}
-
-impl Default for MarkdownWriter {
-    fn default() -> Self {
-        Self {
-            out: String::new(),
-            lists: Vec::new(),
-            link: None,
-            skipping: None,
-            preformatted: false,
-            quoting: Vec::new(),
-            opening: String::new(),
-            fresh: true,
-            inline: Vec::new(),
-            last_closed: None,
-            row: None,
-            cell: None,
-            rows: 0,
-        }
-    }
-}
-
-impl MarkdownWriter {
-    fn tag(&mut self, raw: &str) {
-        let raw = raw.trim();
-        if raw.starts_with('!') {
-            return;
-        }
-        let closing = raw.starts_with('/');
-        let body = raw.trim_start_matches('/').trim_end_matches('/').trim();
-        let name = body
-            .split(|c: char| c.is_whitespace())
-            .next()
-            .unwrap_or_default()
-            .to_ascii_lowercase();
-        if let Some(skipped) = self.skipping {
-            if closing && name == skipped {
-                self.skipping = None;
-            }
-            return;
-        }
-        match (name.as_str(), closing) {
-            ("script" | "style" | "head" | "title", false) => {
-                self.skipping = SKIPPED.iter().copied().find(|tag| *tag == name);
-            }
-            ("br", _) => {
-                if !self.at_line_start() {
-                    self.out.push('\n');
-                    self.fresh = true;
-                }
-            }
-            ("p" | "div" | "section" | "article", _) => self.blank_line(),
-            ("table", false) => {
-                self.blank_line();
-                self.rows = 0;
-            }
-            ("table", true) => {
-                self.row = None;
-                self.blank_line();
-            }
-            ("tr", false) => self.row = Some(Vec::new()),
-            ("tr", true) => self.end_row(),
-            ("td" | "th", false) => self.cell = Some(self.out.len()),
-            ("td" | "th", true) => self.end_cell(),
-            ("h1" | "h2" | "h3" | "h4" | "h5" | "h6", false) => {
-                self.blank_line();
-                let level = name[1..].parse::<usize>().unwrap_or(1);
-                self.out.push_str(&"#".repeat(level));
-                self.out.push(' ');
-            }
-            ("h1" | "h2" | "h3" | "h4" | "h5" | "h6", true) => self.blank_line(),
-            ("b" | "strong" | "i" | "em" | "code" | "span", false) => {
-                let marker = inline_marker(&name, attribute(body, "style").as_deref());
-                let marker = if self.preformatted { "" } else { marker };
-                self.inline.push(marker);
-                self.open(marker);
-            }
-            ("b" | "strong" | "i" | "em" | "code" | "span", true) => {
-                if let Some(marker) = self.inline.pop() {
-                    self.close(marker);
-                }
-            }
-            ("pre", false) => {
-                self.blank_line();
-                self.out.push_str("```\n");
-                self.preformatted = true;
-            }
-            ("pre", true) => {
-                self.preformatted = false;
-                self.newline();
-                self.out.push_str("```");
-                self.blank_line();
-            }
-            ("ul", false) => {
-                self.blank_line_if_top_level();
-                self.lists.push(None);
-            }
-            ("ol", false) => {
-                self.blank_line_if_top_level();
-                self.lists.push(Some(0));
-            }
-            ("ul" | "ol", true) => {
-                self.lists.pop();
-                if self.lists.is_empty() {
-                    self.blank_line();
-                }
-            }
-            ("li", false) => {
-                self.newline();
-                let depth = self.lists.len().saturating_sub(1);
-                self.out.push_str(&"  ".repeat(depth));
-                match self.lists.last_mut() {
-                    Some(Some(count)) => {
-                        *count += 1;
-                        self.out.push_str(&format!("{count}. "));
-                    }
-                    _ => self.out.push_str("- "),
-                }
-            }
-            ("blockquote", false) => {
-                self.blank_line();
-                self.quoting.push(self.out.len());
-            }
-            ("blockquote", true) => {
-                if let Some(from) = self.quoting.pop() {
-                    self.newline();
-                    let quoted = self.out[from..]
-                        .trim_end()
-                        .lines()
-                        .map(|line| {
-                            if line.is_empty() {
-                                ">".to_owned()
-                            } else {
-                                format!("> {line}")
-                            }
-                        })
-                        .collect::<Vec<_>>()
-                        .join("\n");
-                    self.truncate_to(from);
-                    self.out.push_str(&quoted);
-                    self.fresh = false;
-                }
-                self.blank_line();
-            }
-            ("a", false) => {
-                let href = attribute(body, "href").unwrap_or_default();
-                self.link = Some((href, self.out.len()));
-            }
-            ("a", true) => {
-                if let Some((href, from)) = self.link.take() {
-                    let label = self.out[from..].trim().to_owned();
-                    self.truncate_to(from);
-                    if href.is_empty() {
-                        self.out.push_str(&label);
-                    } else {
-                        self.out.push_str(&format!("[{label}]({href})"));
-                    }
-                }
-            }
-            ("img", false) => {
-                let alt = attribute(body, "alt").unwrap_or_default();
-                let src = attribute(body, "src").unwrap_or_default();
-                self.out.push_str(&format!("![{alt}]({src})"));
-                self.fresh = false;
-            }
-            ("hr", _) => {
-                self.blank_line();
-                self.out.push_str("---");
-                self.fresh = false;
-                self.blank_line();
-            }
-            _ => {}
-        }
-    }
-
-    fn end_cell(&mut self) {
-        let Some(from) = self.cell.take() else {
-            return;
-        };
-        if self.row.is_none() {
-            return;
-        }
-        let text = self.out[from..]
-            .trim()
-            .replace('\n', " ")
-            .replace('|', "\\|");
-        self.truncate_to(from);
-        if let Some(row) = &mut self.row {
-            row.push(text);
-        }
-    }
-
-    fn end_row(&mut self) {
-        self.end_cell();
-        let Some(row) = self.row.take() else {
-            return;
-        };
-        if row.is_empty() {
-            return;
-        }
-        self.newline();
-        self.out.push_str(&format!("| {} |", row.join(" | ")));
-        if self.rows == 0 {
-            self.out
-                .push_str(&format!("\n|{}", " --- |".repeat(row.len())));
-        }
-        self.rows += 1;
-        self.fresh = false;
-        self.newline();
-    }
-
-    fn open(&mut self, marker: &'static str) {
-        if let Some((closed, at)) = self.last_closed.take()
-            && closed == marker
-            && at == self.out.len()
-        {
-            self.truncate_to(at - marker.len());
-            return;
-        }
-        self.opening.push_str(marker);
-    }
-
-    fn close(&mut self, marker: &'static str) {
-        if marker.is_empty() {
-            return;
-        }
-        if let Some(unopened) = self.opening.strip_suffix(marker) {
-            self.opening = unopened.to_owned();
-            return;
-        }
-        if self.preformatted {
-            self.out.push_str(marker);
-            return;
-        }
-        let kept = self.out.trim_end_matches(' ').len();
-        let had_space = kept < self.out.len();
-        self.truncate_to(kept);
-        self.out.push_str(marker);
-        self.last_closed = Some((marker, self.out.len()));
-        if had_space {
-            self.out.push(' ');
-        }
-    }
-
-    fn text(&mut self, text: &str) {
-        if self.skipping.is_some() {
-            return;
-        }
-        if self.preformatted {
-            let opening = std::mem::take(&mut self.opening);
-            self.out.push_str(&opening);
-            self.out.push_str(text);
-            self.fresh = text.ends_with('\n');
-            return;
-        }
-        let leading = text.starts_with(char::is_whitespace);
-        let trailing = text.ends_with(char::is_whitespace);
-        let words: Vec<&str> = text.split_whitespace().collect();
-        if leading && !self.at_line_start() && !self.out.ends_with(' ') {
-            self.out.push(' ');
-        }
-        if words.is_empty() {
-            return;
-        }
-        let opening = std::mem::take(&mut self.opening);
-        self.out.push_str(&opening);
-        self.out.push_str(&words.join(" "));
-        self.fresh = false;
-        if trailing {
-            self.out.push(' ');
-        }
-    }
-
-    fn at_line_start(&self) -> bool {
-        self.fresh
-    }
-
-    fn truncate_to(&mut self, len: usize) {
-        self.out.truncate(len);
-        if let Some((_, from)) = &mut self.link {
-            *from = (*from).min(len);
-        }
-        if let Some(from) = &mut self.cell {
-            *from = (*from).min(len);
-        }
-        for from in &mut self.quoting {
-            *from = (*from).min(len);
-        }
-    }
-
-    fn newline(&mut self) {
-        let trimmed = self.out.trim_end_matches(' ').len();
-        self.truncate_to(trimmed);
-        if !self.out.is_empty() && !self.out.ends_with('\n') {
-            self.out.push('\n');
-        }
-        self.fresh = true;
-    }
-
-    fn blank_line(&mut self) {
-        self.newline();
-        if !self.out.is_empty() && !self.out.ends_with("\n\n") {
-            self.out.push('\n');
-        }
-    }
-
-    fn blank_line_if_top_level(&mut self) {
-        if self.lists.is_empty() {
-            self.blank_line();
-        }
-    }
-
-    fn finish(mut self) -> String {
-        self.newline();
-        let mut lines: Vec<&str> = self.out.lines().map(str::trim_end).collect();
-        lines.dedup_by(|a, b| a.is_empty() && b.is_empty());
-        lines.join("\n").trim_end().to_owned()
-    }
-}
-
-fn rule_of(style: &str, property: &str) -> Option<String> {
-    style
-        .split(';')
-        .filter_map(|rule| rule.split_once(':'))
-        .find(|(key, _)| key.trim() == property)
-        .map(|(_, value)| value.trim().to_owned())
-}
-
-fn inline_marker(name: &str, style: Option<&str>) -> &'static str {
-    let style = style.unwrap_or_default().to_ascii_lowercase();
-    let weight = rule_of(&style, "font-weight");
-    let bold = match (name, weight.as_deref()) {
-        ("b" | "strong", Some("normal" | "400" | "300" | "200" | "100")) => false,
-        ("b" | "strong", _) => true,
-        (_, Some("bold" | "bolder" | "600" | "700" | "800" | "900")) => true,
-        _ => false,
-    };
-    let slant = rule_of(&style, "font-style");
-    let italic = match (name, slant.as_deref()) {
-        ("i" | "em", Some("normal")) => false,
-        ("i" | "em", _) => true,
-        (_, Some("italic" | "oblique")) => true,
-        _ => false,
-    };
-    match (name, bold, italic) {
-        ("code", _, _) => "`",
-        (_, true, true) => "***",
-        (_, true, false) => "**",
-        (_, false, true) => "*",
-        _ => "",
-    }
-}
-
-fn attribute(tag: &str, name: &str) -> Option<String> {
-    let lower = tag.to_ascii_lowercase();
-    let wanted = format!("{name}=");
-    let at = lower
-        .match_indices(&wanted)
-        .map(|(at, _)| at)
-        .find(|at| lower[..*at].ends_with(char::is_whitespace))
-        .map(|at| at + wanted.len())?;
-    let rest = &tag[at..];
-    let value = match rest.chars().next()? {
-        quote @ ('"' | '\'') => rest[1..].split(quote).next()?,
-        _ => rest.split(char::is_whitespace).next()?,
-    };
-    Some(decode_entities(value))
-}
-
-const NAMED_ENTITIES: [(&str, char); 84] = [
-    ("iexcl", '¡'),
-    ("cent", '¢'),
-    ("pound", '£'),
-    ("euro", '€'),
-    ("yen", '¥'),
-    ("sect", '§'),
-    ("copy", '©'),
-    ("laquo", '«'),
-    ("reg", '®'),
-    ("deg", '°'),
-    ("plusmn", '±'),
-    ("micro", 'µ'),
-    ("para", '¶'),
-    ("middot", '·'),
-    ("raquo", '»'),
-    ("frac12", '½'),
-    ("iquest", '¿'),
-    ("times", '×'),
-    ("divide", '÷'),
-    ("ndash", '–'),
-    ("mdash", '—'),
-    ("lsquo", '‘'),
-    ("rsquo", '’'),
-    ("ldquo", '“'),
-    ("rdquo", '”'),
-    ("hellip", '…'),
-    ("trade", '™'),
-    ("bull", '•'),
-    ("Agrave", 'À'),
-    ("Aacute", 'Á'),
-    ("Acirc", 'Â'),
-    ("Atilde", 'Ã'),
-    ("Auml", 'Ä'),
-    ("Aring", 'Å'),
-    ("AElig", 'Æ'),
-    ("Ccedil", 'Ç'),
-    ("Egrave", 'È'),
-    ("Eacute", 'É'),
-    ("Ecirc", 'Ê'),
-    ("Euml", 'Ë'),
-    ("Igrave", 'Ì'),
-    ("Iacute", 'Í'),
-    ("Icirc", 'Î'),
-    ("Iuml", 'Ï'),
-    ("Ntilde", 'Ñ'),
-    ("Ograve", 'Ò'),
-    ("Oacute", 'Ó'),
-    ("Ocirc", 'Ô'),
-    ("Otilde", 'Õ'),
-    ("Ouml", 'Ö'),
-    ("Oslash", 'Ø'),
-    ("Ugrave", 'Ù'),
-    ("Uacute", 'Ú'),
-    ("Ucirc", 'Û'),
-    ("Uuml", 'Ü'),
-    ("szlig", 'ß'),
-    ("agrave", 'à'),
-    ("aacute", 'á'),
-    ("acirc", 'â'),
-    ("atilde", 'ã'),
-    ("auml", 'ä'),
-    ("aring", 'å'),
-    ("aelig", 'æ'),
-    ("ccedil", 'ç'),
-    ("egrave", 'è'),
-    ("eacute", 'é'),
-    ("ecirc", 'ê'),
-    ("euml", 'ë'),
-    ("igrave", 'ì'),
-    ("iacute", 'í'),
-    ("icirc", 'î'),
-    ("iuml", 'ï'),
-    ("ntilde", 'ñ'),
-    ("ograve", 'ò'),
-    ("oacute", 'ó'),
-    ("ocirc", 'ô'),
-    ("otilde", 'õ'),
-    ("ouml", 'ö'),
-    ("oslash", 'ø'),
-    ("ugrave", 'ù'),
-    ("uacute", 'ú'),
-    ("ucirc", 'û'),
-    ("uuml", 'ü'),
-    ("yacute", 'ý'),
-];
-
-fn named_entity(name: &str) -> Option<char> {
-    NAMED_ENTITIES
-        .iter()
-        .find(|(known, _)| *known == name)
-        .map(|(_, c)| *c)
-}
-
-fn decode_entities(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    let mut rest = text;
-    while let Some(at) = rest.find('&') {
-        out.push_str(&rest[..at]);
-        let after = &rest[at + 1..];
-        let Some(end) = after.find(';').filter(|end| *end <= 10) else {
-            out.push('&');
-            rest = after;
-            continue;
-        };
-        let entity = &after[..end];
-        let decoded = match entity {
-            "amp" => Some('&'),
-            "lt" => Some('<'),
-            "gt" => Some('>'),
-            "quot" => Some('"'),
-            "apos" => Some('\''),
-            "nbsp" => Some(' '),
-            named if named.chars().all(|c| c.is_ascii_alphabetic()) => named_entity(named),
-            _ => entity
-                .strip_prefix('#')
-                .and_then(|number| match number.strip_prefix(['x', 'X']) {
-                    Some(hex) => u32::from_str_radix(hex, 16).ok(),
-                    None => number.parse().ok(),
-                })
-                .and_then(char::from_u32),
-        };
-        match decoded {
-            Some(c) => {
-                out.push(c);
-                rest = &after[end + 1..];
-            }
-            None => {
-                out.push('&');
-                rest = after;
-            }
-        }
-    }
-    out.push_str(rest);
-    out
 }
 
 #[cfg(test)]

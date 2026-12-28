@@ -287,34 +287,6 @@ fn json_that_is_not_an_object_has_no_keys_and_no_table() {
 }
 
 #[test]
-fn json_pretty_printing_keeps_only_the_last_value_for_a_repeated_key() {
-    let content = text_of(Kind::Json, r#"{"a": 1, "a": 2}"#);
-    assert_eq!(
-        rendered(Form::JsonPretty, &content),
-        "{\n  \"a\": 2\n}",
-        "serde_json's map keeps the last occurrence of a repeated key and discards \
-         the earlier one silently, with no warning that anything was dropped"
-    );
-}
-
-#[test]
-fn a_json_integer_with_more_digits_than_any_native_type_holds_loses_its_exact_value() {
-    let huge = "123456789012345678901234567890";
-    let raw = format!("{{\"n\": {huge}}}");
-    let content = text_of(Kind::Json, &raw);
-    assert!(
-        forms_for(&content).contains(&Form::JsonPretty),
-        "it is still read and offered, not refused"
-    );
-    assert_ne!(
-        rendered(Form::JsonPretty, &content),
-        format!("{{\n  \"n\": {huge}\n}}"),
-        "without the arbitrary_precision feature, a number wider than u64 or i64 falls \
-         back to a lossy f64, so the digits that come back out are not the ones that went in"
-    );
-}
-
-#[test]
 fn nesting_right_up_to_serde_jsons_depth_limit_still_renders() {
     let depth = 127;
     let nested = format!("{}1{}", "[".repeat(depth), "]".repeat(depth));
@@ -887,293 +859,6 @@ fn a_form_that_does_not_apply_renders_nothing() {
 }
 
 #[test]
-fn html_from_a_word_processor_becomes_readable_markdown() {
-    let html = "<html><head><style>p{color:red}</style><title>x</title></head><body>\
-            <h2>Informe</h2>\
-            <p>Un p&aacute;rrafo con <b>negrita</b>, <i>cursiva</i> y un \
-            <a href=\"https://ejemplo.test\">enlace</a>.</p>\
-            <ul><li>uno</li><li>dos <strong>fuerte</strong></li></ul>\
-            <ol><li>primero</li><li>segundo</li></ol>\
-            <p>Fin &amp; c&#243;digo <code>x &lt; y</code></p>\
-            </body></html>";
-    assert_eq!(
-        markdown_of_html(html),
-        "## Informe\n\n\
-             Un párrafo con **negrita**, *cursiva* y un [enlace](https://ejemplo.test).\n\n\
-             - uno\n- dos **fuerte**\n\n\
-             1. primero\n2. segundo\n\n\
-             Fin & código `x < y`"
-    );
-}
-
-#[test]
-fn the_windows_clipboard_header_is_left_out_and_only_the_fragment_counts() {
-    let html = "Version:0.9\r\nStartHTML:0000000105\r\nEndHTML:0000000250\r\n\
-            <html><body><!--StartFragment--><p>solo <b>esto</b></p><!--EndFragment--></body></html>";
-    assert_eq!(markdown_of_html(html), "solo **esto**");
-}
-
-#[test]
-fn preformatted_blocks_keep_their_whitespace_and_nested_lists_indent() {
-    let html = "<pre>fn main() {\n    hola\n}</pre><ul><li>a<ul><li>b</li></ul></li></ul>";
-    assert_eq!(
-        markdown_of_html(html),
-        "```\nfn main() {\n    hola\n}\n```\n\n- a\n  - b"
-    );
-}
-
-#[test]
-fn quotes_images_rules_and_line_breaks() {
-    let html = "<blockquote>dicho</blockquote><img alt=\"foto\" src=\"a.png\"><hr>uno<br>dos";
-    assert_eq!(
-        markdown_of_html(html),
-        "> dicho\n\n![foto](a.png)\n\n---\n\nuno\ndos"
-    );
-}
-
-#[test]
-fn whitespace_between_tags_collapses_like_a_browser_would() {
-    let html = "<p>\n   varias\n   palabras   <b> juntas </b>\n</p>\n<p>otro</p>";
-    assert_eq!(markdown_of_html(html), "varias palabras **juntas**\n\notro");
-}
-
-#[test]
-fn what_is_not_html_at_all_comes_out_as_text() {
-    assert_eq!(markdown_of_html("2 < 3 y 4 > 1"), "2 < 3 y 4 > 1");
-    assert_eq!(markdown_of_html(""), "");
-    assert_eq!(markdown_of_html("<"), "<");
-    assert_eq!(markdown_of_html("<p></p><div></div>"), "");
-}
-
-#[test]
-fn entities_of_every_shape_are_decoded_and_the_rest_left_alone() {
-    assert_eq!(
-        decode_entities("&amp;&lt;&gt;&quot;&apos;&nbsp;"),
-        "&<>\"' "
-    );
-    assert_eq!(decode_entities("&#65;&#x42;&#X43;"), "ABC");
-    assert_eq!(
-        decode_entities("&desconocida; & suelto &;"),
-        "&desconocida; & suelto &;"
-    );
-    assert_eq!(
-        decode_entities("&#99999999;"),
-        "&#99999999;",
-        "outside Unicode"
-    );
-    assert_eq!(decode_entities("&aacute;&Ntilde;&euro;&hellip;"), "áÑ€…");
-    assert_eq!(decode_entities("&yacute;&uuml;"), "ýü");
-    assert_eq!(
-        decode_entities("&rarr;"),
-        "&rarr;",
-        "unknown named entities are left alone"
-    );
-}
-
-#[test]
-fn a_script_or_style_is_skipped_until_its_own_closing_tag() {
-    assert_eq!(markdown_of_html("<script>a</b>b</script>c"), "c");
-    assert_eq!(markdown_of_html("<style>x</script>y</style>z"), "z");
-    assert_eq!(
-        markdown_of_html("<head><title>t</title></head>cuerpo"),
-        "cuerpo"
-    );
-}
-
-#[test]
-fn headings_tables_and_lists_keep_their_distance_from_what_follows() {
-    assert_eq!(markdown_of_html("<h1>t</h1>x"), "# t\n\nx");
-    assert_eq!(
-        markdown_of_html("<table><tr><td>a</td><th>b</th></tr></table>"),
-        "| a | b |\n| --- | --- |"
-    );
-    assert_eq!(markdown_of_html("a<ul><li>b</li></ul>"), "a\n\n- b");
-    assert_eq!(markdown_of_html("<pre><code>x</code></pre>"), "```\nx\n```");
-    assert_eq!(markdown_of_html("<b>a </b>b"), "**a** b");
-    assert_eq!(markdown_of_html("<b></b>vacío"), "vacío");
-    assert_eq!(markdown_of_html("<p> x</p>"), "x");
-    assert_eq!(markdown_of_html("<blockquote> q</blockquote>"), "> q");
-    assert_eq!(
-        markdown_of_html("<br>x"),
-        "x",
-        "a line break at the very start leaves no gap"
-    );
-    assert_eq!(markdown_of_html("<ul><li> a</li></ul>"), "- a");
-    assert_eq!(markdown_of_html("<ol><li> a</li></ol>"), "1. a");
-    assert_eq!(markdown_of_html("uno<br><br>dos"), "uno\ndos");
-    assert_eq!(markdown_of_html("<img src=\"a.png\"> x"), "![](a.png) x");
-    assert_eq!(markdown_of_html("<pre>a\n</pre> b"), "```\na\n```\n\nb");
-}
-
-#[test]
-fn a_multibyte_character_right_after_a_tag_does_not_panic() {
-    assert_eq!(markdown_of_html("<p>ñandú</p>"), "ñandú");
-    assert_eq!(markdown_of_html("<b>—</b>€"), "**—**€");
-    assert_eq!(markdown_of_html("ñ<ñ"), "ñ<ñ");
-}
-
-#[test]
-fn an_angle_bracket_that_never_closes_is_text_and_costs_one_pass() {
-    let hostile = "<a".repeat(200_000);
-    let started = std::time::Instant::now();
-    let out = markdown_of_html(&hostile);
-    assert!(started.elapsed().as_secs() < 2, "{:?}", started.elapsed());
-    assert_eq!(out.len(), hostile.len());
-}
-
-#[test]
-fn comments_and_quoted_attributes_may_contain_a_closing_bracket() {
-    assert_eq!(markdown_of_html("<!-- a > b -->x"), "x");
-    assert_eq!(
-        markdown_of_html("<a href=\"x\" title=\"a>b\">t</a>"),
-        "[t](x)"
-    );
-    assert_eq!(markdown_of_html("<!-- sin cierre"), "<!-- sin cierre");
-}
-
-#[test]
-fn a_stray_close_inside_a_preformatted_link_does_not_panic() {
-    assert_eq!(
-        markdown_of_html("<pre>a    <a href=\"x\"></b></a></pre>"),
-        "```\na    [](x)\n```",
-        "inside a preformatted block spaces are not trimmed, a stray closing tag is ignored, and an empty anchor does not break"
-    );
-    assert_eq!(
-        markdown_of_html("<pre><b>x </b>y</pre>"),
-        "```\nx y\n```",
-        "inside a code fence the asterisks would be literal"
-    );
-    assert_eq!(markdown_of_html("<a href=\"x\"> </a>"), "[](x)");
-}
-
-#[test]
-fn a_sheets_range_becomes_a_markdown_table() {
-    let html = "<meta charset='utf-8'><google-sheets-html-origin><style>td{}</style>\
-            <table><colgroup><col/></colgroup><tbody>\
-            <tr><td>a</td><td>b|c</td></tr><tr><td>1</td><td><br>2</td></tr>\
-            </tbody></table></google-sheets-html-origin>";
-    assert_eq!(
-        markdown_of_html(html),
-        "| a | b\\|c |\n| --- | --- |\n| 1 | 2 |"
-    );
-    assert_eq!(
-        markdown_of_html("x<table><tr><td>a</td></tr></table>y"),
-        "x\n\n| a |\n| --- |\n\ny"
-    );
-    assert_eq!(markdown_of_html("<table><tr></tr></table>"), "");
-}
-
-#[test]
-fn google_wraps_everything_in_a_bold_tag_that_is_not_bold() {
-    let docs = "<b style=\"font-weight:normal;\" id=\"docs-internal-guid-1\">\
-            <span style=\"font-size:11pt;font-weight:400;\">dasas</span></b>";
-    assert_eq!(markdown_of_html(docs), "dasas");
-    assert_eq!(
-        markdown_of_html(
-            "<b style=\"font-weight:normal\"><span style=\"font-weight:700\">n</span> \
-                <span style=\"font-style:italic\">c</span> \
-                <span style=\"font-weight:bold;font-style:italic\">nc</span></b>"
-        ),
-        "**n** *c* ***nc***"
-    );
-    assert_eq!(markdown_of_html("<b>de verdad</b>"), "**de verdad**");
-    assert_eq!(
-        markdown_of_html("<strong style=\"color:red\">x</strong>"),
-        "**x**"
-    );
-}
-
-#[test]
-fn a_quote_closed_after_a_cell_does_not_panic_and_quotes_nest() {
-    assert_eq!(
-        markdown_of_html("a<td><blockquote>x</td></blockquote>"),
-        "a\n\n> x",
-        "a cell outside a row does not swallow the text"
-    );
-    assert_eq!(
-        markdown_of_html("<table><tr><td>ab<blockquote>x</td></blockquote></tr></table>"),
-        "| ab  x |\n| --- |",
-        "the cell cuts off the output before the start of the quote, and the quote does not collapse"
-    );
-    assert_eq!(
-        markdown_of_html("<blockquote><blockquote>x</blockquote>y</blockquote>"),
-        "> > x\n>\n> y"
-    );
-}
-
-#[test]
-fn the_browser_writes_styles_with_a_space_after_the_colon() {
-    assert_eq!(
-        markdown_of_html(
-            "<span style=\"font-weight: 700;\">n</span> <span style=\"font-style: italic;\">c</span>"
-        ),
-        "**n** *c*"
-    );
-    assert_eq!(
-        markdown_of_html("<i style=\"font-style: normal\">x</i>"),
-        "x"
-    );
-    assert_eq!(
-        markdown_of_html("<span style=\"font-style: oblique\">x</span>"),
-        "*x*"
-    );
-}
-
-#[test]
-fn an_attribute_is_only_the_one_that_starts_after_whitespace() {
-    assert_eq!(
-        markdown_of_html("<img data-src=\"lazy.jpg\" src=\"real.jpg\">"),
-        "![](real.jpg)"
-    );
-    assert_eq!(
-        markdown_of_html("<a data-href=\"x\" href=\"y\">l</a>"),
-        "[l](y)"
-    );
-    assert_eq!(
-        markdown_of_html("<a title=\"href=no\" href=\"y\">l</a>"),
-        "[l](y)"
-    );
-    assert_eq!(markdown_of_html("<a HREF=\"y\">l</a>"), "[l](y)");
-}
-
-#[test]
-fn adjacent_runs_of_the_same_style_merge_into_one() {
-    assert_eq!(markdown_of_html("<b>a</b><b>b</b>"), "**ab**");
-    assert_eq!(markdown_of_html("<b>a </b><b>b</b>"), "**a** **b**");
-    assert_eq!(markdown_of_html("<code>a</code><code>b</code>"), "`ab`");
-    assert_eq!(
-        markdown_of_html("<b>a</b> <b>b</b>"),
-        "**a** **b**",
-        "with text in between they do not merge"
-    );
-    assert_eq!(markdown_of_html("<b>a</b><i>b</i>"), "**a***b*");
-}
-
-#[test]
-fn a_start_saved_before_a_truncation_never_lands_inside_a_character() {
-    for hostile in [
-        "<a>ab <td></a>é</td>",
-        "<table><tr><td>ab<a href=\"x\"></td>aé</a></tr></table>",
-        "<td>ab <blockquote></td></blockquote>",
-        "<a>ab <blockquote></a></blockquote>",
-        "<b>ab </b><a>é</a><td>ñ</td>",
-        "<blockquote>ab <b>x </b>ñ</blockquote>",
-    ] {
-        let out = markdown_of_html(hostile);
-        assert!(!out.is_empty() || hostile.is_empty(), "{hostile}");
-    }
-}
-
-#[test]
-fn a_quote_keeps_every_paragraph_inside_it() {
-    assert_eq!(
-        markdown_of_html("<blockquote><p>a</p><p>b</p></blockquote>c"),
-        "> a\n>\n> b\n\nc"
-    );
-    assert_eq!(markdown_of_html("<blockquote></blockquote>x"), "x");
-}
-
-#[test]
 fn percentages_in_rgb_channels_and_in_alpha_are_scaled() {
     assert_eq!(
         rendered(Form::ColorHex, &text_of(Kind::Color, "rgb(100%, 0%, 50%)")),
@@ -1261,19 +946,6 @@ fn a_code_fence_is_always_longer_than_any_backticks_inside() {
     assert_eq!(
         rendered(Form::CodeBlock, &text_of(Kind::Code, "`````")),
         "``````\n`````\n``````"
-    );
-}
-
-#[test]
-fn a_link_with_no_target_is_just_its_text() {
-    assert_eq!(markdown_of_html("<a>sin destino</a>"), "sin destino");
-    assert_eq!(
-        markdown_of_html("<a href='x.html'>comillas simples</a>"),
-        "[comillas simples](x.html)"
-    );
-    assert_eq!(
-        markdown_of_html("<a href=x.html target=_blank>sin comillas</a>"),
-        "[sin comillas](x.html)"
     );
 }
 
@@ -1862,33 +1534,31 @@ fn the_likely_forms_of_a_token_ask_only_the_header_about_its_claims() {
 
 #[test]
 fn the_json_table_stops_at_the_first_row_past_the_room_and_says_so() {
-    let value: Value = serde_json::from_str(&json_rows(500)).expect("json");
-    let (cut, whole) = json_table_within(&value, 200).expect("a table");
+    let rows = json_rows(500);
+    let table = Keyed::of(&rows).expect("a table");
+    let (cut, whole) = table.table_within(200);
     assert!(!whole);
     assert!(cut.len() > 200 && cut.len() < 400, "{}", cut.len());
-    let full = json_table(&value).expect("a table");
+    let full = table.table();
     assert!(full.starts_with(&cut));
     assert!(full.len() > 10_000);
-    let (all, whole) = json_table_within(&value, usize::MAX).expect("a table");
+    let (all, whole) = table.table_within(usize::MAX);
     assert!(whole);
     assert_eq!(all, full);
-    let (roomy, whole) = json_table_within(&value, full.len()).expect("a table");
+    let (roomy, whole) = table.table_within(full.len());
     assert!(whole);
     assert_eq!(roomy, full);
 }
 
 #[test]
 fn the_json_table_of_an_object_stops_early_too() {
-    let value: Value =
-        serde_json::from_str(r#"{"a":"one","b":"two","c":"three","d":"four"}"#).expect("json");
-    assert_eq!(
-        json_table(&value).expect("a table"),
-        "a\tone\nb\ttwo\nc\tthree\nd\tfour"
-    );
-    let (cut, whole) = json_table_within(&value, 8).expect("a table");
+    let object = r#"{"a":"one","b":"two","c":"three","d":"four"}"#;
+    let table = Keyed::of(object).expect("a table");
+    assert_eq!(table.table(), "a\tone\nb\ttwo\nc\tthree\nd\tfour");
+    let (cut, whole) = table.table_within(8);
     assert!(!whole);
     assert_eq!(cut, "a\tone\nb\ttwo");
-    let (cut, whole) = json_table_within(&value, 0).expect("a table");
+    let (cut, whole) = table.table_within(0);
     assert!(!whole);
     assert_eq!(cut, "a\tone");
 }
@@ -1896,9 +1566,7 @@ fn the_json_table_of_an_object_stops_early_too() {
 #[test]
 fn the_json_table_of_what_has_no_rows_is_nothing() {
     for text in ["{}", "[]", "[{}]", "1", r#""s""#, "[1]", r#"[{"a":1},2]"#] {
-        let value: Value = serde_json::from_str(text).expect("json");
-        assert_eq!(json_table_within(&value, 100), None, "{text}");
-        assert_eq!(json_table(&value), None, "{text}");
+        assert!(Keyed::of(text).is_none(), "{text}");
     }
 }
 
@@ -2021,5 +1689,5 @@ fn owned(kind: Kind, text: String) -> Content<'static> {
 #[test]
 fn a_table_whose_only_column_has_an_empty_name_keeps_one_line_per_row() {
     let content = text_of(Kind::Json, r#"[{"":1},{"":2}]"#);
-    assert_eq!(rendered(Form::JsonTable, &content), "\n\n");
+    assert_eq!(rendered(Form::JsonTable, &content), "\n1\n2");
 }
