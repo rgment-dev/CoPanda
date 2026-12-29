@@ -4,7 +4,7 @@ CoPanda is dual licensed.
 
 - **GPL-3.0** — free for everyone, forever. See [LICENSE](LICENSE).
 - **Commercial licence** — for organisations that cannot accept the GPL's
-  terms. Contact <rgdevment@tisty.app>.
+  terms. Contact <rgment@tisty.app>.
 
 Same software, same features. The only thing you buy is a different set of
 obligations.
@@ -68,7 +68,7 @@ It cannot cover the work of others that CoPanda is built on.
 
 Terms, scope, and price are agreed per case rather than published, because a
 single-seat integration and an OEM redistribution are not the same deal.
-Contact <rgdevment@tisty.app> with what you want to do and the scale of it.
+Contact <rgment@tisty.app> with what you want to do and the scale of it.
 
 ## Third-party components
 
