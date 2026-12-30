@@ -62,6 +62,7 @@ fn a_config_decides_language_theme_and_hiding_in_one_go() {
             thumbs: cp_config::ThumbQuality::Medium,
             look: Look::default(),
             chips: Chips::default(),
+            undetected: cp_core::as_file::Undetected::default(),
         }
     );
     assert!(
@@ -102,6 +103,7 @@ fn the_shelf_hands_out_what_was_last_set_across_clones() {
             hidden: vec!["image".into()],
             own: vec!["Ideas".into()],
         },
+        undetected: cp_core::as_file::Undetected::default(),
     };
     other.set(wanted.clone());
     let system = crate::here::system_wants_contrast();
@@ -383,4 +385,20 @@ fn the_look_carries_the_own_colours_of_the_config() {
         ..cp_config::Config::default()
     };
     assert_eq!(look_of(&chosen, &fonts()).colors, colors);
+}
+
+#[test]
+fn the_format_for_what_is_not_told_apart_is_the_one_the_settings_say() {
+    for (said, wanted) in [
+        (cp_config::UndetectedAs::Txt, Undetected::Txt),
+        (cp_config::UndetectedAs::Md, Undetected::Md),
+        (cp_config::UndetectedAs::Docx, Undetected::Docx),
+    ] {
+        let config = cp_config::Config {
+            undetected_as: said,
+            ..cp_config::Config::default()
+        };
+        assert_eq!(resolve(Some(&config), &fonts()).undetected, wanted);
+    }
+    assert_eq!(resolve(None, &fonts()).undetected, Undetected::Txt);
 }

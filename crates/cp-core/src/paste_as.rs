@@ -16,6 +16,7 @@ pub struct Content<'a> {
     pub text: Option<Cow<'a, str>>,
     pub html: Option<Cow<'a, str>>,
     pub rich: bool,
+    pub rtf: Option<&'a [u8]>,
     pub image: Option<&'a [u8]>,
     pub paths: Vec<String>,
     pub title: Option<Cow<'a, str>>,
@@ -50,10 +51,11 @@ pub enum Form {
     TextQuote,
     TextUpper,
     TextLower,
+    AsFile,
 }
 
 impl Form {
-    pub const ALL: [Form; 26] = [
+    pub const ALL: [Form; 27] = [
         Form::PlainText,
         Form::Markdown,
         Form::JsonPretty,
@@ -80,6 +82,7 @@ impl Form {
         Form::TextQuote,
         Form::TextUpper,
         Form::TextLower,
+        Form::AsFile,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -110,6 +113,7 @@ impl Form {
             Form::TextQuote => "text-quote",
             Form::TextUpper => "text-upper",
             Form::TextLower => "text-lower",
+            Form::AsFile => "as-file",
         }
     }
 
@@ -329,6 +333,7 @@ pub fn render(form: Form, content: &Content) -> Option<Rendered> {
         Form::TextQuote => quoted(content.text.as_deref()?),
         Form::TextUpper => content.text.as_deref()?.to_uppercase(),
         Form::TextLower => content.text.as_deref()?.to_lowercase(),
+        Form::AsFile => return None,
     };
     Some(Rendered::Text(rendered))
 }

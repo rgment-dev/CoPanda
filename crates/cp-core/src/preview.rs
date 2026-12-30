@@ -239,6 +239,9 @@ pub fn weight(form: Form, content: &Content) -> usize {
 const MB: f64 = 1024.0 * 1024.0;
 
 pub fn render_ms(form: Form, content: &Content) -> f64 {
+    if form == Form::AsFile {
+        return crate::as_file::making_ms(content);
+    }
     cost_per_mb(form) * weight(form, content) as f64 / MB
 }
 

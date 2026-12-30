@@ -51,7 +51,9 @@ pub(super) fn picked_now(state: &Rc<RefCell<State>>, id: i64) -> Option<Vec<Stri
 
 pub(super) fn forms_now(state: &Rc<RefCell<State>>, id: i64) -> Vec<FormRow> {
     let picked = picked_now(state, id);
-    crate::handing::forms_of_picked(&state.borrow().store, id, picked.as_deref())
+    let state = state.borrow();
+    let undetected = state.kept.get().undetected;
+    crate::handing::forms_of_picked(&state.store, id, picked.as_deref(), undetected)
 }
 
 pub(super) fn follow(ui: &Panel, state: &Rc<RefCell<State>>) {

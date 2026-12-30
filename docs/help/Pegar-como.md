@@ -42,8 +42,25 @@ Lo que eliges cae donde estabas escribiendo. Puedes cambiar o quitar ambos atajo
 | Token | Como cabecera · Su contenido · Como curl |
 | Imagen | Como JPEG · El texto que leyó |
 | Archivo o carpeta | Su ruta · Su nombre |
+| Texto, código, JSON, texto con formato e imágenes | Como archivo, siempre la última fila |
 
 Una forma aparece solo cuando tiene sentido para esa tarjeta: un color sin nombre conocido no ofrece *Por su nombre*, y una imagen sin texto no ofrece *El texto que leyó*.
+
+## Como archivo
+
+La última fila convierte la tarjeta en un archivo, y su nombre ya dice cuál: *Como archivo .json*.
+
+| Lo que copiaste | El archivo |
+| :-- | :-- |
+| JSON | `.json`, tal como lo copiaste |
+| Código | El de su lenguaje, como `.js`, `.py` o `.sql`, cuando CoPanda está segura de cuál es |
+| Texto con formato | Un documento de Word, `.docx`, con sus negritas, listas, tablas y enlaces |
+| Imagen | El formato que ya tiene, sin perder calidad |
+| Texto, o código cuyo lenguaje no está claro | `.txt`, o el formato que elijas en [[Ajustes|Ajustes#general]] |
+
+El archivo lleva el nombre de la tarjeta. Si no le pusiste ninguno, lleva su tipo y la fecha, como *Código 2026-12-30 15.04.js*.
+
+En el escritorio, en una carpeta, un chat, un correo o el navegador, el archivo se pega ahí mismo. En cualquier otro lugar CoPanda pregunta dónde guardarlo, y si cancelas no cambia nada. Si el archivo no se puede crear, el panel lo dice, y el portapapeles y la tarjeta quedan como estaban.
 
 ## Algunos ejemplos
 

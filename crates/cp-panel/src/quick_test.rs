@@ -52,6 +52,7 @@ fn bench(copied: &[&str]) -> Bench {
     ));
     let quick = Quick::new(
         Rc::new(move || Aim {
+            panel_open: false,
             store: held.clone(),
             engine: None,
             writer: writer.clone(),
@@ -807,4 +808,50 @@ fn the_card_is_placed_with_the_room_the_offer_takes() {
     excuse(&chooser, Failure::SendDenied, "it stays copied");
     tick(16);
     assert!(size_of(&chooser).1 > before);
+}
+
+#[test]
+fn a_file_that_could_not_be_saved_brings_the_card_back_with_the_reason() {
+    let bench = bench(&["newest"]);
+    bench.quick.choose();
+    let chooser = card(&bench);
+    let id = bench.quick.showing.get().expect("a copy is showing");
+    bench.quick.hide();
+
+    bench.quick.saved(id, 42, Kept::Failed);
+
+    assert!(chooser.window().is_visible());
+    assert_eq!(
+        Some(chooser.get_complaint().as_str()),
+        Kept::Failed.complaint()
+    );
+    assert_eq!(bench.ahead.load(Ordering::Relaxed), 42);
+}
+
+#[test]
+fn a_file_saved_or_given_up_leaves_the_card_away() {
+    let bench = bench(&["newest"]);
+    bench.quick.choose();
+    let chooser = card(&bench);
+    let id = bench.quick.showing.get().expect("a copy is showing");
+    bench.quick.hide();
+
+    for kept in [Kept::Cancelled, Kept::Saved] {
+        bench.quick.saved(id, 42, kept);
+        assert!(!chooser.window().is_visible(), "{kept:?}");
+        assert_eq!(chooser.get_complaint(), "", "{kept:?}");
+    }
+}
+
+#[test]
+fn a_save_that_fails_late_does_not_take_the_aim_from_the_window_in_use_now() {
+    let bench = bench(&["newest"]);
+    bench.quick.choose();
+    let id = bench.quick.showing.get().expect("a copy is showing");
+    bench.quick.hide();
+    bench.ahead.store(7, Ordering::Relaxed);
+
+    bench.quick.saved(id, 42, Kept::Failed);
+
+    assert_eq!(bench.ahead.load(Ordering::Relaxed), 7);
 }

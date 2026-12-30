@@ -870,6 +870,10 @@ pub fn label_of_form(form: Form) -> &'static str {
     crate::say::say(form_text(form))
 }
 
+pub fn label_of_file(extension: &str) -> String {
+    crate::say::current().fill(forms::AS_FILE, &[("extension", &extension)])
+}
+
 fn form_text(form: Form) -> Text {
     match form {
         Form::PlainText => forms::PLAIN_TEXT,
@@ -898,6 +902,7 @@ fn form_text(form: Form) -> Text {
         Form::TextQuote => forms::TEXT_QUOTE,
         Form::TextUpper => forms::TEXT_UPPER,
         Form::TextLower => forms::TEXT_LOWER,
+        Form::AsFile => forms::AS_FILE_SOON,
     }
 }
 

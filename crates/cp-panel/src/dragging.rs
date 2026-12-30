@@ -57,7 +57,7 @@ pub fn named_as(label: Option<&str>, bytes: &[u8]) -> Option<String> {
     }
 }
 
-fn written(dir: &Path, bytes: &[u8], name: &str, now: SystemTime) -> Option<PathBuf> {
+pub fn written(dir: &Path, bytes: &[u8], name: &str, now: SystemTime) -> Option<PathBuf> {
     let at = dir.join(name);
     if std::fs::metadata(&at).is_ok_and(|one| one.len() == bytes.len() as u64) {
         crate::copies::renewed(&at, now);

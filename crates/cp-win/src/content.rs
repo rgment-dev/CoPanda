@@ -14,6 +14,7 @@ pub fn content_of<'a>(item: &'a Item, ocr: Option<&'a str>) -> Content<'a> {
     };
     let utf8 = |id: &str| bytes(id).and_then(|bytes| std::str::from_utf8(bytes).ok());
     let html = utf8("HTML Format");
+    let rtf = bytes("Rich Text Format");
     Content {
         kind: item.kind,
         text: bytes("CF_UNICODETEXT")
@@ -21,7 +22,8 @@ pub fn content_of<'a>(item: &'a Item, ocr: Option<&'a str>) -> Content<'a> {
             .map(Cow::Owned)
             .or_else(|| utf8(SYNTHETIC_TEXT).map(Cow::Borrowed)),
         html: html.map(Cow::Borrowed),
-        rich: html.is_some() || bytes("Rich Text Format").is_some(),
+        rich: html.is_some() || rtf.is_some(),
+        rtf,
         image: bytes("PNG")
             .or_else(|| bytes(SYNTHETIC_IMAGE))
             .or_else(|| bytes("JFIF"))

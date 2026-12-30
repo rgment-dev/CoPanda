@@ -444,3 +444,17 @@ fn a_synthetic_jpeg_alone_is_the_image() {
         Some(&[0xFFu8, 0xD8, 0xFF, 0xE0][..])
     );
 }
+
+#[test]
+fn the_rtf_is_lent_out_only_when_the_copy_carries_it() {
+    let rich = Item {
+        kind: Some(Kind::Text),
+        formats: vec![inline("Rich Text Format", b"{\\rtf1 hola}")],
+    };
+    assert_eq!(content_of(&rich, None).rtf, Some(&b"{\\rtf1 hola}"[..]));
+    let bare = Item {
+        kind: Some(Kind::Text),
+        formats: vec![unicode("hola")],
+    };
+    assert_eq!(content_of(&bare, None).rtf, None);
+}

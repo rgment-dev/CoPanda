@@ -1,4 +1,5 @@
 use super::*;
+use crate::filing::{Kept, Loose};
 use crate::forming::{self, Making, Ticket};
 use crate::handing::{Asked, Awaited, paste_as_soon, paste_formed};
 
@@ -41,22 +42,65 @@ pub(super) fn paste_form(ui: &Panel, state: &Rc<RefCell<State>>, id: i64, key: &
             }
         }),
     };
-    match paste_as_soon(
+    let asked = paste_as_soon(
         &aimed.store,
         aimed.by(),
         (id, key),
         towards,
         picked.as_deref(),
         awaited,
-    ) {
-        Asked::Done(done) => {
-            ui.set_sheet_open(false);
-            match done {
-                Ok(()) => deliver(ui, state, Going::AtOnce),
-                Err(refused) => complain(ui, refused.said()),
-            }
-        }
+    );
+    answered(ui, state, asked, id, key);
+}
+
+fn answered(ui: &Panel, state: &Rc<RefCell<State>>, asked: Asked, id: i64, key: &str) {
+    match asked {
         Asked::Aside(ticket) => begin(ui, state, ticket, id, key),
+        Asked::Done(Ok(())) => {
+            ui.set_sheet_open(false);
+            deliver(ui, state, Going::AtOnce);
+        }
+        Asked::Done(Err(refused)) => {
+            ui.set_sheet_open(false);
+            complain(ui, refused.said());
+        }
+        Asked::Where(loose) => save(ui, state, loose),
+    }
+}
+
+fn save(ui: &Panel, state: &Rc<RefCell<State>>, loose: Loose) {
+    let balloon = state.borrow().balloon.clone();
+    balloon.put_away_now();
+    stop_telling(ui, state);
+    ui.set_sheet_open(false);
+    let ahead = state.borrow().ahead.swap(0, Ordering::Relaxed);
+    crate::showing::hidden(ui, crate::showing::Gone::Saving);
+    let _ = ui.hide();
+    let (id, weak, held) = (loose.id, ui.as_weak(), Rc::downgrade(state));
+    crate::filing::ask(loose, move |kept| {
+        if let (Some(ui), Some(state)) = (weak.upgrade(), held.upgrade()) {
+            saved(&ui, &state, id, ahead, kept);
+        }
+    });
+}
+
+fn give_back(ui: &Panel, state: &Rc<RefCell<State>>, ahead: isize) {
+    let card = state.borrow().card.upgrade();
+    if !ui.window().is_visible() && !card.is_some_and(|card| card.on_screen()) {
+        here::hand_back(ahead);
+    }
+}
+
+pub(super) fn saved(ui: &Panel, state: &Rc<RefCell<State>>, id: i64, ahead: isize, kept: Kept) {
+    if kept == Kept::Saved {
+        let aimed = aimed(state);
+        aimed.by().used(&aimed.store, id);
+    }
+    let Some(said) = kept.complaint() else {
+        return give_back(ui, state, ahead);
+    };
+    if back_in_sight(ui, state, ahead) {
+        complain(ui, said);
     }
 }
 
@@ -116,12 +160,8 @@ fn landed(ui: &Panel, state: &Rc<RefCell<State>>, formed: forming::Formed) {
         return;
     }
     let aimed = aimed(state);
-    let done = paste_formed(&aimed.store, aimed.by(), making.key.as_str(), formed);
-    ui.set_sheet_open(false);
-    match done {
-        Ok(()) => deliver(ui, state, Going::AtOnce),
-        Err(refused) => complain(ui, refused.said()),
-    }
+    let asked = paste_formed(&aimed.store, aimed.by(), making.key.as_str(), formed);
+    answered(ui, state, asked, making.id, &making.key);
 }
 
 pub(super) fn renew(ui: &Panel, state: &Rc<RefCell<State>>, id: i64) {
@@ -129,7 +169,11 @@ pub(super) fn renew(ui: &Panel, state: &Rc<RefCell<State>>, id: i64) {
         return;
     }
     let picked = picked_now(state, id);
-    let rows = crate::handing::forms_answered(&state.borrow().store, id, picked.as_deref());
+    let rows = {
+        let state = state.borrow();
+        let undetected = state.kept.get().undetected;
+        crate::handing::forms_answered(&state.store, id, picked.as_deref(), undetected)
+    };
     if rows.is_empty() {
         return;
     }

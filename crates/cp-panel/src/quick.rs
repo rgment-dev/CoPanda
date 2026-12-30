@@ -1,5 +1,6 @@
 use crate::Chooser;
 use crate::aside::Telling;
+use crate::filing::{Kept, Loose};
 use crate::forming::{self, Making, Ticket};
 use crate::handing::{
     Asked, Awaited, By, PLAIN, forms_answered, forms_of, newest, paste_as, paste_as_soon,
@@ -24,6 +25,7 @@ pub struct Aim {
     pub engine: Option<Rc<crate::engine::Engine>>,
     pub writer: Rc<crate::writer::Writer>,
     pub kept: crate::kept::Kept,
+    pub panel_open: bool,
 }
 
 pub type Reach = Rc<dyn Fn() -> Aim>;
@@ -33,6 +35,8 @@ impl Aim {
         By {
             engine: self.engine.as_deref(),
             writer: Some(&self.writer),
+            undetected: self.kept.undetected,
+            ahead: 0,
         }
     }
 
@@ -217,7 +221,7 @@ impl Quick {
             return;
         }
         let aim = (self.reach)();
-        let rows = forms_answered(&aim.store, id, None);
+        let rows = forms_answered(&aim.store, id, None, aim.kept.undetected);
         if rows.is_empty() {
             return;
         }
@@ -287,11 +291,56 @@ impl Quick {
             return;
         }
         let aim = (self.reach)();
-        if let Err(refused) = paste_formed(&aim.store, aim.by(), making.key.as_str(), formed) {
-            complain(&chooser, refused.said());
-            return;
+        let by = By { ahead, ..aim.by() };
+        let asked = paste_formed(&aim.store, by, making.key.as_str(), formed);
+        self.answered(&chooser, asked, (making.id, &making.key), ahead);
+    }
+
+    fn answered(
+        self: &Rc<Self>,
+        chooser: &Chooser,
+        asked: Asked,
+        (id, key): (i64, &str),
+        ahead: isize,
+    ) {
+        match asked {
+            Asked::Done(Ok(())) => self.send(chooser, ahead),
+            Asked::Done(Err(refused)) => complain(chooser, refused.said()),
+            Asked::Aside(ticket) => self.begin(chooser, ticket, id, key),
+            Asked::Where(loose) => self.save(loose, ahead),
         }
-        self.send(&chooser, ahead);
+    }
+
+    fn save(self: &Rc<Self>, loose: Loose, ahead: isize) {
+        self.ahead.store(0, Ordering::Relaxed);
+        self.hide();
+        let (id, later) = (loose.id, Rc::downgrade(self));
+        crate::filing::ask(loose, move |kept| {
+            if let Some(quick) = later.upgrade() {
+                quick.saved(id, ahead, kept);
+            }
+        });
+    }
+
+    pub fn on_screen(&self) -> bool {
+        self.chooser
+            .get()
+            .is_some_and(|one| one.window().is_visible())
+    }
+
+    fn saved(self: &Rc<Self>, id: i64, ahead: isize, kept: Kept) {
+        let aim = (self.reach)();
+        if kept == Kept::Saved {
+            aim.by().used(&aim.store, id);
+        }
+        if let Some(said) = kept.complaint() {
+            let _ = self
+                .ahead
+                .compare_exchange(0, ahead, Ordering::Relaxed, Ordering::Relaxed);
+            self.explain(said);
+        } else if !aim.panel_open && !self.on_screen() {
+            here::hand_back(ahead);
+        }
     }
 
     fn chooser(self: &Rc<Self>) -> Option<&Chooser> {
@@ -317,7 +366,9 @@ impl Quick {
             return false;
         };
         chooser.set_rows(ModelRc::from(Rc::new(slint::VecModel::from(forms_of(
-            &aim.store, row.id,
+            &aim.store,
+            row.id,
+            aim.kept.undetected,
         )))));
         chooser.set_current(0);
         chooser.set_kind(row.kind.map_or("text", cp_core::kind::Kind::as_str).into());
@@ -371,11 +422,9 @@ impl Quick {
                 }
             }),
         };
-        match paste_as_soon(&aim.store, aim.by(), (id, key), towards, None, awaited) {
-            Asked::Done(Ok(())) => self.send(chooser, ahead),
-            Asked::Done(Err(refused)) => complain(chooser, refused.said()),
-            Asked::Aside(ticket) => self.begin(chooser, ticket, id, key),
-        }
+        let by = By { ahead, ..aim.by() };
+        let asked = paste_as_soon(&aim.store, by, (id, key), towards, None, awaited);
+        self.answered(chooser, asked, (id, key), ahead);
     }
 
     fn send(self: &Rc<Self>, chooser: &Chooser, ahead: isize) {

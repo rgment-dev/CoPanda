@@ -16,11 +16,26 @@ pub fn wire(panel: &Panel, state: &Rc<RefCell<State>>) {
     });
 }
 
-pub fn unpasted(ui: &Panel, state: &Rc<RefCell<State>>, ahead: isize, why: Failure, going: Going) {
+fn aim_again(state: &Rc<RefCell<State>>, ahead: isize) {
     let _ = state
         .borrow()
         .ahead
         .compare_exchange(0, ahead, Ordering::Relaxed, Ordering::Relaxed);
+}
+
+pub fn back_in_sight(ui: &Panel, state: &Rc<RefCell<State>>, ahead: isize) -> bool {
+    aim_again(state, ahead);
+    state.borrow_mut().behind = true;
+    if ui.show().is_err() {
+        return false;
+    }
+    forward(ui);
+    appear(ui);
+    watch_leaving(ui, state);
+    true
+}
+
+pub fn unpasted(ui: &Panel, state: &Rc<RefCell<State>>, ahead: isize, why: Failure, going: Going) {
     let said = crate::excuse::why_not(why, crate::say::current());
     note(&format!(
         "it stays on the clipboard, unpasted: {why:?}: {said}"
@@ -28,14 +43,12 @@ pub fn unpasted(ui: &Panel, state: &Rc<RefCell<State>>, ahead: isize, why: Failu
     stop_lingering(ui, &state.borrow().lingering);
     state.borrow_mut().behind = true;
     if why.is_permanent() {
+        aim_again(state, ahead);
         return tell_aside(ui, state, ahead, said);
     }
-    if ui.show().is_err() {
+    if !back_in_sight(ui, state, ahead) {
         return;
     }
-    forward(ui);
-    appear(ui);
-    watch_leaving(ui, state);
     if !crate::granting::offered(why) {
         return complain(ui, said);
     }

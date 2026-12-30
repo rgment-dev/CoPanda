@@ -424,7 +424,7 @@ impl App {
     }
 
     fn wire_quick(&self, panel: &Panel) {
-        let state = self.state.clone();
+        let (state, ui) = (self.state.clone(), panel.as_weak());
         let quick = crate::quick::Quick::new(
             Rc::new(move || {
                 let state = state.borrow();
@@ -433,6 +433,7 @@ impl App {
                     engine: state.engine.clone(),
                     writer: state.writer.clone(),
                     kept: state.kept.get(),
+                    panel_open: ui.upgrade().is_some_and(|ui| ui.window().is_visible()),
                 }
             }),
             self.state.borrow().ahead.clone(),
@@ -1449,7 +1450,7 @@ use removing::{pin_now, remove_asked, remove_now};
 
 #[path = "app_granting.rs"]
 mod granting;
-use granting::{stop_telling, unpasted};
+use granting::{back_in_sight, stop_telling, unpasted};
 
 #[path = "app_tagging.rs"]
 mod tagging;
@@ -1474,3 +1475,7 @@ mod bubble_tests;
 #[cfg(test)]
 #[path = "app_granting_test.rs"]
 mod granting_tests;
+
+#[cfg(test)]
+#[path = "app_filing_test.rs"]
+mod as_file_tests;

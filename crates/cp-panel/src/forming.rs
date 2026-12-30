@@ -1,7 +1,8 @@
 use crate::note::note;
+use cp_core::as_file::{File, Found, Undetected};
 use cp_core::item::Item;
 use cp_core::kind::Kind;
-use cp_core::paste_as::{Form, Rendered};
+use cp_core::paste_as::{Content, Form, Rendered};
 use cp_store::Store;
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
@@ -27,6 +28,7 @@ pub type Stamp = (i64, i64);
 #[derive(Debug, Clone, PartialEq)]
 pub enum Glimpse {
     Ready(String),
+    File(Found),
     Later { ms: f64 },
 }
 
@@ -49,7 +51,7 @@ impl Made {
             .iter()
             .map(|one| match &one.glimpse {
                 Glimpse::Ready(text) => text.len() + ROW_BYTES,
-                Glimpse::Later { .. } => ROW_BYTES,
+                Glimpse::File(_) | Glimpse::Later { .. } => ROW_BYTES,
             })
             .sum()
     }
@@ -232,12 +234,14 @@ pub fn prepared_as(
         }
         let guessed =
             cp_core::paste_as::previews_ms(&content, &cp_core::paste_as::likely_forms(&content));
-        if !asked && !worth_keeping(guessed + read_ms(item_bytes(&item))) {
+        let finding = cp_core::as_file::finding_ms(&content);
+        if !asked && !worth_keeping(guessed + finding + read_ms(item_bytes(&item))) {
             return false;
         }
         let began = Instant::now();
-        let shown = crate::handing::made(&content);
+        let made = crate::handing::made(&content);
         learn(guessed, began.elapsed());
+        let shown = crate::handing::with_file(made, &content);
         if stamped() == Some(stamp) {
             keep(
                 id,
@@ -412,7 +416,10 @@ pub fn start(db: &Path) -> bool {
     };
     let spawned = std::thread::Builder::new()
         .name(crate::note::FORMING.to_owned())
-        .spawn(move || work(asking, &store, &heard, &told));
+        .spawn(move || {
+            cp_core::code_lang::prepare();
+            work(asking, &store, &heard, &told);
+        });
     if let Err(why) = spawned {
         note(&format!("nobody prepares the forms of large clips: {why}"));
         asking.left();
@@ -507,10 +514,11 @@ pub struct What {
     form: Form,
     stamp: Stamp,
     picked: Vec<String>,
+    undetected: Undetected,
 }
 
 fn sealed(form: Form, stamp: Stamp) -> Stamp {
-    if form == Form::ImageJpeg {
+    if matches!(form, Form::ImageJpeg | Form::AsFile) {
         (stamp.0, 0)
     } else {
         stamp
@@ -524,7 +532,12 @@ impl What {
             form,
             stamp: sealed(form, stamp),
             picked: picked.unwrap_or_default().to_vec(),
+            undetected: Undetected::default(),
         }
+    }
+
+    pub fn leaving(self, undetected: Undetected) -> Self {
+        Self { undetected, ..self }
     }
 
     pub fn holds(&self, now: Option<Stamp>) -> bool {
@@ -533,22 +546,38 @@ impl What {
 }
 
 #[derive(Debug, PartialEq)]
+pub enum Product {
+    Form(Rendered),
+    File(File),
+}
+
+pub fn product_of(form: Form, content: &Content, undetected: Undetected) -> Option<Product> {
+    if form == Form::AsFile {
+        return cp_core::as_file::made(content, undetected).map(Product::File);
+    }
+    cp_core::paste_as::render(form, content).map(Product::Form)
+}
+
+#[derive(Debug, PartialEq)]
 pub struct Formed {
     what: What,
-    made: Option<Rendered>,
+    made: Option<Product>,
 }
 
 impl Formed {
     #[cfg(test)]
     pub fn of(what: What, made: Option<Rendered>) -> Self {
-        Self { what, made }
+        Self {
+            what,
+            made: made.map(Product::Form),
+        }
     }
 
     pub fn id(&self) -> i64 {
         self.what.id
     }
 
-    pub fn while_it_holds(self, now: Option<Stamp>) -> Option<Option<Rendered>> {
+    pub fn while_it_holds(self, now: Option<Stamp>) -> Option<Option<Product>> {
         self.what.holds(now).then_some(self.made)
     }
 }
@@ -609,7 +638,7 @@ pub fn make_aside(
             },
         )
     });
-    let (form, made_of) = (what.form, what.clone());
+    let (form, undetected, made_of) = (what.form, what.undetected, what.clone());
     let spawned = std::thread::Builder::new()
         .name(crate::note::FORMING.to_owned())
         .spawn(move || {
@@ -619,7 +648,7 @@ pub fn make_aside(
             let _ = slint::invoke_from_event_loop(move || guessed_for(ticket, paced));
             let began = Instant::now();
             let made = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                cp_core::paste_as::render(form, &content)
+                product_of(form, &content, undetected)
             }))
             .ok()
             .flatten();
