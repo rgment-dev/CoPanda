@@ -1,32 +1,73 @@
 pub fn markdown_of_html(html: &str) -> String {
-    let fragment = fragment_of(html);
     let mut writer = MarkdownWriter::default();
-    let mut rest = fragment;
-    while !rest.is_empty() {
-        if let Some(after) = rest.strip_prefix('<')
-            && after
-                .chars()
-                .next()
-                .is_some_and(|c| c.is_ascii_alphabetic() || "/!?".contains(c))
-        {
-            match tag_end(after) {
-                Some(end) => {
-                    writer.tag(&after[..end]);
-                    rest = &after[end + 1..];
-                    continue;
-                }
-                None => {
-                    writer.text(&decode_entities(rest));
-                    break;
-                }
-            }
+    for piece in Pieces::of(fragment_of(html)) {
+        match piece {
+            Piece::Tag(raw) => writer.tag(raw),
+            Piece::Text(text) => writer.text(&decode_entities(text)),
         }
-        let first = rest.chars().next().map_or(1, char::len_utf8);
-        let next = rest[first..].find('<').map_or(rest.len(), |at| at + first);
-        writer.text(&decode_entities(&rest[..next]));
-        rest = &rest[next..];
     }
     writer.finish()
+}
+
+pub(crate) enum Piece<'a> {
+    Tag(&'a str),
+    Text(&'a str),
+}
+
+pub(crate) struct Pieces<'a> {
+    rest: &'a str,
+}
+
+impl<'a> Pieces<'a> {
+    pub(crate) fn of(html: &'a str) -> Self {
+        Self { rest: html }
+    }
+
+    pub(crate) fn skip_to_closing(&mut self, name: &str) -> &'a str {
+        let rest = self.rest;
+        let closes = |at: usize| {
+            rest.as_bytes()
+                .get(at + 2..at + 2 + name.len())
+                .is_some_and(|said| said.eq_ignore_ascii_case(name.as_bytes()))
+        };
+        let end = rest
+            .match_indices("</")
+            .map(|(at, _)| at)
+            .find(|at| closes(*at))
+            .unwrap_or(rest.len());
+        self.rest = &rest[end..];
+        &rest[..end]
+    }
+}
+
+impl<'a> Iterator for Pieces<'a> {
+    type Item = Piece<'a>;
+
+    fn next(&mut self) -> Option<Piece<'a>> {
+        let rest = self.rest;
+        let first = rest.chars().next()?;
+        if let Some(after) = opens_a_tag(rest) {
+            let Some(end) = tag_end(after) else {
+                self.rest = "";
+                return Some(Piece::Text(rest));
+            };
+            self.rest = &after[end + 1..];
+            return Some(Piece::Tag(&after[..end]));
+        }
+        let first = first.len_utf8();
+        let next = rest[first..].find('<').map_or(rest.len(), |at| at + first);
+        self.rest = &rest[next..];
+        Some(Piece::Text(&rest[..next]))
+    }
+}
+
+pub(crate) fn opens_a_tag(text: &str) -> Option<&str> {
+    text.strip_prefix('<').filter(|after| {
+        after
+            .chars()
+            .next()
+            .is_some_and(|c| c.is_ascii_alphabetic() || "/!?".contains(c))
+    })
 }
 
 fn tag_end(after: &str) -> Option<usize> {
@@ -537,7 +578,7 @@ impl MarkdownWriter {
     }
 }
 
-fn collapsed(text: &str) -> String {
+pub(crate) fn collapsed(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
         if !c.is_ascii_whitespace() {
@@ -679,7 +720,7 @@ fn closing_of(sign: &'static str) -> &'static str {
     }
 }
 
-fn attribute(tag: &str, name: &str) -> Option<String> {
+pub(crate) fn attribute(tag: &str, name: &str) -> Option<String> {
     let lower = tag.to_ascii_lowercase();
     let wanted = format!("{name}=");
     let at = lower
@@ -903,13 +944,13 @@ fn named_entity(name: &str) -> Option<char> {
         .map(|(_, c)| *c)
 }
 
-fn decode_entities(text: &str) -> String {
+pub(crate) fn decode_entities(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
     while let Some(at) = rest.find('&') {
         out.push_str(&rest[..at]);
         let after = &rest[at + 1..];
-        let Some(end) = after.find(';').filter(|end| *end <= 10) else {
+        let Some(end) = after.bytes().take(11).position(|byte| byte == b';') else {
             out.push('&');
             rest = after;
             continue;

@@ -40,7 +40,7 @@ with the crates that carry it.
 | `scheduler` | 0.28.0 | MIT |
 | `uc.micro` | 3.0.0 | MIT |
 
-## In the core (527 crates)
+## In the core (530 crates)
 
 | Crate | Version | Licence |
 | --- | --- | --- |
@@ -274,6 +274,7 @@ with the crates that carry it.
 | `muda` | 0.22.2 | Apache-2.0 OR MIT |
 | `naga` | 30.0.2 | MIT OR Apache-2.0 |
 | `naga-types` | 30.0.2 | MIT OR Apache-2.0 |
+| `nix` | 0.31.4 | MIT |
 | `nom` | 8.0.0 | MIT |
 | `num-complex` | 0.4.6 | MIT OR Apache-2.0 |
 | `num-conv` | 0.2.2 | MIT OR Apache-2.0 |
@@ -481,6 +482,7 @@ with the crates that carry it.
 | `try-lock` | 0.2.5 | MIT |
 | `turboshake` | 0.7.1 | MIT OR Apache-2.0 |
 | `type-map` | 0.5.1 | MIT/Apache-2.0 |
+| `typed-path` | 0.13.0 | MIT OR Apache-2.0 |
 | `typeid` | 1.0.3 | MIT OR Apache-2.0 |
 | `typenum` | 1.20.1 | MIT OR Apache-2.0 |
 | `unic-langid` | 0.9.6 | MIT OR Apache-2.0 |
@@ -568,6 +570,7 @@ with the crates that carry it.
 | `zeroize` | 1.9.2 | Apache-2.0 OR MIT |
 | `zerotrie` | 0.2.5 | Unicode-3.0 |
 | `zerovec` | 0.11.9 | Unicode-3.0 |
+| `zip` | 9.10.1 | MIT |
 | `zmij` | 1.0.23 | MIT |
 | `zune-core` | 0.5.5 | MIT OR Apache-2.0 OR Zlib |
 | `zune-jpeg` | 0.5.17 | MIT OR Apache-2.0 OR Zlib |

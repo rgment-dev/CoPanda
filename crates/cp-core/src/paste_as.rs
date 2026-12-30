@@ -528,7 +528,7 @@ fn redmean_squared(a: [u8; 3], b: [u8; 3]) -> u32 {
     (1024 + reds) * delta(0) + 2048 * delta(1) + (1024 + 510 - reds) * delta(2)
 }
 
-const NAMED: [(&str, [u8; 3]); 139] = [
+pub(crate) const NAMED: [(&str, [u8; 3]); 139] = [
     ("aliceblue", [0xF0, 0xF8, 0xFF]),
     ("antiquewhite", [0xFA, 0xEB, 0xD7]),
     ("aquamarine", [0x7F, 0xFF, 0xD4]),
