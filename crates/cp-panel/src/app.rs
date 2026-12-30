@@ -1449,7 +1449,7 @@ use removing::{pin_now, remove_asked, remove_now};
 
 #[path = "app_granting.rs"]
 mod granting;
-use granting::{stop_telling, unpasted};
+use granting::{back_in_sight, stop_telling, unpasted};
 
 #[path = "app_tagging.rs"]
 mod tagging;
@@ -1474,3 +1474,7 @@ mod bubble_tests;
 #[cfg(test)]
 #[path = "app_granting_test.rs"]
 mod granting_tests;
+
+#[cfg(test)]
+#[path = "app_filing_test.rs"]
+mod as_file_tests;

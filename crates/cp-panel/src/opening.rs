@@ -1,3 +1,4 @@
+pub use cp_core::as_file::extension_of;
 use cp_core::kind::Kind;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -54,25 +55,6 @@ pub fn a_link_worth_opening(said: &str) -> Option<&str> {
     (lower.starts_with("http://") || lower.starts_with("https://"))
         .then_some(said)
         .filter(|one| one.len() > 8)
-}
-
-pub fn extension_of(bytes: &[u8]) -> Option<&'static str> {
-    if bytes.starts_with(&[0x89, b'P', b'N', b'G']) {
-        return Some("png");
-    }
-    if bytes.starts_with(&[0xFF, 0xD8, 0xFF]) {
-        return Some("jpg");
-    }
-    if bytes.starts_with(b"GIF8") {
-        return Some("gif");
-    }
-    if bytes.starts_with(b"BM") {
-        return Some("bmp");
-    }
-    if bytes.starts_with(b"RIFF") && bytes.len() > 12 && &bytes[8..12] == b"WEBP" {
-        return Some("webp");
-    }
-    None
 }
 
 pub fn named_for(bytes: &[u8]) -> Option<String> {

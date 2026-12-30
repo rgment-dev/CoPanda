@@ -25,5 +25,6 @@
   "textQuote": "引用",
   "textUpper": "全部大寫",
   "textLower": "全部小寫",
+  "asFile": ".{{extension}} 檔案",
   "shorthandName": "名稱"
 }

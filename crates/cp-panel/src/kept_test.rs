@@ -62,6 +62,7 @@ fn a_config_decides_language_theme_and_hiding_in_one_go() {
             thumbs: cp_config::ThumbQuality::Medium,
             look: Look::default(),
             chips: Chips::default(),
+            undetected: cp_core::as_file::Undetected::default(),
         }
     );
     assert!(
@@ -102,6 +103,7 @@ fn the_shelf_hands_out_what_was_last_set_across_clones() {
             hidden: vec!["image".into()],
             own: vec!["Ideas".into()],
         },
+        undetected: cp_core::as_file::Undetected::default(),
     };
     other.set(wanted.clone());
     let system = crate::here::system_wants_contrast();

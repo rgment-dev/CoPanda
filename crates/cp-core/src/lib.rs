@@ -1,3 +1,4 @@
+pub mod as_file;
 pub mod capture;
 pub mod closing;
 pub mod code_lang;

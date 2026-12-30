@@ -250,3 +250,17 @@ fn a_narrowed_group_ignores_paths_it_never_held() {
     let narrowed = narrowed(&picked_files(), &["/Users/me/other.png"]);
     assert_eq!(files_in(&narrowed), 0);
 }
+
+#[test]
+fn the_rtf_is_lent_out_only_when_the_copy_carries_it() {
+    let rich = Item {
+        kind: Some(Kind::Text),
+        formats: vec![inline("public.rtf", b"{\\rtf1 hello}")],
+    };
+    assert_eq!(content_of(&rich, None).rtf, Some(&b"{\\rtf1 hello}"[..]));
+    let bare = Item {
+        kind: Some(Kind::Text),
+        formats: vec![inline("public.utf8-plain-text", b"hello")],
+    };
+    assert_eq!(content_of(&bare, None).rtf, None);
+}

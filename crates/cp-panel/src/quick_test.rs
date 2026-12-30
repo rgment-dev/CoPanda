@@ -808,3 +808,33 @@ fn the_card_is_placed_with_the_room_the_offer_takes() {
     tick(16);
     assert!(size_of(&chooser).1 > before);
 }
+
+#[test]
+fn a_file_that_could_not_be_saved_brings_the_card_back_with_the_reason() {
+    let bench = bench(&["newest"]);
+    bench.quick.choose();
+    let chooser = card(&bench);
+    let id = bench.quick.showing.get().expect("a copy is showing");
+    bench.quick.hide();
+
+    bench.quick.saved(id, 42, Kept::Failed);
+
+    assert!(chooser.window().is_visible());
+    assert_eq!(chooser.get_complaint(), Refused::Unfiled.said());
+    assert_eq!(bench.ahead.load(Ordering::Relaxed), 42);
+}
+
+#[test]
+fn a_file_saved_or_given_up_leaves_the_card_away() {
+    let bench = bench(&["newest"]);
+    bench.quick.choose();
+    let chooser = card(&bench);
+    let id = bench.quick.showing.get().expect("a copy is showing");
+    bench.quick.hide();
+
+    for kept in [Kept::Cancelled, Kept::Saved] {
+        bench.quick.saved(id, 42, kept);
+        assert!(!chooser.window().is_visible(), "{kept:?}");
+        assert_eq!(chooser.get_complaint(), "", "{kept:?}");
+    }
+}

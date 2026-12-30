@@ -233,7 +233,7 @@ fn the_forms_offered_follow_the_marks() {
     let bench = bench();
     let id = opened(&bench);
     let store = bench.app.state.borrow().store.clone();
-    let whole = crate::handing::forms_of_picked(&store, id, None);
+    let whole = crate::handing::forms_of_picked(&store, id, None, Default::default());
     assert!(!whole.is_empty());
     assert_eq!(forms_now(&bench.app.state, id), whole);
 
@@ -241,7 +241,7 @@ fn the_forms_offered_follow_the_marks() {
     let one = [bench.paths[1].clone()];
     assert_eq!(
         forms_now(&bench.app.state, id),
-        crate::handing::forms_of_picked(&store, id, Some(&one))
+        crate::handing::forms_of_picked(&store, id, Some(&one), Default::default())
     );
     assert!(
         forms_now(&bench.app.state, id)

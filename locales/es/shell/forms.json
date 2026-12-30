@@ -25,5 +25,6 @@
   "textQuote": "Como cita",
   "textUpper": "TODO EN MAYÚSCULAS",
   "textLower": "todo en minúsculas",
+  "asFile": "Como archivo .{{extension}}",
   "shorthandName": "nombre"
 }

@@ -25,5 +25,6 @@
   "textQuote": "As a quote",
   "textUpper": "ALL CAPS",
   "textLower": "all lowercase",
+  "asFile": "As file .{{extension}}",
   "shorthandName": "name"
 }

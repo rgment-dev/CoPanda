@@ -42,8 +42,25 @@ What you choose lands where you were typing. You can change or remove both short
 | Token | As a header · Its contents · As curl |
 | Image | As JPEG · The text it read |
 | File or folder | Its path · Its name |
+| Text, code, JSON, formatted text and images | As file, always the last row |
 
 A form only appears when it makes sense for that card: a colour with no well-known name offers no *By its name*, and an image with no text in it offers no *The text it read*.
+
+## As a file
+
+The last row turns the card into a file, and its name already says which one: *As file .json*.
+
+| What you copied | The file |
+| :-- | :-- |
+| JSON | `.json`, exactly as you copied it |
+| Code | The one of its language, such as `.js`, `.py` or `.sql`, when CoPanda is sure of it |
+| Formatted text | A Word document, `.docx`, with its bold, lists, tables and links |
+| Image | The format it already has, without losing quality |
+| Text, or code whose language is in doubt | `.txt`, or the format you choose in [[Settings|Settings]] |
+
+The file takes the name of the card. If you gave it none, it takes its kind and the date, as *Code 2026-12-30 15.04.js*.
+
+On the desktop, in a folder, a chat, an email or the browser, the file is pasted right there. Anywhere else CoPanda asks where to save it, and if you cancel nothing changes. If the file can't be created, the panel says so, and the clipboard and the card stay as they were.
 
 ## A few examples
 

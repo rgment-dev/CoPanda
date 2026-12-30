@@ -9,15 +9,16 @@ use std::time::Duration;
 pub use platform::{
     BUBBLE_DRESSED_FIRST, BUBBLE_FILLS_WINDOW, BUBBLE_MADE_EARLY, BUBBLE_TAKES_KEYS, Dragged,
     FILE_LISTS, KEEPS_PRIVATE, LINGERS, Listening, THUMBNAILS_FILES, WATCHES_SCREENSHOTS, Watching,
-    activated, ahead_now, booted_at, bubble_born, bubble_corner, bubble_grounded, bubble_on_screen,
-    bubble_ordered, capture_insisting, capture_private, clicks_activate, clipboard_now,
-    clock_hours, content_of, copied_from, double_click, drag_out, dress, files_in, forward, front,
-    front_now, ground, hand_back, holds_front, host, in_front, is_screen_capture, keep_awake,
-    kept_at, keys_with_another_of_ours, kind_of_files, left_in_the_cloud, marked_late_since,
-    media_of, narrowed, ocr_available, on_foreground, open_link, open_path, ours_up_front, pointer,
-    read_stuck, rebuilds_whole, screen_of, sequence, still_open, system_is_light,
-    system_wants_contrast, tell_the_stuck_read, text_in, thumb_of_file, tie, to_clipboard, towards,
-    unreadable, utc_offset_at, watch_start, worn_sequence,
+    activated, ahead_now, ask_where, booted_at, bubble_born, bubble_corner, bubble_grounded,
+    bubble_on_screen, bubble_ordered, capture_insisting, capture_private, clicks_activate,
+    clipboard_now, clock_hours, content_of, copied_from, double_click, drag_out, dress, file_item,
+    files_in, forward, front, front_now, ground, hand_back, holds_front, host, in_front,
+    is_screen_capture, keep_awake, kept_at, keys_with_another_of_ours, kind_of_files,
+    left_in_the_cloud, marked_late_since, media_of, narrowed, ocr_available, on_foreground,
+    open_link, open_path, ours_up_front, pointer, read_stuck, rebuilds_whole, screen_of, sequence,
+    still_open, system_is_light, system_wants_contrast, takes_files, tell_the_stuck_read, text_in,
+    thumb_of_file, tie, to_clipboard, towards, unreadable, utc_offset_at, watch_start,
+    worn_sequence,
 };
 
 #[cfg(test)]
@@ -278,6 +279,14 @@ mod platform {
         cp_win::content::content_of(item, ocr)
     }
 
+    pub fn file_item(path: &Path) -> Item {
+        let bare = Item {
+            kind: Some(cp_core::kind::Kind::File),
+            formats: Vec::new(),
+        };
+        cp_win::content::narrowed(&bare, &[path.to_string_lossy()])
+    }
+
     pub fn files_in(item: &Item) -> usize {
         cp_win::content::files_in(item)
     }
@@ -327,6 +336,18 @@ mod platform {
                 crate::landing::towards_of(&process, &class, hosts)
             },
         )
+    }
+
+    pub fn takes_files(_ahead: isize) -> bool {
+        false
+    }
+
+    pub fn ask_where(
+        _name: &str,
+        _title: &str,
+        answered: impl FnOnce(Result<Option<PathBuf>, String>) + Send + 'static,
+    ) {
+        answered(Err("not wired".to_owned()));
     }
 
     fn ready_to_land(item: &Item, landing: &crate::landing::Landing) -> cp_win::restore::Ready {
@@ -738,6 +759,16 @@ mod platform {
         cp_mac::content::content_of(item, ocr)
     }
 
+    pub fn file_item(path: &Path) -> Item {
+        Item {
+            kind: Some(cp_core::kind::Kind::File),
+            formats: vec![cp_core::item::Format {
+                id: "public.file-url".into(),
+                payload: cp_core::item::Payload::Inline(crate::filing::url_of(path).into_bytes()),
+            }],
+        }
+    }
+
     pub fn files_in(item: &Item) -> usize {
         cp_mac::content::files_in(item)
     }
@@ -796,6 +827,18 @@ mod platform {
         let bundle = cp_mac_sys::frontmost::bundle_of(pid);
         let hosts = cp_mac_sys::processes::hosts_a_terminal(pid);
         crate::landing::towards_by_bundle(bundle.as_deref(), hosts)
+    }
+
+    pub fn takes_files(_ahead: isize) -> bool {
+        false
+    }
+
+    pub fn ask_where(
+        _name: &str,
+        _title: &str,
+        answered: impl FnOnce(Result<Option<PathBuf>, String>) + Send + 'static,
+    ) {
+        answered(Err("not wired".to_owned()));
     }
 
     pub fn to_clipboard(

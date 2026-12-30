@@ -524,13 +524,14 @@ fn a_large_clip_is_prepared_kept_and_goes_stale_when_it_changes() {
             Some(Form::JsonPretty),
             Some(Form::JsonMinified),
             Some(Form::JsonKeys),
-            Some(Form::JsonTable)
+            Some(Form::JsonTable),
+            Some(Form::AsFile)
         ]
     );
     assert!(
         made.shown
             .iter()
-            .all(|row| matches!(row.glimpse, Glimpse::Ready(_)))
+            .all(|row| matches!(row.glimpse, Glimpse::Ready(_) | Glimpse::File(_)))
     );
     assert_eq!(
         kept(id, (stamp.0, stamp.1 + 1)),
@@ -740,7 +741,7 @@ fn a_form_is_handed_over_only_while_the_clip_still_holds_what_it_was_made_from()
     assert_eq!(formed().id(), 81);
     assert_eq!(
         formed().while_it_holds(Some((11, 0))),
-        Some(Some(Rendered::Text("made".into())))
+        Some(Some(Product::Form(Rendered::Text("made".into()))))
     );
     assert_eq!(formed().while_it_holds(Some((12, 0))), None, "edited");
     assert_eq!(formed().while_it_holds(Some((11, 40))), None, "read since");

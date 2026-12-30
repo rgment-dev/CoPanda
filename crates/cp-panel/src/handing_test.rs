@@ -157,7 +157,7 @@ fn a_landing_in_a_terminal_keeps_where_it_goes() {
 #[test]
 fn the_forms_of_a_clip_start_with_it_as_it_is() {
     let (store, id) = stored(&Item::plain("hello there"));
-    let rows = forms_of(&store, id);
+    let rows = forms_of(&store, id, Undetected::Txt);
     let kind = store.item(id).expect("read").expect("there").kind;
     let first = rows.first().expect("one row at least");
     assert_eq!(first.key.as_str(), AS_IS);
@@ -168,7 +168,7 @@ fn the_forms_of_a_clip_start_with_it_as_it_is() {
 #[test]
 fn a_clip_no_longer_kept_has_no_forms() {
     let store = Store::in_memory().expect("a store");
-    assert!(forms_of(&store, 42).is_empty());
+    assert!(forms_of(&store, 42, Undetected::Txt).is_empty());
 }
 
 #[test]
@@ -388,7 +388,7 @@ fn the_seconds_are_rounded_and_never_fewer_than_one() {
 #[test]
 fn the_row_of_a_clip_as_it_is_says_its_preview_under_its_own_label() {
     let kind = Some(cp_core::kind::Kind::Text);
-    let rows = rows_of(kind, &[ready(None, "hello")]);
+    let rows = rows_of(kind, &[ready(None, "hello")], Undetected::Txt);
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].key.as_str(), AS_IS);
     assert_eq!(rows[0].label.as_str(), as_is_label(kind));
@@ -401,6 +401,7 @@ fn a_form_that_is_not_made_yet_shows_its_promise_under_its_label() {
     let rows = rows_of(
         None,
         &[ready(None, "[1,2]"), later(Form::JsonPretty, 2_500.0)],
+        Undetected::Txt,
     );
     assert_eq!(rows[1].key.as_str(), Form::JsonPretty.as_str());
     assert_eq!(rows[1].label.as_str(), label_of_form(Form::JsonPretty));
@@ -410,7 +411,11 @@ fn a_form_that_is_not_made_yet_shows_its_promise_under_its_label() {
 #[test]
 fn a_ready_form_shows_what_it_made_under_its_label() {
     use cp_core::paste_as::Form;
-    let rows = rows_of(None, &[ready(Some(Form::JsonMinified), "[1,2]")]);
+    let rows = rows_of(
+        None,
+        &[ready(Some(Form::JsonMinified), "[1,2]")],
+        Undetected::Txt,
+    );
     assert_eq!(rows[0].key.as_str(), Form::JsonMinified.as_str());
     assert_eq!(rows[0].label.as_str(), label_of_form(Form::JsonMinified));
     assert_eq!(rows[0].preview.as_str(), "[1,2]");
@@ -419,10 +424,14 @@ fn a_ready_form_shows_what_it_made_under_its_label() {
 #[test]
 fn a_color_swaps_its_shorthand_only_when_it_is_ready() {
     use cp_core::paste_as::Form;
-    let done = rows_of(None, &[ready(Some(Form::ColorHex), "#ff0000")]);
+    let done = rows_of(
+        None,
+        &[ready(Some(Form::ColorHex), "#ff0000")],
+        Undetected::Txt,
+    );
     assert_eq!(done[0].label.as_str(), "#ff0000");
     assert_eq!(done[0].preview.as_str(), "hex");
-    let waiting = rows_of(None, &[later(Form::ColorHex, 3_000.0)]);
+    let waiting = rows_of(None, &[later(Form::ColorHex, 3_000.0)], Undetected::Txt);
     assert_eq!(waiting[0].label.as_str(), label_of_form(Form::ColorHex));
     assert_eq!(waiting[0].preview.as_str(), promise(3_000.0));
 }
@@ -470,7 +479,7 @@ fn a_clip_taken_out_of_the_store_has_no_menu() {
     store.mark_deleted(id, 9).expect("removed");
     assert_eq!(shown_for(&store, id, None, Menu::Opening), None);
     assert_eq!(shown_for(&store, id, None, Menu::Answered), None);
-    assert!(forms_of(&store, id).is_empty());
+    assert!(forms_of(&store, id, Undetected::Txt).is_empty());
 }
 
 #[test]
@@ -482,7 +491,7 @@ fn a_small_clip_is_shown_whole_at_once_and_is_never_kept() {
     assert!(
         shown
             .iter()
-            .all(|one| matches!(one.glimpse, Glimpse::Ready(_)))
+            .all(|one| matches!(one.glimpse, Glimpse::Ready(_) | Glimpse::File(_)))
     );
     assert_eq!(forming::kept(id, stamp), None);
 }
@@ -598,17 +607,18 @@ fn a_large_json_clip_shows_promises_until_it_is_prepared_and_then_what_it_made()
     .expect("a menu");
     assert_eq!(asked.get(), Some(id));
     assert_eq!(kind, Some(cp_core::kind::Kind::Json));
-    assert_eq!(shown.len(), 5);
+    assert_eq!(shown.len(), 6);
     assert!(matches!(shown[0].glimpse, Glimpse::Ready(_)));
+    assert!(matches!(shown[5].glimpse, Glimpse::File(_)));
     assert!(
-        shown[1..]
+        shown[1..5]
             .iter()
             .all(|one| matches!(one.glimpse, Glimpse::Later { .. })),
         "{shown:?}"
     );
-    let rows = rows_of(kind, &shown);
-    assert_eq!(rows.len(), 5);
-    for (row, one) in rows.iter().zip(&shown).skip(1) {
+    let rows = rows_of(kind, &shown, Undetected::Txt);
+    assert_eq!(rows.len(), 6);
+    for (row, one) in rows.iter().zip(&shown).take(5).skip(1) {
         let Glimpse::Later { ms } = one.glimpse else {
             panic!("not later");
         };
@@ -620,16 +630,11 @@ fn a_large_json_clip_shows_promises_until_it_is_prepared_and_then_what_it_made()
     })
     .expect("a menu");
     assert_eq!(kind, Some(cp_core::kind::Kind::Json));
-    assert_eq!(cached.len(), 5);
-    assert!(
-        cached
-            .iter()
-            .all(|one| matches!(one.glimpse, Glimpse::Ready(_))),
-        "{cached:?}"
-    );
+    assert_eq!(cached.len(), 6);
+    assert!(all_ready(&cached), "{cached:?}");
     let stamp = store.content_stamp(id).expect("read").expect("there");
     assert_eq!(forming::kept(id, stamp).expect("kept").shown, cached);
-    let rows = forms_of(&store, id);
+    let rows = forms_of(&store, id, Undetected::Txt);
     assert_eq!(rows[0].key.as_str(), AS_IS);
     assert_eq!(rows[1].key.as_str(), "json-pretty");
     forming::forget(id);
@@ -654,13 +659,8 @@ fn a_large_private_clip_shows_every_preview_at_once_and_is_never_kept() {
         panic!("a private clip is never asked for aside")
     })
     .expect("a menu");
-    assert_eq!(shown.len(), 5);
-    assert!(
-        shown
-            .iter()
-            .all(|one| matches!(one.glimpse, Glimpse::Ready(_))),
-        "{shown:?}"
-    );
+    assert_eq!(shown.len(), 6);
+    assert!(all_ready(&shown), "{shown:?}");
     let stamp = store.content_stamp(id).expect("read").expect("there");
     assert_eq!(forming::kept(id, stamp), None);
 }
@@ -680,7 +680,7 @@ fn large_json() -> (tempfile::TempDir, Store, i64) {
 fn all_ready(shown: &[Shown]) -> bool {
     shown
         .iter()
-        .all(|one| matches!(one.glimpse, Glimpse::Ready(_)))
+        .all(|one| matches!(one.glimpse, Glimpse::Ready(_) | Glimpse::File(_)))
 }
 
 #[cfg(windows)]
@@ -688,10 +688,10 @@ fn all_ready(shown: &[Shown]) -> bool {
 fn a_large_clip_nobody_can_prepare_is_made_whole_as_its_menu_opens() {
     let (_dir, store, id) = large_json();
     let (_, unheard) = shown_if(&store, id, None, Menu::Opening, |_| false).expect("a menu");
-    assert_eq!(unheard.len(), 5);
+    assert_eq!(unheard.len(), 6);
     assert!(all_ready(&unheard), "{unheard:?}");
-    let rows = forms_of(&store, id);
-    assert_eq!(rows.len(), 5, "no worker runs here, so nothing is promised");
+    let rows = forms_of(&store, id, Undetected::Txt);
+    assert_eq!(rows.len(), 6, "no worker runs here, so nothing is promised");
     assert!(
         rows.iter().all(|row| !row.preview.contains('≈')),
         "{rows:?}"
@@ -724,7 +724,7 @@ fn a_form_made_from_what_the_clip_no_longer_holds_is_refused_and_not_pasted() {
     );
     assert_eq!(
         paste_formed(&store, By::default(), "json-pretty", edited),
-        Err(Refused::Unmade)
+        Asked::Done(Err(Refused::Unmade))
     );
     let read_since = forming::Formed::of(
         forming::What::of(id, form, (stamp.0, stamp.1 + 9), None),
@@ -732,19 +732,19 @@ fn a_form_made_from_what_the_clip_no_longer_holds_is_refused_and_not_pasted() {
     );
     assert_eq!(
         paste_formed(&store, By::default(), "json-pretty", read_since),
-        Err(Refused::Unmade)
+        Asked::Done(Err(Refused::Unmade))
     );
     let current = || forming::Formed::of(forming::What::of(id, form, stamp, None), None);
     assert_eq!(
         paste_formed(&store, By::default(), "json-pretty", current()),
-        Err(Refused::Unmade),
+        Asked::Done(Err(Refused::Unmade)),
         "it still holds, and the form gave nothing"
     );
     store.mark_deleted(id, 9).expect("removed");
     let gone = forming::Formed::of(forming::What::of(id, form, stamp, None), made());
     assert_eq!(
         paste_formed(&store, By::default(), "json-pretty", gone),
-        Err(Refused::Unmade)
+        Asked::Done(Err(Refused::Unmade))
     );
     assert_eq!(store.item(id).expect("read").map(|_| ()), None);
 }
@@ -763,6 +763,7 @@ fn a_use_is_asked_of_the_writer_without_waiting_for_a_held_history() {
     let by = By {
         engine: None,
         writer: Some(&writer),
+        ..By::default()
     };
     let began = std::time::Instant::now();
 

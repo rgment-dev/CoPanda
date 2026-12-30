@@ -6,7 +6,7 @@ use cp_win_sys::formats::{CF_UNICODETEXT, id_of};
 
 const WORDS: &str = "some words";
 
-static ON_THE_CLIPBOARD: std::sync::Mutex<()> = std::sync::Mutex::new(());
+pub(super) static ON_THE_CLIPBOARD: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 fn on_the_clipboard(name: &str) -> Option<Vec<u8>> {
     let clipboard = Clipboard::open().expect("the clipboard opens");

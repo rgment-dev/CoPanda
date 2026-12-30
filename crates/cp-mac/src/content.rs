@@ -11,15 +11,15 @@ pub fn content_of<'a>(item: &'a Item, ocr: Option<&'a str>) -> Content<'a> {
     };
     let text = |id: &str| bytes(id).and_then(|bytes| std::str::from_utf8(bytes).ok());
     let html = text("public.html");
+    let rtf = bytes("public.rtf");
     Content {
         kind: item.kind,
         text: text("public.utf8-plain-text")
             .or_else(|| text(SYNTHETIC_TEXT))
             .map(Cow::Borrowed),
         html: html.map(Cow::Borrowed),
-        rich: html.is_some()
-            || bytes("public.rtf").is_some()
-            || bytes("com.apple.flat-rtfd").is_some(),
+        rich: html.is_some() || rtf.is_some() || bytes("com.apple.flat-rtfd").is_some(),
+        rtf,
         image: bytes("public.png")
             .or_else(|| bytes("public.tiff"))
             .or_else(|| bytes(SYNTHETIC_IMAGE)),

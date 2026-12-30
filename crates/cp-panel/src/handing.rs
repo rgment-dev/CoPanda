@@ -1,11 +1,14 @@
 use crate::FormRow;
-use crate::forming::{self, Glimpse, Shown};
+use crate::filing::Loose;
+use crate::forming::{self, Glimpse, Product, Shown};
 use crate::here;
 use crate::landing::{Landing, Towards};
 use crate::note::note;
-use crate::view::{AS_IS, as_is_label, form_of, label_of_form, shorthand_of};
+use crate::view::{AS_IS, as_is_label, form_of, label_of_file, label_of_form, shorthand_of};
+use cp_core::as_file::{File, Undetected};
+use cp_core::item::Item;
 use cp_core::kind::Kind;
-use cp_core::paste_as::{Content, Rendered};
+use cp_core::paste_as::{Content, Form, Rendered};
 use cp_store::Store;
 
 pub const PLAIN: &str = "plain";
@@ -14,10 +17,12 @@ pub const PLAIN: &str = "plain";
 pub struct By<'a> {
     pub engine: Option<&'a crate::engine::Engine>,
     pub writer: Option<&'a crate::writer::Writer>,
+    pub undetected: Undetected,
+    pub ahead: isize,
 }
 
 impl By<'_> {
-    fn used(self, store: &Store, id: i64) {
+    pub fn used(self, store: &Store, id: i64) {
         if let (Some(writer), Ok(Some(seen))) = (self.writer, store.seen_of(id)) {
             writer.ask(crate::writer::What::Used(seen));
         }
@@ -28,8 +33,12 @@ fn is_gone(store: &Store, id: i64) -> bool {
     !matches!(store.seen_of(id), Ok(Some(_)))
 }
 
-fn landing_for(store: &Store, item: &cp_core::item::Item, id: i64, towards: Towards) -> Landing {
-    let private = crate::reaching::is_private(store, id) || is_gone(store, id);
+fn kept_apart(store: &Store, id: i64) -> bool {
+    crate::reaching::is_private(store, id) || is_gone(store, id)
+}
+
+fn landing_for(store: &Store, item: &Item, id: i64, towards: Towards) -> Landing {
+    let private = kept_apart(store, id);
     if towards == Towards::Elsewhere {
         return Landing {
             private,
@@ -60,7 +69,7 @@ pub fn hand_over(store: &Store, by: By<'_>, id: i64, towards: Towards) -> bool {
     hand_over_picked(store, by, id, towards, None)
 }
 
-pub fn narrowed_to(item: cp_core::item::Item, picked: Option<&[String]>) -> cp_core::item::Item {
+pub fn narrowed_to(item: Item, picked: Option<&[String]>) -> Item {
     match picked {
         Some(kept) if !kept.is_empty() => here::narrowed(&item, kept),
         _ => item,
@@ -98,7 +107,7 @@ pub fn hand_over_picked(
 }
 
 fn written_over(
-    item: &cp_core::item::Item,
+    item: &Item,
     landing: &Landing,
     engine: Option<&crate::engine::Engine>,
 ) -> here::Landed {
@@ -230,6 +239,14 @@ pub fn hasty(content: &Content) -> Vec<Shown> {
         .collect()
 }
 
+pub fn with_file(mut shown: Vec<Shown>, content: &Content) -> Vec<Shown> {
+    shown.extend(cp_core::as_file::found(content).map(|found| Shown {
+        form: Some(Form::AsFile),
+        glimpse: Glimpse::File(found),
+    }));
+    shown
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Menu {
     Opening,
@@ -273,11 +290,12 @@ pub fn shown_if(
         && forming::worth_keeping(menu_ms)
         && !store.is_private(id).unwrap_or(true)
         && taken(id);
-    if promised {
-        Some((item.kind, hasty(&content)))
+    let shown = if promised {
+        hasty(&content)
     } else {
-        Some((item.kind, made(&content)))
-    }
+        made(&content)
+    };
+    Some((item.kind, with_file(shown, &content)))
 }
 
 pub fn promise(ms: f64) -> String {
@@ -297,13 +315,20 @@ pub fn seconds_of(ms: f64) -> String {
     ((ms / 1_000.0).round().max(1.0) as u64).to_string()
 }
 
-pub fn rows_of(kind: Option<Kind>, shown: &[Shown]) -> Vec<FormRow> {
+pub fn rows_of(kind: Option<Kind>, shown: &[Shown], undetected: Undetected) -> Vec<FormRow> {
     shown
         .iter()
         .map(|one| {
             let said = match &one.glimpse {
                 Glimpse::Ready(text) => text.clone(),
                 Glimpse::Later { ms } => promise(*ms),
+                Glimpse::File(found) => {
+                    return FormRow {
+                        key: Form::AsFile.as_str().into(),
+                        label: label_of_file(found.extension(undetected)).into(),
+                        preview: Default::default(),
+                    };
+                }
             };
             match (one.form, shorthand_of_ready(one)) {
                 (None, _) => FormRow {
@@ -333,21 +358,37 @@ fn shorthand_of_ready(one: &Shown) -> Option<&'static str> {
     }
 }
 
-pub fn forms_of(store: &Store, id: i64) -> Vec<FormRow> {
-    forms_of_picked(store, id, None)
+pub fn forms_of(store: &Store, id: i64, undetected: Undetected) -> Vec<FormRow> {
+    forms_of_picked(store, id, None, undetected)
 }
 
-pub fn forms_of_picked(store: &Store, id: i64, picked: Option<&[String]>) -> Vec<FormRow> {
-    forms_for(store, id, picked, Menu::Opening)
+pub fn forms_of_picked(
+    store: &Store,
+    id: i64,
+    picked: Option<&[String]>,
+    undetected: Undetected,
+) -> Vec<FormRow> {
+    forms_for(store, id, picked, Menu::Opening, undetected)
 }
 
-pub fn forms_answered(store: &Store, id: i64, picked: Option<&[String]>) -> Vec<FormRow> {
-    forms_for(store, id, picked, Menu::Answered)
+pub fn forms_answered(
+    store: &Store,
+    id: i64,
+    picked: Option<&[String]>,
+    undetected: Undetected,
+) -> Vec<FormRow> {
+    forms_for(store, id, picked, Menu::Answered, undetected)
 }
 
-fn forms_for(store: &Store, id: i64, picked: Option<&[String]>, menu: Menu) -> Vec<FormRow> {
+fn forms_for(
+    store: &Store,
+    id: i64,
+    picked: Option<&[String]>,
+    menu: Menu,
+    undetected: Undetected,
+) -> Vec<FormRow> {
     shown_for(store, id, picked, menu)
-        .map(|(kind, shown)| rows_of(kind, &shown))
+        .map(|(kind, shown)| rows_of(kind, &shown, undetected))
         .unwrap_or_default()
 }
 
@@ -355,6 +396,8 @@ fn forms_for(store: &Store, id: i64, picked: Option<&[String]>, menu: Menu) -> V
 pub enum Refused {
     Textless,
     Unmade,
+    Unfiled,
+    Asking,
     Failed,
 }
 
@@ -363,6 +406,8 @@ impl Refused {
         match self {
             Refused::Textless => crate::say::say(cp_core::words::panel::TEXTLESS),
             Refused::Unmade => crate::say::say(cp_core::words::panel::UNMADE),
+            Refused::Unfiled => crate::say::say(cp_core::words::panel::UNFILED),
+            Refused::Asking => crate::say::say(cp_core::words::panel::SAVE_OPEN),
             Refused::Failed => crate::app::busy(),
         }
     }
@@ -417,9 +462,11 @@ pub fn paste_as_picked(
     )
 }
 
+#[derive(Debug, PartialEq)]
 pub enum Asked {
     Done(Result<(), Refused>),
     Aside(forming::Ticket),
+    Where(Loose),
 }
 
 pub struct Awaited {
@@ -452,34 +499,73 @@ pub fn paste_as_soon(
     let ocr = store.ocr_text(id).ok().flatten();
     if forming::item_bytes(&item) < forming::MADE_ASIDE_FROM {
         let content = here::content_of(&item, ocr.as_deref());
-        return Asked::Done(paste_made(
-            store,
-            by,
-            (id, key),
-            cp_core::paste_as::render(form, &content),
-        ));
+        let made = forming::product_of(form, &content, by.undetected);
+        return handed(store, by, (id, key), made);
     }
-    let what = forming::What::of(id, form, stamp, picked);
+    let what = forming::What::of(id, form, stamp, picked).leaving(by.undetected);
     match forming::make_aside(what, item, ocr, awaited.guessed, awaited.landed) {
         Some(ticket) => Asked::Aside(ticket),
         None => now(),
     }
 }
 
-pub fn paste_formed(
-    store: &Store,
-    by: By<'_>,
-    key: &str,
-    formed: forming::Formed,
-) -> Result<(), Refused> {
+pub fn paste_formed(store: &Store, by: By<'_>, key: &str, formed: forming::Formed) -> Asked {
     let id = formed.id();
     let Some(made) = formed.while_it_holds(store.content_stamp(id).ok().flatten()) else {
         note(&format!(
             "pasting {id} as {key}: the clip changed while its form was made, so it is not pasted"
         ));
-        return Err(Refused::Unmade);
+        return Asked::Done(Err(Refused::Unmade));
     };
-    paste_made(store, by, (id, key), made)
+    handed(store, by, (id, key), made)
+}
+
+fn handed(store: &Store, by: By<'_>, (id, key): (i64, &str), made: Option<Product>) -> Asked {
+    match made {
+        Some(Product::File(file)) => filed(store, by, id, file, here::takes_files(by.ahead)),
+        Some(Product::Form(rendered)) => {
+            Asked::Done(paste_made(store, by, (id, key), Some(rendered)))
+        }
+        None if key == Form::AsFile.as_str() => {
+            note(&format!("{id} could not be made into a file"));
+            Asked::Done(Err(Refused::Unfiled))
+        }
+        None => Asked::Done(paste_made(store, by, (id, key), None)),
+    }
+}
+
+fn filed(store: &Store, by: By<'_>, id: i64, file: File, lands: bool) -> Asked {
+    let loose = Loose::of(id, store.label_of(id).ok().flatten().as_deref(), file);
+    if lands {
+        Asked::Done(paste_filed(store, by, &loose))
+    } else if crate::filing::asking() {
+        Asked::Done(Err(Refused::Asking))
+    } else {
+        Asked::Where(loose)
+    }
+}
+
+fn paste_filed(store: &Store, by: By<'_>, loose: &Loose) -> Result<(), Refused> {
+    let private = kept_apart(store, loose.id);
+    let now = std::time::SystemTime::now();
+    crate::copies::sweep(&crate::copies::root(), now);
+    let Some(at) = crate::filing::spilled(&crate::copies::dragged(private), loose, now) else {
+        note(&format!("{} could not be written out as a file", loose.id));
+        return Err(Refused::Unfiled);
+    };
+    let landing = Landing {
+        files: vec![at.clone()],
+        private,
+        ..Landing::anywhere()
+    };
+    let written = short_of(
+        loose.id,
+        written_over(&here::file_item(&at), &landing, by.engine),
+    );
+    if written {
+        by.used(store, loose.id);
+    }
+    written_or_not(written)
 }
 
 pub fn paste_made(
@@ -502,7 +588,7 @@ pub fn paste_made(
     written_or_not(written)
 }
 
-fn made_to_land(store: &Store, id: i64, rendered: Rendered) -> (cp_core::item::Item, Landing) {
+fn made_to_land(store: &Store, id: i64, rendered: Rendered) -> (Item, Landing) {
     let made = rendered.into_item();
     let landing = landing_for(store, &made, id, Towards::Elsewhere);
     (made, landing)
@@ -569,6 +655,10 @@ fn mark(engine: Option<&crate::engine::Engine>) {
         note("the clipboard write could not be marked as ours");
     }
 }
+
+#[cfg(test)]
+#[path = "handing_file_test.rs"]
+mod file_tests;
 
 #[cfg(all(test, target_os = "windows"))]
 #[path = "handing_chain_test.rs"]

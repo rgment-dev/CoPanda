@@ -51,6 +51,8 @@ pub(super) struct Aimed {
     pub(super) store: Rc<Store>,
     engine: Option<Rc<crate::engine::Engine>>,
     writer: Rc<crate::writer::Writer>,
+    undetected: cp_core::as_file::Undetected,
+    ahead: isize,
 }
 
 impl Aimed {
@@ -58,6 +60,8 @@ impl Aimed {
         By {
             engine: self.engine.as_deref(),
             writer: Some(&self.writer),
+            undetected: self.undetected,
+            ahead: self.ahead,
         }
     }
 }
@@ -68,6 +72,8 @@ pub(super) fn aimed(state: &Rc<RefCell<State>>) -> Aimed {
         store: state.store.clone(),
         engine: state.engine.clone(),
         writer: state.writer.clone(),
+        undetected: state.kept.get().undetected,
+        ahead: state.ahead.load(Ordering::Relaxed),
     }
 }
 
