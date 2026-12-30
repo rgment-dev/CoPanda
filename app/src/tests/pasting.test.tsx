@@ -61,6 +61,31 @@ describe("where the panel opens", () => {
   });
 });
 
+describe("the format when the type is unclear", () => {
+  it("is plain text while the file says nothing about it", async () => {
+    adopt("en");
+    render(<General kept={kept} change={vi.fn()} />);
+    expect(await screen.findByLabelText("Format when the type is unclear")).toHaveValue("txt");
+  });
+
+  it("shows what the file chose", async () => {
+    adopt("en");
+    render(<General kept={{ ...kept, "undetected-as": "md" }} change={vi.fn()} />);
+    expect(await screen.findByLabelText("Format when the type is unclear")).toHaveValue("md");
+  });
+
+  it("is saved as docx when it is chosen", async () => {
+    adopt("es");
+    const change = vi.fn(() => Promise.resolve());
+    render(<General kept={kept} change={change} />);
+    await userEvent.selectOptions(
+      await screen.findByLabelText("Formato si el tipo no está claro"),
+      "docx",
+    );
+    await waitFor(() => expect(change).toHaveBeenCalledWith({ "undetected-as": "docx" }));
+  });
+});
+
 describe("the keys the panel lists", () => {
   it("swap opening and pasting for click and Shift + click with one click", () => {
     adopt("en");

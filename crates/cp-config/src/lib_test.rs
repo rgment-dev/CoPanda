@@ -34,6 +34,7 @@ fn what_goes_in_comes_back() {
         hides_when_left: false,
         paste_with: PasteWith::DoubleClick,
         opens_at: OpensAt::WhereLeft,
+        undetected_as: UndetectedAs::Docx,
         keeps_days: None,
         keeps: Some("restart".into()),
         images_quota_mb: Some(512),
@@ -956,6 +957,53 @@ hides-when-left = false
     let read = read(&path).expect("reads");
     assert_eq!(read.paste_with, PasteWith::SingleClick);
     assert!(!read.hides_when_left);
+}
+
+#[test]
+fn every_format_for_an_unclear_type_is_written_and_read_back() {
+    for (format, word) in [
+        (UndetectedAs::Txt, "txt"),
+        (UndetectedAs::Md, "md"),
+        (UndetectedAs::Docx, "docx"),
+    ] {
+        let dir = a_dir();
+        let path = at(dir.path());
+        let mine = Config {
+            undetected_as: format,
+            ..Config::default()
+        };
+        write(&path, &mine).expect("writes");
+        let text = std::fs::read_to_string(&path).expect("reads the file");
+        assert!(
+            text.contains(&format!("undetected-as = \"{word}\"")),
+            "{text}"
+        );
+        assert_eq!(read(&path).expect("reads").undetected_as, format);
+    }
+}
+
+#[test]
+fn a_format_this_version_cannot_read_falls_back_to_plain_text_alone() {
+    for said in ["\"pdf\"", "7", "true", "[\"md\"]"] {
+        let dir = a_dir();
+        let path = at(dir.path());
+        std::fs::write(
+            &path,
+            format!("undetected-as = {said}\nhides-when-left = false\n"),
+        )
+        .expect("writes");
+        let kept = read(&path).expect("reads");
+        assert_eq!(kept.undetected_as, UndetectedAs::Txt, "{said}");
+        assert!(!kept.hides_when_left, "{said}");
+    }
+}
+
+#[test]
+fn a_file_from_before_the_format_for_an_unclear_type_reads_as_plain_text() {
+    let dir = a_dir();
+    let path = at(dir.path());
+    std::fs::write(&path, "hides-when-left = false\n").expect("writes");
+    assert_eq!(read(&path).expect("reads").undetected_as, UndetectedAs::Txt);
 }
 
 #[test]

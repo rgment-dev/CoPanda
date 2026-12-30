@@ -26,6 +26,8 @@ export type BubbleSize = "small" | "medium" | "large";
 
 export type OpensAt = "newest" | "where-left";
 
+export type UndetectedAs = "txt" | "md" | "docx";
+
 export type ThumbQuality = "low" | "medium" | "high";
 
 export const THUMB_QUALITIES: ThumbQuality[] = ["low", "medium", "high"];
@@ -39,6 +41,7 @@ export type Kept = {
   "hides-when-left": boolean;
   "paste-with"?: PasteWith;
   "opens-at"?: OpensAt;
+  "undetected-as"?: UndetectedAs;
   "keeps-days": number;
   keeps?: string | null;
   "images-quota-mb": number;

@@ -5,6 +5,7 @@ import {
   onMac,
   type PasteWith,
   PRIVACY_PANE,
+  type UndetectedAs,
   useTrust,
   useWaking,
 } from "../core";
@@ -119,6 +120,18 @@ export default function General({
           >
             <option value="double-click">{t("pasteWithDouble")}</option>
             <option value="single-click">{t("pasteWithSingle")}</option>
+          </select>
+        </Line>
+
+        <Line says={t("undetectedAs")} why={t("undetectedAsWhy")}>
+          <select
+            aria-label={t("undetectedAs")}
+            value={kept["undetected-as"] ?? "txt"}
+            onChange={(event) => change({ "undetected-as": event.target.value as UndetectedAs })}
+          >
+            <option value="txt">{t("undetectedAsTxt")}</option>
+            <option value="md">{t("undetectedAsMd")}</option>
+            <option value="docx">{t("undetectedAsDocx")}</option>
           </select>
         </Line>
 

@@ -22,6 +22,7 @@ Settings has seven sections.
 
 - **Open the panel at**: *The newest*, or *Where I left it*, the item you had chosen when you closed it.
 - **Paste with**: *Single click* or *Double click*. With a single click, `Shift + click` pastes as plain text and the right arrow opens the card.
+- **Format when the type is unclear**: *Plain text (.txt)*, *Markdown (.md)* or *Word (.docx)*. It applies when you paste a text as a file and CoPanda can't tell what it is.
 - **Hide when you click elsewhere**: the panel goes away on its own as soon as you click another window.
 
 ## Appearance
