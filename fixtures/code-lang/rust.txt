@@ -1,0 +1,185 @@
+%%% rs | Ledger balance fold
+    let balance = entries
+        .iter()
+        .filter(|e| !e.voided)
+        .fold(0i64, |acc, e| match e.kind {
+            Kind::Credit => acc + e.cents,
+            Kind::Debit => acc - e.cents,
+        });
+%%% rs | Enemy state update
+impl Enemy {
+    pub fn tick(&mut self, dt: f32, target: Vec2) {
+        if let State::Chasing { ref mut timer } = self.state {
+            *timer -= dt;
+            self.pos += (target - self.pos).normalize() * self.speed * dt;
+        }
+    }
+}
+%%% rs | Parse config line
+fn split_pair(line: &str) -> Option<(&str, &str)> {
+    let (k, v) = line.split_once('=')?;
+    Some((k.trim(), v.trim()))
+}
+%%% rs | Error enum
+#[derive(Debug, thiserror::Error)]
+pub enum SyncError {
+    #[error("remote rejected the batch: {0}")]
+    Rejected(String),
+    #[error(transparent)]
+    Io(#[from] std::io::Error),
+}
+%%% rs | Worker channel loop
+	let (tx, rx) = mpsc::channel::<Job>();
+	std::thread::spawn(move || {
+		while let Ok(job) = rx.recv() {
+			// si falla, seguimos con el siguiente
+			if let Err(err) = job.run() {
+				eprintln!("job failed: {err}");
+			}
+		}
+	});
+%%% rs | Unit test for rounding
+#[test]
+fn rounds_half_to_even() {
+    assert_eq!(round_cents(2.5), 2);
+    assert_eq!(round_cents(3.5), 4);
+}
+%%% rs | GPIO blink
+loop {
+    led.set_high().unwrap();
+    delay.delay_ms(250u16);
+    led.set_low().unwrap();
+    delay.delay_ms(750u16);
+}
+%%% rs | Trait with default method
+pub trait Exporter {
+    fn extension(&self) -> &'static str;
+
+    fn file_name(&self, stem: &str) -> String {
+        format!("{stem}.{}", self.extension())
+    }
+}
+%%% rs | middle of a retry loop
+        let mut attempt = 0;
+        loop {
+            match client.fetch(&url).await {
+                Ok(body) => break Ok(body),
+                Err(e) if attempt < MAX_RETRIES && e.is_transient() => {
+                    attempt += 1;
+                    tokio::time::sleep(backoff(attempt)).await;
+                }
+                Err(e) => break Err(e.into()),
+            }
+        }
+%%% rs | struct with derives
+#[derive(Debug, Clone, Default, serde::Deserialize)]
+pub struct ShelfConfig {
+    pub name: String,
+    #[serde(default)]
+    pub capacity: u32,
+    pub tags: Vec<String>,
+}
+%%% rs | iterator chain
+    let totals: HashMap<&str, u64> = orders
+        .iter()
+        .filter(|o| o.status != Status::Cancelled)
+        .fold(HashMap::new(), |mut acc, o| {
+            *acc.entry(o.region.as_str()).or_insert(0) += o.cents;
+            acc
+        });
+%%% rs | unit test
+#[test]
+fn trims_trailing_slashes() {
+    let got = normalize("docs/guide///");
+    assert_eq!(got, "docs/guide");
+    assert!(normalize("").is_empty(), "vacío debe seguir vacío");
+}
+%%% rs | half-selected impl block
+impl<'a> Cursor<'a> {
+    pub fn peek(&self) -> Option<u8> {
+        self.buf.get(self.pos).copied()
+    }
+
+    pub fn bump(&mut self) -> Option<u8> {
+        let b = self.peek()?;
+        self.pos += 1;
+%%% rs | SQL inside a string
+    // Solo las reservas que aún no han expirado
+    let rows = sqlx::query(
+        "SELECT id, seat FROM bookings WHERE expires_at > $1 ORDER BY seat",
+    )
+    .bind(now)
+    .fetch_all(&pool)
+    .await?;
+%%% rs | enum and match
+enum Command { Move { dx: i32, dy: i32 }, Say(String), Quit }
+
+fn run(cmd: Command) {
+    match cmd {
+        Command::Move { dx, dy } => println!("moving {dx},{dy}"),
+        Command::Say(msg) if msg.is_empty() => {}
+        Command::Say(msg) => println!("{msg}"),
+        Command::Quit => std::process::exit(0),
+    }
+}
+%%% rs | plain assignments
+let width = area.right.saturating_sub(area.left);
+let height = area.bottom.saturating_sub(area.top);
+let mut pixels = vec![0u8; (width * height * 4) as usize];
+let stride = width as usize * 4;
+%%% rs | Ledger balance by account
+/// Sums the cents of every entry, grouped by account.
+pub fn balance_by_account(entries: &[Entry]) -> HashMap<u32, i64> {
+    let mut totals = HashMap::new();
+    for e in entries {
+        *totals.entry(e.account).or_insert(0) += e.cents;
+    }
+    totals
+}
+%%% rs | Joint limit trait impl
+impl Clamp for JointAngle {
+    fn clamp_to(&self, limits: &Limits) -> Self {
+        JointAngle(self.0.max(limits.low).min(limits.high))
+    }
+}
+%%% rs | Read sequences and count GC
+    let file = File::open(&path)?;
+    let mut gc = 0usize;
+    for line in BufReader::new(file).lines() {
+        let line = line?;
+        if line.starts_with('>') { continue; }
+        gc += line.bytes().filter(|b| matches!(b, b'G' | b'C')).count();
+    }
+%%% rs | Match on tile kind
+        // closed doors block the player
+        match tile {
+            Tile::Wall => return false,
+            Tile::Door { locked } if locked => {
+                log::debug!("la puerta está cerrada");
+            }
+            _ => self.pos = next,
+        }
+%%% rs | Iterator chain of peaks
+    // un pico por cada bloque de 512 muestras
+    let peaks: Vec<_> = samples
+        .chunks(512)
+        .map(|w| w.iter().fold(0.0f32, |m, s| m.max(s.abs())))
+        .collect();
+%%% rs | Haversine arithmetic half block
+        let a = (dlat / 2.0).sin().powi(2)
+            + lat1.cos() * lat2.cos() * (dlon / 2.0).sin().powi(2);
+        2.0 * EARTH_R * a.sqrt().asin()
+    }
+%%% rs | Static table of notes
+const NOTES: &[(&str, f64)] = &[
+    ("A4", 440.0),
+    ("B4", 493.88),
+    ("C5", 523.25),
+];
+%%% rs | Async query with SQL string
+        let rows = sqlx::query_as::<_, Student>(
+            "SELECT id, name FROM students WHERE grade = $1",
+        )
+        .bind(grade)
+        .fetch_all(&self.pool)
+        .await?;

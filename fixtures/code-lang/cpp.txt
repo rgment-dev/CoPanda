@@ -1,0 +1,160 @@
+%%% cpp | Range loop over map
+for (const auto& [ticker, pos] : portfolio) {
+    total += pos.shares * quotes.at(ticker);
+}
+%%% cpp | Template stack
+template <typename T>
+class Stack {
+public:
+    void push(T value) { items_.push_back(std::move(value)); }
+    bool empty() const { return items_.empty(); }
+private:
+    std::vector<T> items_;
+};
+%%% cpp | Unique pointer factory
+std::unique_ptr<Sprite> loadSprite(const std::string& path) {
+    auto sprite = std::make_unique<Sprite>();
+    if (!sprite->texture.loadFromFile(path)) {
+        return nullptr;
+    }
+    return sprite;
+}
+%%% cpp | Method definition out of class
+void Player::update(float dt)
+{
+	velocity_.y += kGravity * dt;
+	position_ += velocity_ * dt;
+	if (position_.y > ground_)
+		position_.y = ground_;
+}
+%%% cpp | GoogleTest case
+TEST(Matrix, IdentityKeepsVector) {
+    Matrix3 m = Matrix3::identity();
+    EXPECT_EQ(m * Vec3{1, 2, 3}, (Vec3{1, 2, 3}));
+}
+%%% cpp | Lock guard
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    queue_.emplace(std::move(task));
+  }
+  cv_.notify_one();
+%%% cpp | Hello with includes
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string name;
+    std::cout << "¿Cómo te llamas? ";
+    std::getline(std::cin, name);
+    std::cout << "Hola, " << name << '\n';
+}
+%%% cpp | Sort with lambda
+std::sort(scores.begin(), scores.end(), [](const Score& a, const Score& b) {
+    return a.points > b.points;
+});
+%%% cpp | RAII class
+class ScopedTimer {
+public:
+    explicit ScopedTimer(std::string label) : label_(std::move(label)) {}
+    ~ScopedTimer() { std::cout << label_ << ": " << elapsed() << " ms\n"; }
+    ScopedTimer(const ScopedTimer&) = delete;
+private:
+    std::string label_;
+};
+%%% cpp | template function
+template <typename T, std::size_t N>
+constexpr T sum(const std::array<T, N>& values) {
+    T total{};
+    for (const auto& v : values) total += v;
+    return total;
+}
+%%% cpp | lambda with algorithm
+    std::sort(players.begin(), players.end(),
+              [](const Player& a, const Player& b) { return a.score > b.score; });
+    players.erase(players.begin() + std::min<size_t>(players.size(), 10), players.end());
+%%% cpp | smart pointers
+    auto scene = std::make_unique<Scene>();
+    auto camera = std::make_shared<Camera>(1920, 1080);
+    scene->attach(camera);
+    renderers.emplace_back(std::move(scene));
+%%% cpp | exception handling
+    try {
+        cfg = parseConfig(path);
+    } catch (const std::filesystem::filesystem_error& e) {
+        std::cerr << "no se puede leer: " << e.what() << '\n';
+        return 1;
+    }
+%%% cpp | class declaration with virtuals
+namespace audio {
+
+class Effect {
+public:
+    virtual ~Effect() = default;
+    virtual void process(float* samples, int count) noexcept = 0;
+};
+
+}  // namespace audio
+%%% cpp | ranges pipeline
+    auto evens = readings
+        | std::views::filter([](int r) { return r % 2 == 0; })
+        | std::views::transform([](int r) { return r * r; });
+%%% cpp | method definition
+void Inventory::restock(const std::string& sku, unsigned qty)
+{
+    if (auto it = stock_.find(sku); it != stock_.end()) {
+        it->second += qty;
+    } else {
+        stock_.emplace(sku, qty);
+    }
+}
+%%% cpp | Template clamp with include
+#include <algorithm>
+
+template <typename T>
+T clamp_speed(T v, T lo, T hi) {
+    return std::max(lo, std::min(v, hi));
+}
+%%% cpp | Class with override
+// Filtro de un polo para suavizar el giroscopio.
+class LowPass final : public Filter {
+public:
+    explicit LowPass(float alpha) : alpha_(alpha) {}
+    float process(float x) override {
+        y_ += alpha_ * (x - y_);
+        return y_;
+    }
+private:
+    float alpha_;
+    float y_ = 0.f;
+};
+%%% cpp | Range for with structured binding
+    for (const auto& [sku, qty] : stock) {
+        if (qty < reorder_level) {
+            std::cout << "reponer " << sku << " (" << qty << ")\n";
+        }
+    }
+%%% cpp | Unique pointer and lambda
+    auto enemy = std::make_unique<Enemy>(spawn);
+    std::sort(queue.begin(), queue.end(),
+              [](const auto& a, const auto& b) { return a.priority > b.priority; });
+    world.add(std::move(enemy));
+%%% cpp | Lock guard section
+        // hold the lock only while touching the queue
+        std::lock_guard<std::mutex> lock(mtx_);
+        pending_.push_back({id, Clock::now()});
+        cv_.notify_one();
+%%% cpp | Namespace constants
+namespace geo::constants {
+constexpr double kEarthRadiusM = 6'371'000.0;
+constexpr double kDeg = 3.14159265358979 / 180.0;
+}
+%%% cpp | Half block iterator
+        auto it = reads.find(name);
+        if (it == reads.end()) continue;
+        it->second.quality = static_cast<int>(q);
+    }
+    return reads.size();
+%%% c,cpp,java,cs,dart,- | Index arithmetic
+    int row = idx / width, col = idx % width;
+    pixels[idx] = lut[(row ^ col) & 0xff];
+    total += pixels[idx];

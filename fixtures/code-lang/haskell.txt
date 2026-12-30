@@ -1,0 +1,145 @@
+%%% hs | Quicksort-like partition
+split3 :: Ord a => a -> [a] -> ([a], [a], [a])
+split3 p xs = (filter (< p) xs, filter (== p) xs, filter (> p) xs)
+middle p = let (_, m, _) = split3 p [1 .. 10] in m
+%%% hs | Data type
+data Move = Rock | Paper | Scissors
+  deriving (Show, Eq, Enum, Bounded)
+
+beats :: Move -> Move -> Bool
+beats Rock Scissors = True
+beats Paper Rock = True
+beats Scissors Paper = True
+beats _ _ = False
+%%% hs | Main loop IO
+main :: IO ()
+main = do
+  putStrLn "¿Nombre?"
+  name <- getLine
+  putStrLn ("Hola, " ++ name)
+%%% hs | Map fold
+tally :: [String] -> Map.Map String Int
+tally = foldl' (\m w -> Map.insertWith (+) w 1 m) Map.empty
+
+topWord = fst . maximumBy (comparing snd) . Map.toList . tally
+%%% hs | Where clause
+bmiLabel w h
+  | bmi < 18.5 = "low"
+  | bmi < 25 = "normal"
+  | otherwise = "high"
+  where bmi = w / h ^ 2
+%%% hs | Type class instance
+instance Show Money where
+  show (Money c) = "$" ++ show (c `div` 100) ++ "." ++ pad (c `mod` 100)
+    where pad n = (if n < 10 then "0" else "") ++ show n
+%%% hs | Imports and pragma
+{-# LANGUAGE OverloadedStrings #-}
+module Parser.Csv (parseRow) where
+
+import qualified Data.Text as T
+
+parseRow = map T.strip . T.splitOn ","
+%%% hs | Hspec
+spec = describe "seatLabel" $ do
+  it "numbers rows from one" $
+    seatLabel 0 0 `shouldBe` "1A"
+  it "never returns an empty string" $ property $ \(NonNegative r) ->
+    not (null (seatLabel r 2))
+%%% hs | data type
+data Priority = Low | Medium | High
+  deriving (Show, Eq, Ord)
+
+data Task = Task
+  { title    :: String
+  , priority :: Priority
+  }
+%%% hs | recursion with signature
+runLength :: Eq a => [a] -> [(a, Int)]
+runLength [] = []
+runLength (x:xs) =
+  let (same, rest) = span (== x) xs
+  in (x, 1 + length same) : runLength rest
+%%% hs | IO main
+main :: IO ()
+main = do
+  putStrLn "¿Cómo te llamas?"
+  name <- getLine
+  unless (null name) $
+    putStrLn ("Hola, " ++ name)
+%%% hs | imports
+{-# LANGUAGE OverloadedStrings #-}
+module Ledger.Report (render) where
+
+import qualified Data.Map.Strict as Map
+import Data.Text (Text)
+%%% hs | hspec
+spec = describe "parseAmount" $ do
+  it "reads two decimals" $
+    parseAmount "12.50" `shouldBe` Just 1250
+  it "rejects words" $
+    parseAmount "doce" `shouldBe` Nothing
+%%% hs | guards and where
+classify bmi
+  | bmi < low  = "under"
+  | bmi < high = "normal"
+  | otherwise  = "over"
+  where
+    low = 18.5
+    high = 25.0
+%%% hs | composition pipeline
+topWords n =
+  take n
+    . sortOn (Down . snd)
+    . Map.toList
+    . Map.fromListWith (+)
+    . map (\w -> (map toLower w, 1 :: Int))
+    . words
+%%% hs | instance and Maybe
+instance Semigroup Total where
+  Total a <> Total b = Total (a + b)
+
+lookupTotal k m = maybe mempty Total (Map.lookup k m)
+%%% hs | Dose schedule type
+-- | How often a sample is taken.
+data Schedule = Hourly Int | Daily Int Int
+
+perDay :: Schedule -> Int
+perDay (Hourly every) = 24 `div` every
+perDay (Daily _ _)    = 1  -- una sola toma
+%%% hs | Module with imports
+module Ledger (balance) where
+
+import qualified Data.Map.Strict as M
+
+balance :: [(String, Int)] -> M.Map String Int
+balance = M.fromListWith (+)
+%%% hs | Do block reading readings
+main = do
+  {- las lecturas llegan una por línea -}
+  raw <- readFile "lecturas.txt"
+  let values = map read (lines raw) :: [Double]
+  putStrLn ("máximo: " ++ show (maximum values))
+%%% hs | Guards
+classify score
+  | score >= 90 = "excelente"
+  | score >= 60 = "aprobado"
+  | otherwise   = "pendiente"
+%%% hs | Composed pipeline
+    gcRatio = fromIntegral . length . filter (`elem` "GC") $ sequence'
+    top3 = take 3 . sortOn (Down . snd) . M.toList $ counts
+    ranked = zip [1 :: Int ..] top3
+%%% hs | Type class instance
+instance Semigroup Stats where
+  Stats n s <> Stats m t = Stats (n + m) (s + t)
+
+instance Monoid Stats where
+  mempty = Stats 0 0
+%%% hs | Where clause half
+    go acc (x:xs) = go (acc + x * x) xs
+    go acc []     = sqrt (acc / n)
+    n = fromIntegral (length samples)
+%%% hs | Maybe case
+  -- unknown names are reported, never defaulted
+  case M.lookup key env of
+    Nothing -> Left ("variable sin definir: " <> key)
+    Just v  -> Right v

@@ -1,0 +1,184 @@
+%%% java | Stream filter
+List<String> overdue = loans.stream()
+        .filter(l -> l.dueDate().isBefore(LocalDate.now()))
+        .map(Loan::borrowerName)
+        .sorted()
+        .collect(Collectors.toList());
+%%% java | Equals override
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Point)) return false;
+        Point p = (Point) o;
+        return x == p.x && y == p.y;
+    }
+%%% java | Spring controller
+@RestController
+@RequestMapping("/api/books")
+public class BookController {
+    private final BookService service;
+
+    public BookController(BookService service) {
+        this.service = service;
+    }
+}
+%%% java | JUnit test
+@Test
+void withdrawingTooMuchThrows() {
+    Account account = new Account(50);
+    assertThrows(InsufficientFundsException.class, () -> account.withdraw(80));
+}
+%%% java | Try with resources
+		try (BufferedReader in = Files.newBufferedReader(path)) {
+			String line;
+			while ((line = in.readLine()) != null) {
+				System.out.println(line);
+			}
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+%%% java | Record with validation
+public record Money(long cents, String currency) {
+    public Money {
+        if (currency == null || currency.length() != 3) {
+            throw new IllegalArgumentException("currency");
+        }
+    }
+}
+%%% java | Synchronized counter
+private final Map<String, Integer> hits = new HashMap<>();
+
+public synchronized void register(String key) {
+    hits.merge(key, 1, Integer::sum);
+}
+%%% java | Switch expression
+String kind = switch (event.getType()) {
+    case KEY_DOWN, KEY_UP -> "keyboard";
+    case CLICK -> "mouse";
+    default -> "other";
+};
+%%% java | record and factory
+public record Money(long cents, Currency currency) {
+    public static Money zero(Currency c) {
+        return new Money(0L, c);
+    }
+}
+%%% java | stream pipeline
+        List<String> names = members.stream()
+                .filter(m -> m.getExpiry().isAfter(LocalDate.now()))
+                .map(Member::getFullName)
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .collect(Collectors.toList());
+%%% java | JUnit test
+@Test
+void rejectsNegativeDeposit() {
+    Account account = new Account("demo");
+    assertThrows(IllegalArgumentException.class, () -> account.deposit(-1));
+    assertEquals(0, account.balance());
+}
+%%% java | try with resources
+        try (var conn = dataSource.getConnection();
+             var st = conn.prepareStatement("DELETE FROM sessions WHERE seen < ?")) {
+            st.setTimestamp(1, Timestamp.from(cutoff));
+            return st.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("purga fallida", e);
+        }
+%%% java | Spring controller half
+@RestController
+@RequestMapping("/api/plots")
+public class PlotController {
+
+    private final PlotService plots;
+
+    public PlotController(PlotService plots) {
+        this.plots = plots;
+    }
+
+    @GetMapping("/{id}")
+%%% java | switch expression
+var fee = switch (vehicle.type()) {
+    case BIKE -> 0;
+    case CAR -> 250;
+    case TRUCK -> {
+        int axles = vehicle.axles();
+        yield 400 + axles * 50;
+    }
+};
+%%% java | equals and hashCode
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Seat other)) return false;
+        return row == other.row && Objects.equals(number, other.number);
+    }
+%%% java | old-style loop
+for (int i = 0; i < lines.size(); i++) {
+    String line = lines.get(i).trim();
+    if (line.isEmpty()) continue;
+    System.out.println((i + 1) + ": " + line);
+}
+%%% java | Account deposit class
+public class Account {
+    private BigDecimal balance = BigDecimal.ZERO;
+
+    /** Adds a positive amount to the balance. */
+    public synchronized void deposit(BigDecimal amount) {
+        if (amount.signum() <= 0) {
+            throw new IllegalArgumentException("monto inválido");
+        }
+        balance = balance.add(amount);
+    }
+}
+%%% java | Record with compact constructor
+public record Waypoint(double lat, double lon) {
+    public Waypoint {
+        if (Math.abs(lat) > 90) throw new IllegalArgumentException();
+    }
+}
+%%% java | Stream grouping
+        Map<String, List<Student>> byCourse = students.stream()
+                .filter(s -> s.getAge() >= 12)
+                .collect(Collectors.groupingBy(Student::getCourse));
+%%% java | Old style listener
+        // anonymous class, this screen still targets Java 7
+        startButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                List names = new ArrayList();
+                for (Iterator it = players.iterator(); it.hasNext();) {
+                    Player p = (Player) it.next();
+                    if (p.isReady()) {
+                        names.add(p.getName());
+                    }
+                }
+                /* si no hay nadie listo, no se empieza */
+                if (names.isEmpty()) {
+                    JOptionPane.showMessageDialog(frame, "Faltan jugadores");
+                    return;
+                }
+                startMatch(names);
+            }
+        });
+%%% java | Annotated test method
+    @Test
+    @DisplayName("el jugador pierde una vida")
+    void losesLife() {
+        game.hit(player);
+        assertEquals(2, player.getLives());
+    }
+%%% java | Switch expression
+        int semitones = switch (interval) {
+            case UNISON -> 0;
+            case FIFTH -> 7;
+            case OCTAVE -> 12;
+        };
+%%% java | Builder chain half block
+                .header("Accept", "application/json")
+                .timeout(Duration.ofSeconds(5))
+                .build();
+        HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
+%%% java,c,cpp,cs,dart,- | Loop arithmetic only
+        for (int i = 0; i < n; i++) {
+            sum += weights[i] * values[i];
+        }

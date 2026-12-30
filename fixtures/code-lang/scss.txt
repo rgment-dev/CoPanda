@@ -1,0 +1,158 @@
+%%% scss | Variables and nesting
+$brand: #3b7dd8;
+
+.nav {
+  a {
+    color: $brand;
+    &:hover { color: darken($brand, 10%); }
+  }
+}
+%%% scss | Mixin definition
+@mixin truncate($lines: 1) {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: $lines;
+}
+%%% scss | Include mixin
+.title {
+  @include truncate(2);
+  font-size: $font-lg;
+}
+%%% scss | Each loop
+@each $name, $color in (ok: green, warn: orange, error: red) {
+  .badge-#{$name} { background: $color; }
+}
+%%% scss | BEM suffixes
+.menu {
+  &__item { padding: 4px 8px; }
+  &__item--active { font-weight: 700; }
+}
+%%% scss | Use and function
+@use 'sass:math';
+
+@function rem($px) {
+  @return math.div($px, 16) * 1rem;
+}
+%%% scss | Placeholder extend
+%panel { border: 1px solid #ccc; padding: 12px; }
+
+.aviso { @extend %panel; background: #fffbe6; }
+%%% scss | For loop with comment
+// márgenes utilitarios
+@for $i from 1 through 5 {
+  .mt-#{$i} { margin-top: $i * 4px; }
+}
+%%% scss | variables and nesting
+$accent: #0a7d5c;
+
+.menu {
+  a {
+    color: $accent;
+    &:hover { color: darken($accent, 10%); }
+  }
+}
+%%% scss | mixin
+@mixin truncate($lines: 1) {
+  display: -webkit-box;
+  -webkit-line-clamp: $lines;
+  overflow: hidden;
+}
+
+.title { @include truncate(2); }
+%%% scss | each loop
+@each $name, $color in (ok: green, bad: red, idle: gray) {
+  .status-#{$name} {
+    border-color: $color;
+  }
+}
+%%% scss | use and map
+@use 'sass:map';
+@use '../tokens' as t;
+
+.panel { padding: map.get(t.$space, 'md'); }
+%%% scss | BEM nesting half
+.booking {
+  &__header {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  &--cancelled &__header {
+    opacity: .5;
+%%% scss | breakpoint include
+  .sidebar {
+    width: 100%;
+    @include bp(md) {
+      width: $sidebar-width;
+      // fija en escritorio
+      position: fixed;
+    }
+  }
+%%% scss | function and placeholder
+@function rem($px) {
+  @return math.div($px, 16px) * 1rem;
+}
+
+%visually-hidden {
+  position: absolute;
+  clip: rect(0 0 0 0);
+}
+%%% scss | extend
+.alert-danger {
+  @extend %alert-base;
+  background: lighten($red, 42%);
+}
+%%% scss | Variables and nesting
+$accent: #e85d04;
+
+.toolbar {
+  display: flex;
+  .btn {
+    color: $accent;
+    &:hover { color: darken($accent, 10%); }
+  }
+}
+%%% scss | Mixin definition
+// Single-line ellipsis for long names
+@mixin truncate($width: 100%) {
+  max-width: $width;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+%%% scss | Each loop over map
+/* una clase por cada estado del envío */
+@each $name, $color in $estados {
+  .badge-#{$name} {
+    background: $color;
+  }
+}
+%%% scss | Use and include
+@use 'tokens' as t;
+
+.map-panel {
+  @include t.elevation(2);
+  padding: t.$space-3;
+}
+%%% scss | Placeholder extend
+%caja-base {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+.nota { @extend %caja-base; }
+%%% scss | Half block nested
+    &__title {
+      font-weight: 600;
+      @media (min-width: $bp-md) {
+        font-size: 1.25rem;
+      }
+    }
+  }
+%%% scss | Function with return
+@function rem($px) {
+  @return math.div($px, 16) * 1rem;
+}
+%%% css,scss | Plain declarations only
+  margin: 0 auto;
+  max-width: 72ch;
+  color: #222;

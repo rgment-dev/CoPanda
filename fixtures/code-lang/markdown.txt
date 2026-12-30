@@ -1,0 +1,128 @@
+%%% md,- | Readme section
+## Installation
+
+Download the latest build and run:
+
+```sh
+./setup --prefix ~/apps
+```
+
+See [the guide](https://example.com/guide) for **advanced** options.
+%%% md,- | Changelog
+### 1.4.0
+
+- Added dark mode
+- Fixed a crash when the list was *empty*
+- `export` now writes UTF-8
+%%% md,- | Table doc
+| Command | Meaning          |
+| ------- | ---------------- |
+| `add`   | Crea una entrada |
+| `rm`    | La elimina       |
+%%% md,- | Meeting notes in markdown
+# Reunión del jueves
+
+> Pendiente confirmar la sala.
+
+1. Presupuesto
+2. Calendario
+
+- [x] Enviar acta
+- [ ] Reservar proyector
+%%% md,- | Code explanation
+Use a `dict` when you need lookups by key:
+
+```python
+ages = {"ana": 31}
+```
+
+Otherwise a list is enough.
+%%% md,- | Badge and links
+# tidepool
+![build](https://example.com/badge.svg)
+
+A tiny tide calculator. [Docs](docs/index.md) · [License](LICENSE)
+%%% md,- | readme section
+## Instalación
+
+1. Clona el repositorio.
+2. Ejecuta `make setup`.
+
+> **Nota:** necesitas al menos 2 GB libres.
+%%% md,- | pull request body
+### What changes
+- Cache the station list for **5 minutes**
+- Drop the unused `legacy` flag
+
+Refs #88
+
+- [x] unit tests
+- [ ] manual check on Windows
+%%% md,- | table
+| Plan | Precio | Usuarios |
+| :--- | -----: | -------: |
+| Base |      0 |        1 |
+| Equipo |   12 |       10 |
+%%% md,- | doc with code fence
+Run the importer with a dry run first:
+
+```bash
+./import --dry-run data/*.csv
+```
+
+See [the guide](https://example.com/guide) for the flags.
+%%% md,- | changelog
+# Changelog
+
+## [1.4.0] - 2026-11-20
+### Added
+- Export to *PDF* from the print menu.
+
+### Fixed
+- Dates no longer shift by one day.
+%%% md,- | front matter post
+---
+title: "Podar en invierno"
+tags: [huerto, frutales]
+---
+
+Antes de cortar, mira la **yema**. Más detalles en [esta nota](./poda.md).
+%%% md,- | Readme header
+# sensor-hub
+
+Small daemon that collects readings from the lab.
+
+## Install
+
+1. Clone the repo
+2. Run `make install`
+%%% md,- | Pull request body
+## What changes
+
+- Fixes rounding of tax on **credit notes**
+- Adds a test for negative totals
+
+Refs #128
+%%% md,- | Task list
+### Pendiente
+- [x] calibrar el micrófono
+- [ ] grabar la lección 4
+- [ ] subir los subtítulos
+%%% md,- | Fenced code in notes
+Para reiniciar el servicio:
+
+```bash
+sudo systemctl restart collector
+```
+
+> Ojo: tarda unos 20 segundos.
+%%% md,- | Table
+| Nivel | Enemigos | Tiempo |
+| :---- | -------: | -----: |
+| 1     |        4 |   2:00 |
+| 2     |        9 |   3:30 |
+%%% md,- | Links and emphasis
+See the [map guide](https://example.com/maps) before editing tiles.
+Use *WebP* for new assets, and keep `zoom` under **18**.
+
+---

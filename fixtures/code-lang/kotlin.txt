@@ -1,0 +1,143 @@
+%%% kt | Data class
+data class Booking(
+    val room: Int,
+    val guest: String,
+    var nights: Int = 1,
+)
+%%% kt | When expression
+fun describe(x: Any): String = when (x) {
+    is Int -> "number $x"
+    is String -> "text of ${x.length}"
+    else -> "unknown"
+}
+%%% kt | ViewModel coroutine
+    fun refresh() {
+        viewModelScope.launch {
+            _state.value = UiState.Loading
+            val items = repo.fetch()
+            _state.value = UiState.Ready(items)
+        }
+    }
+%%% kt | Composable
+@Composable
+fun Greeting(name: String, onTap: () -> Unit) {
+    Text(
+        text = "Hola $name",
+        modifier = Modifier.clickable { onTap() }.padding(8.dp),
+    )
+}
+%%% kt | Collection ops
+val byMonth = expenses
+    .filter { it.amount > 0 }
+    .groupBy { it.date.month }
+    .mapValues { (_, list) -> list.sumOf { it.amount } }
+%%% kt | Null safety fragment
+val city = user?.address?.city ?: "sin ciudad"
+user?.let { println("${it.name} vive en $city") }
+require(city.isNotBlank()) { "city required" }
+%%% kt | Unit test with backticks
+@Test
+fun `empty basket costs nothing`() {
+    val basket = Basket()
+    assertEquals(0, basket.total())
+}
+%%% kt | Sealed interface
+sealed interface Command {
+    object Stop : Command
+    data class Move(val dx: Int, val dy: Int) : Command
+}
+%%% kt | data class
+data class Flight(
+    val code: String,
+    val gate: String? = null,
+    val delayMin: Int = 0,
+)
+%%% kt | when expression
+    val icon = when {
+        battery > 80 -> "full"
+        battery in 20..80 -> "half"
+        else -> "low"
+    }
+%%% kt | coroutine view model
+class NotesViewModel(private val repo: NoteRepo) : ViewModel() {
+    private val _notes = MutableStateFlow<List<Note>>(emptyList())
+    val notes: StateFlow<List<Note>> = _notes
+
+    fun refresh() = viewModelScope.launch {
+        _notes.value = repo.all()
+    }
+}
+%%% kt | collection chain
+val byAuthor = books
+    .filterNot { it.lent }
+    .groupBy { it.author }
+    .mapValues { (_, list) -> list.sumOf { it.pages } }
+%%% kt | test with backticks
+    @Test
+    fun `empty input gives no tokens`() {
+        assertEquals(emptyList<Token>(), Lexer("").tokens())
+    }
+%%% kt | Compose UI
+@Composable
+fun Greeting(name: String, modifier: Modifier = Modifier) {
+    Column(modifier.padding(16.dp)) {
+        Text(text = "Hola, $name", style = MaterialTheme.typography.titleLarge)
+    }
+}
+%%% kt | error handling
+        val port = runCatching { args[0].toInt() }.getOrElse {
+            println("puerto inválido, uso 8080")
+            8080
+        }
+%%% kt | loop with null safety
+for ((id, user) in cache) {
+    val mail = user.email?.lowercase() ?: continue
+    if (!mail.endsWith("@example.com")) stale += id
+}
+%%% kt | Data class and extension
+data class Gene(val symbol: String, val start: Int, val end: Int)
+
+fun Gene.length(): Int = end - start + 1
+
+fun longest(genes: List<Gene>): Gene? = genes.maxByOrNull { it.length() }
+%%% kt | ViewModel class
+/** Keeps the score across configuration changes. */
+class QuizViewModel(private val repo: QuizRepository) : ViewModel() {
+    private val _score = MutableStateFlow(0)
+    val score: StateFlow<Int> = _score
+
+    fun answer(correct: Boolean) {
+        if (correct) _score.update { it + 1 }
+    }
+}
+%%% kt | Coroutine launch
+        viewModelScope.launch {
+            // la lectura de disco va fuera del hilo principal
+            val rutas = withContext(Dispatchers.IO) { repo.cargarRutas() }
+            estado.value = Estado.Listo(rutas)
+        }
+%%% kt | When expression
+    val label = when (val code = response.code) {
+        in 200..299 -> "ok"
+        404 -> "no encontrado"
+        else -> "error $code"
+    }
+%%% kt | Collection chain
+    val totals = movements
+        .filterNot { it.voided }
+        .groupBy { it.accountId }
+        .mapValues { (_, list) -> list.sumOf { it.cents } }
+%%% kt | Sealed interface
+sealed interface Cmd {
+    data class Move(val dx: Int, val dy: Int) : Cmd
+    object Halt : Cmd
+}
+%%% kt | Half block elvis
+            val track = queue.firstOrNull() ?: return@forEach
+            player?.let { it.play(track) }
+        }
+    }
+%%% kt,scala,- | Plain val statements
+val speed = distance / time
+val rounded = speed * 3.6
+val margin = rounded - limit

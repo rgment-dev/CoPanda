@@ -1,0 +1,147 @@
+%%% pl | Log line counter
+my %hits;
+while (my $line = <STDIN>) {
+    next unless $line =~ /\s(\d{3})\s/;
+    $hits{$1}++;
+}
+print "$_ => $hits{$_}\n" for sort keys %hits;
+%%% pl | Subroutine
+sub trim {
+    my ($s) = @_;
+    $s =~ s/^\s+|\s+$//g;
+    return $s;
+}
+%%% pl | Script header
+#!/usr/bin/perl
+use strict;
+use warnings;
+
+my @files = glob("*.csv");
+die "no hay archivos\n" unless @files;
+%%% pl | File open
+open(my $fh, '<', $path) or die "Cannot open $path: $!";
+chomp(my @rows = <$fh>);
+close $fh;
+%%% pl | OO constructor
+sub new {
+	my ($class, %args) = @_;
+	my $self = { name => $args{name} || 'anon', score => 0 };
+	return bless $self, $class;
+}
+%%% pl | Test more
+use Test::More tests => 2;
+is( add(2, 3), 5, 'adds' );
+like( greet('Ana'), qr/Ana/, 'greets by name' );
+%%% pl | Hash of arrays
+foreach my $team (sort { $score{$b} <=> $score{$a} } keys %score) {
+    printf "%-10s %3d (%s)\n", $team, $score{$team}, join(', ', @{ $members{$team} });
+}
+%%% pl | One-off substitution loop
+for my $f (@ARGV) {
+    (my $new = $f) =~ tr/A-Z /a-z_/;
+    rename $f, $new unless -e $new;
+}
+%%% pl | log parsing loop
+while (my $line = <$fh>) {
+    chomp $line;
+    next unless $line =~ /^(\S+) .* "GET (\S+)/;
+    $hits{$2}++;
+}
+%%% pl | shebang script
+#!/usr/bin/env perl
+use strict;
+use warnings;
+
+my $dir = shift // '.';
+opendir(my $dh, $dir) or die "no puedo abrir $dir: $!";
+print "$_\n" for grep { -f "$dir/$_" } readdir $dh;
+%%% pl | sub with args
+sub slugify {
+    my ($title) = @_;
+    $title = lc $title;
+    $title =~ s/[^a-z0-9]+/-/g;
+    $title =~ s/^-|-$//g;
+    return $title;
+}
+%%% pl | sort hash report
+for my $path (sort { $hits{$b} <=> $hits{$a} } keys %hits) {
+    printf "%6d  %s\n", $hits{$path}, $path;
+    last if ++$shown >= 10;
+}
+%%% pl | DBI query
+my $sth = $dbh->prepare(q{
+    SELECT name, qty FROM parts WHERE qty < ?
+});
+$sth->execute($min);
+while (my $row = $sth->fetchrow_hashref) {
+    push @low, $row->{name};
+}
+%%% pl | test file
+use Test::More tests => 2;
+
+is( add(2, 3), 5, 'suma simple' );
+like( greet('Ana'), qr/Ana/, 'incluye el nombre' );
+%%% pl | eval error block
+    my $ok = eval {
+        $client->connect(%args);
+        1;
+    };
+    unless ($ok) {
+        warn "conexión fallida: $@";
+        sleep 5;
+    }
+%%% pl | OO package half
+package Garden::Bed;
+
+sub new {
+    my ($class, %args) = @_;
+    my $self = { plants => [], width => $args{width} || 1 };
+    return bless $self, $class;
+}
+%%% pl | Shebang word counter
+#!/usr/bin/perl
+use strict;
+use warnings;
+
+my %count;
+while (my $line = <STDIN>) {
+    $count{lc $_}++ for split /\W+/, $line;
+}
+%%% pl | Subroutine with args
+sub gc_content {
+    my ($seq) = @_;
+    # tr/// cuenta sin modificar la cadena
+    my $gc = ($seq =~ tr/GCgc//);
+    return length($seq) ? $gc / length($seq) : 0;
+}
+%%% pl | Log parsing loop
+# only successful GET lines matter here
+while (<$fh>) {
+    next unless /^(\S+) \S+ \S+ \[([^\]]+)\] "GET (\S+)/;
+    my ($ip, $when, $path) = ($1, $2, $3);
+    $hits{$path}++;
+}
+%%% pl | DBI query
+my $sth = $dbh->prepare(q{SELECT nombre, saldo FROM cuentas WHERE saldo < ?});
+$sth->execute(0);
+while (my $row = $sth->fetchrow_hashref) {
+    printf "%-20s %10.2f\n", $row->{nombre}, $row->{saldo};
+}
+%%% pl | Sort hash keys
+    for my $k (sort { $score{$b} <=> $score{$a} } keys %score) {
+        print "$k\t$score{$k}\n";
+    }
+%%% pl | Map and grep chain
+my @ready = map  { $_->{host} }
+            grep { $_->{status} eq 'ok' && $_->{load} < 2.5 }
+            @nodes;
+%%% pl | Half block die
+        open my $out, '>', "$dir/report.txt" or die "no puedo escribir: $!";
+        print {$out} join(",", @row), "\n";
+    }
+    close $out;
+}
+%%% pl | Regex substitution statements
+$title =~ s/^\s+|\s+$//g;
+$title =~ s/\s{2,}/ /g;
+$slug = lc $title;

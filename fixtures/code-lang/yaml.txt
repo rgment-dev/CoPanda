@@ -1,0 +1,137 @@
+%%% yaml | Compose services
+services:
+  web:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    depends_on: [db]
+  db:
+    image: postgres:16
+%%% yaml | CI job
+on:
+  push:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test
+%%% yaml | Kubernetes resources
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        memory: 256Mi
+%%% yaml | Translations
+es:
+  saludo: "Hola, %{name}"
+  errores:
+    vacio: "El campo está vacío"
+%%% yaml | Anchors
+defaults: &defaults
+  adapter: sqlite
+  timeout: 5000
+
+test:
+  <<: *defaults
+  database: ":memory:"
+%%% yaml | Ansible task
+- name: Ensure packages are present
+  become: true
+  ansible.builtin.apt:
+    name: "{{ item }}"
+    state: present
+  loop: [git, htop]
+%%% yaml | CI steps
+      - uses: actions/checkout@v4
+      - name: Instalar dependencias
+        run: |
+          python -m pip install -r requirements.txt
+          pytest -q
+%%% yaml | compose service
+services:
+  cache:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+%%% yaml | kubernetes deployment part
+spec:
+  replicas: 2
+  template:
+    spec:
+      containers:
+        - name: web
+          resources:
+            limits: { memory: 256Mi }
+%%% yaml | translations
+es:
+  buttons:
+    save: Guardar
+    cancel: Cancelar
+  greeting: "Hola, %{name}"
+%%% yaml | anchors
+defaults: &defaults
+  adapter: postgres
+  pool: 5
+
+test:
+  <<: *defaults
+  database: app_test
+%%% yaml | ansible task
+- name: Ensure nginx is present
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+  become: true
+  when: ansible_os_family == "Debian"
+%%% yaml | Compose services
+services:
+  web:
+    image: nginx:1.27
+    ports:
+      - "8080:80"
+    depends_on: [db]
+  db:
+    image: postgres:16
+%%% yaml | CI workflow
+name: tests
+on:
+  push:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: make test
+%%% yaml | Kubernetes fragment
+        resources:
+          limits:
+            cpu: 500m
+            memory: 256Mi
+        env:
+          - name: LOG_LEVEL
+            value: debug
+%%% yaml | Playbook task
+- name: Instalar paquetes base
+  apt:
+    name: "{{ item }}"
+    state: present
+  loop: [git, htop, curl]
+%%% yaml | Level data
+# mapa del nivel 3
+level: 3
+enemies:
+  - {kind: drone, hp: 20}
+  - {kind: tank, hp: 90}
+music: cueva_azul.ogg
+%%% yaml | Block scalar script
+deploy:
+  script: |
+    set -e
+    ./build.sh --release
+    echo "listo"
+  when: manual

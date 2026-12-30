@@ -1,0 +1,180 @@
+%%% cs | LINQ query
+var topClients = invoices
+    .Where(i => i.Status == Status.Paid)
+    .GroupBy(i => i.ClientId)
+    .Select(g => new { g.Key, Total = g.Sum(i => i.Amount) })
+    .OrderByDescending(x => x.Total)
+    .Take(10);
+%%% cs | Auto properties
+public class Product
+{
+    public int Id { get; set; }
+    public string Name { get; init; } = string.Empty;
+    public decimal Price { get; private set; }
+}
+%%% cs | Unity movement
+void Update()
+{
+    float h = Input.GetAxis("Horizontal");
+    transform.Translate(Vector3.right * h * speed * Time.deltaTime);
+    if (Input.GetKeyDown(KeyCode.Space) && isGrounded)
+        body.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+}
+%%% cs | Async API call
+public async Task<Weather?> GetAsync(string city)
+{
+    using var response = await _http.GetAsync($"/weather?q={city}");
+    if (!response.IsSuccessStatusCode) return null;
+    return await response.Content.ReadFromJsonAsync<Weather>();
+}
+%%% cs | xUnit theory
+[Theory]
+[InlineData(1, "I")]
+[InlineData(4, "IV")]
+public void ToRoman_Works(int n, string expected)
+    => Assert.Equal(expected, Roman.From(n));
+%%% cs | Namespace and using
+using System;
+
+namespace Inventario.Core;
+
+internal static class Guard
+{
+    public static void NotNull(object? value, string name)
+    {
+        if (value is null) throw new ArgumentNullException(name);
+    }
+}
+%%% cs | Event raise
+        public event EventHandler<StockChangedEventArgs>? StockChanged;
+
+        protected virtual void OnStockChanged(int delta)
+        {
+            StockChanged?.Invoke(this, new StockChangedEventArgs(delta));
+        }
+%%% cs | Foreach with interpolation
+foreach (var (nombre, saldo) in cuentas)
+{
+    // formato de moneda local
+    Console.WriteLine($"{nombre,-20} {saldo:C2}");
+}
+%%% cs | record and properties
+public sealed record Booking(Guid Id, DateOnly Day)
+{
+    public string? Comment { get; init; }
+    public bool IsWeekend => Day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
+}
+%%% cs | LINQ chain
+        var top = sales
+            .Where(s => s.Total > 0)
+            .GroupBy(s => s.StoreId)
+            .Select(g => new { g.Key, Sum = g.Sum(x => x.Total) })
+            .OrderByDescending(x => x.Sum)
+            .Take(5);
+%%% cs | async controller action
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> Get(int id, CancellationToken ct)
+    {
+        var plant = await _db.Plants.FindAsync(new object[] { id }, ct);
+        return plant is null ? NotFound() : Ok(plant);
+    }
+%%% cs | xUnit test
+    [Theory]
+    [InlineData("", false)]
+    [InlineData("ana@example.com", true)]
+    public void ValidatesEmail(string input, bool expected)
+    {
+        Assert.Equal(expected, EmailRules.IsValid(input));
+    }
+%%% cs | using and SQL string
+using var cmd = connection.CreateCommand();
+cmd.CommandText = "SELECT COUNT(*) FROM Visits WHERE PetId = @pet";
+cmd.Parameters.AddWithValue("@pet", petId);
+var count = Convert.ToInt32(cmd.ExecuteScalar());
+%%% cs | event raising
+    public event EventHandler<ProgressEventArgs>? ProgressChanged;
+
+    protected virtual void OnProgress(int percent)
+        => ProgressChanged?.Invoke(this, new ProgressEventArgs(percent));
+%%% cs | foreach with pattern matching
+foreach (var shape in shapes)
+{
+    var area = shape switch
+    {
+        Circle c => Math.PI * c.Radius * c.Radius,
+        Rect { Width: var w, Height: var h } => w * h,
+        _ => 0
+    };
+    Console.WriteLine($"{shape.GetType().Name}: {area:F2}");
+}
+%%% cs | error block
+catch (IOException ex) when (attempt < 3)
+{
+    _logger.LogWarning(ex, "Reintentando {Attempt}", attempt);
+    await Task.Delay(TimeSpan.FromSeconds(attempt));
+}
+%%% cs | Controller class
+[ApiController]
+[Route("api/[controller]")]
+public class CoursesController : ControllerBase
+{
+    /// <summary>Returns one course or 404.</summary>
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> Get(int id)
+    {
+        var course = await _repo.FindAsync(id);
+        return course is null ? NotFound() : Ok(course);
+    }
+}
+%%% cs | Unity player movement
+    // se llama una vez por cuadro
+    void Update()
+    {
+        float h = Input.GetAxis("Horizontal");
+        transform.Translate(Vector3.right * h * speed * Time.deltaTime);
+    }
+%%% cs | LINQ query
+        // biggest debts first
+        var overdue = invoices
+            .Where(i => i.DueDate < DateTime.UtcNow && !i.Paid)
+            .OrderByDescending(i => i.Total)
+            .ToList();
+%%% cs | Records and properties
+public record Sample(string Id, int Reads)
+{
+    public double Coverage { get; init; }
+    public bool IsDeep => Coverage >= 30.0;
+}
+
+public sealed class Run
+{
+    private readonly List<Sample> _samples = new List<Sample>();
+
+    public void Add(Sample sample)
+    {
+        if (sample == null) throw new ArgumentNullException(nameof(sample));
+        _samples.Add(sample);
+    }
+
+    public int DeepCount => _samples.Count(s => s.IsDeep);
+}
+%%% cs | Using and interpolation
+        using var cmd = new SqlCommand("SELECT COUNT(*) FROM Robots WHERE Active = 1", conn);
+        var count = (int)cmd.ExecuteScalar();
+        Console.WriteLine($"Robots activos: {count}");
+%%% cs | Switch expression arms
+        return level switch
+        {
+            >= 90 => "sobresaliente",
+            >= 60 => "aprobado",
+            _ => "reprobado",
+        };
+%%% cs | Event half block
+            OnTrackFinished?.Invoke(this, EventArgs.Empty);
+        }
+    }
+    public event EventHandler? OnTrackFinished;
+%%% cs,java,c,cpp,js,ts,dart,- | Bare statements
+    total = total + price * quantity;
+    count++;
+    average = total / count;

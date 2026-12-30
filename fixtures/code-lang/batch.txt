@@ -1,0 +1,146 @@
+%%% bat | Backup copy
+@echo off
+set DEST=D:\respaldo\%date:~-4%
+if not exist "%DEST%" mkdir "%DEST%"
+xcopy "%USERPROFILE%\Documents" "%DEST%" /E /I /Y
+pause
+%%% bat | Loop over files
+for %%f in (*.log) do (
+    echo Comprimiendo %%f
+    tar -czf "%%~nf.tar.gz" "%%f"
+)
+%%% bat | Argument check
+if "%~1"=="" (
+    echo Uso: %~nx0 archivo
+    exit /b 1
+)
+%%% bat | Menu
+:menu
+cls
+echo 1. Compilar
+echo 2. Salir
+set /p op=Elige:
+if "%op%"=="1" goto build
+if "%op%"=="2" goto :eof
+goto menu
+%%% bat | Error level
+call npm run build
+if %ERRORLEVEL% neq 0 (
+    echo build failed
+    exit /b %ERRORLEVEL%
+)
+%%% bat,ps1,- | Network reset
+ipconfig /flushdns
+netsh winsock reset
+echo Reinicia el equipo para terminar.
+%%% bat | Delayed expansion
+setlocal EnableDelayedExpansion
+set count=0
+for /f "tokens=1,2 delims=," %%a in (datos.csv) do (
+    set /a count+=1
+    echo !count!: %%a
+)
+endlocal
+%%% bat | Start server window
+REM arranca el servidor en otra ventana
+cd /d "%~dp0"
+start "api" cmd /k python app.py
+timeout /t 3 >nul
+start http://localhost:5000
+%%% bat | header and variables
+@echo off
+setlocal enabledelayedexpansion
+set "ROOT=%~dp0"
+set COUNT=0
+%%% bat | for loop
+for %%f in ("%ROOT%logs\*.log") do (
+    set /a COUNT+=1
+    move /y "%%f" "%ROOT%archive\" >nul
+)
+echo Movidos !COUNT! ficheros
+%%% bat | error check
+call npm run build
+if errorlevel 1 (
+    echo La compilacion ha fallado
+    exit /b 1
+)
+%%% bat | menu with labels
+:menu
+cls
+echo 1. Iniciar
+echo 2. Salir
+set /p op=Elige una opcion:
+if "%op%"=="1" goto start
+if "%op%"=="2" goto :eof
+goto menu
+%%% bat | xcopy backup
+set DEST=D:\backup\%date:~-4%%date:~3,2%%date:~0,2%
+if not exist "%DEST%" mkdir "%DEST%"
+xcopy "%USERPROFILE%\Documents" "%DEST%" /s /e /y /i /q
+%%% bat | admin check
+net session >nul 2>&1
+if %errorlevel% neq 0 (
+    echo Ejecuta como administrador.
+    pause
+    exit /b
+)
+%%% bat | subroutine
+call :saluda "mundo"
+goto :eof
+
+:saluda
+echo Hola %~1
+exit /b 0
+%%% bat | network reset
+ipconfig /flushdns
+netsh winsock reset
+ping -n 3 example.com >nul && echo OK || echo Sin conexion
+timeout /t 5 /nobreak
+%%% bat | Echo off build script
+@echo off
+setlocal
+set BUILD=%~dp0out
+if not exist "%BUILD%" mkdir "%BUILD%"
+xcopy /s /y assets "%BUILD%\assets\"
+endlocal
+%%% bat | Loop over files
+rem convierte cada grabacion
+for %%f in (*.wav) do (
+    echo Procesando %%~nf
+    ffmpeg -i "%%f" "%%~nf.ogg"
+)
+%%% bat | Errorlevel check
+:: stop the pipeline on the first failure
+call npm test
+if %errorlevel% neq 0 (
+    echo Las pruebas fallaron
+    exit /b 1
+)
+%%% bat | Menu with goto
+:menu
+cls
+echo 1. Abrir inventario
+echo 2. Salir
+set /p op=Opcion:
+if "%op%"=="1" goto inventario
+goto :eof
+%%% bat | Date stamped copy
+set fecha=%date:~6,4%%date:~3,2%%date:~0,2%
+copy /y ventas.db "D:\respaldo\ventas_%fecha%.db"
+echo Respaldo del %fecha% listo
+%%% bat,ps1,- | Service commands
+net stop w32time
+w32tm /unregister
+w32tm /register
+net start w32time
+%%% bat | Half block parentheses
+    ) else (
+        echo No se encontro %~1
+        set /a fallos+=1
+    )
+)
+%%% bat | Delayed expansion lines
+setlocal enabledelayedexpansion
+set total=0
+for /f "tokens=2 delims=," %%a in (notas.csv) do set /a total+=%%a
+echo !total!

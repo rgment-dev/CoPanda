@@ -1,0 +1,158 @@
+%%% php | Script with open tag
+<?php
+$nombre = $_GET['nombre'] ?? 'visitante';
+echo "Hola, " . htmlspecialchars($nombre);
+%%% php | Controller action
+    public function show(int $id)
+    {
+        $post = Post::with('comments')->findOrFail($id);
+
+        return view('posts.show', ['post' => $post]);
+    }
+%%% php | Array transform
+$totals = array_map(
+    fn (array $line) => $line['qty'] * $line['price'],
+    $order['lines']
+);
+$grand = array_sum($totals);
+%%% php | PDO prepared statement
+$stmt = $pdo->prepare('SELECT id, hash FROM users WHERE email = :email');
+$stmt->execute([':email' => $email]);
+$row = $stmt->fetch(PDO::FETCH_ASSOC);
+%%% php | Class with constructor promotion
+final class Temperature
+{
+    public function __construct(private float $celsius) {}
+
+    public function fahrenheit(): float
+    {
+        return $this->celsius * 9 / 5 + 32;
+    }
+}
+%%% php | Template loop
+<ul>
+<?php foreach ($items as $item): ?>
+    <li><?= e($item->title) ?></li>
+<?php endforeach; ?>
+</ul>
+%%% php | PHPUnit assertion
+public function testSlugRemovesSymbols(): void
+{
+    $this->assertSame('hello-world', Str::slug('Hello, World!'));
+}
+%%% php | Session check
+if (!isset($_SESSION['uid'])) {
+	header('Location: /login');
+	exit;
+}
+%%% php | opening tag script
+<?php
+
+declare(strict_types=1);
+
+$total = array_sum(array_column($cart, 'price'));
+echo number_format($total, 2), PHP_EOL;
+%%% php | class method
+    public function findBySlug(string $slug): ?Article
+    {
+        $stmt = $this->pdo->prepare('SELECT * FROM articles WHERE slug = :slug');
+        $stmt->execute(['slug' => $slug]);
+        $row = $stmt->fetch();
+
+        return $row ? Article::fromRow($row) : null;
+    }
+%%% php | Laravel query chain
+$overdue = Loan::query()
+    ->whereNull('returned_at')
+    ->where('due_at', '<', now())
+    ->with(['member', 'copy.book'])
+    ->orderBy('due_at')
+    ->get();
+%%% php | foreach with HTML
+foreach ($events as $event) {
+    $title = htmlspecialchars($event['title']);
+    echo "<li><a href=\"/e/{$event['id']}\">$title</a></li>\n";
+}
+%%% php | exception handling
+try {
+    $mailer->send($message);
+} catch (TransportException $e) {
+    // Se reintenta en la siguiente pasada del cron
+    error_log('mail: ' . $e->getMessage());
+    $queue->push($message);
+}
+%%% php | constructor promotion and enum
+enum Size: string
+{
+    case Small = 's';
+    case Large = 'l';
+}
+
+final class Cup
+{
+    public function __construct(public readonly Size $size) {}
+}
+%%% php | PHPUnit test
+    public function testSplitsFullName(): void
+    {
+        [$first, $last] = Names::split('Ada Example');
+        $this->assertSame('Ada', $first);
+        $this->assertSame('Example', $last);
+    }
+%%% php | assignments
+$page = max(1, (int) ($_GET['page'] ?? 1));
+$perPage = 25;
+$offset = ($page - 1) * $perPage;
+$filters = array_filter(['city' => $_GET['city'] ?? null]);
+%%% php | Opening tag script
+<?php
+declare(strict_types=1);
+
+function iva(float $neto): float
+{
+    return round($neto * 0.19, 2);
+}
+%%% php | Repository method
+    /** Alumnos inscritos en un curso. */
+    public function findByCourse(int $courseId): array
+    {
+        $stmt = $this->pdo->prepare('SELECT * FROM alumnos WHERE curso_id = :id');
+        $stmt->execute(['id' => $courseId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+%%% php | Laravel route group
+Route::middleware('auth')->group(function () {
+    Route::get('/panel', [PanelController::class, 'index']);
+    Route::post('/deploys', [DeployController::class, 'store'])->name('deploys.store');
+});
+%%% php | Foreach with echo HTML
+// titles come from user uploads, so escape them
+$tracks = array_values($tracks);
+foreach ($tracks as $i => $track) {
+    echo "<li data-id=\"{$track['id']}\">" . htmlspecialchars($track['title']) . "</li>";
+}
+%%% php | Collection chain
+        # solo pedidos grandes
+        return collect($orders)
+            ->filter(fn ($o) => $o->total > 100)
+            ->sortByDesc('total')
+            ->pluck('customer_id')
+            ->unique()
+            ->values();
+%%% php,pl,rb | Array literal
+$config = [
+    'host' => 'db.example.com',
+    'port' => 5432,
+    'retries' => 3,
+];
+%%% php | Half block superglobals
+        $email = trim($_POST['email'] ?? '');
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors[] = 'correo no válido';
+        }
+    }
+%%% php | Match expression
+    $damage = match (true) {
+        $hero->isCritical() => $base * 2,
+        default => $base,
+    };

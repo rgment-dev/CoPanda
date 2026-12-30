@@ -1,0 +1,151 @@
+%%% m | Interface declaration
+@interface Track : NSObject
+@property (nonatomic, copy) NSString *title;
+@property (nonatomic, assign) NSTimeInterval duration;
+- (instancetype)initWithTitle:(NSString *)title;
+@end
+%%% m | Init method
+- (instancetype)initWithTitle:(NSString *)title {
+    self = [super init];
+    if (self) {
+        _title = [title copy];
+    }
+    return self;
+}
+%%% m | Array enumeration
+for (NSDictionary *row in rows) {
+    NSLog(@"%@ -> %@", row[@"name"], row[@"score"]);
+}
+%%% m | Dispatch blocks
+dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+    NSData *data = [NSData dataWithContentsOfURL:url];
+    dispatch_async(dispatch_get_main_queue(), ^{
+        self.imageView.image = [UIImage imageWithData:data];
+    });
+});
+%%% m | Import and main
+#import <Foundation/Foundation.h>
+
+int main(void) {
+    @autoreleasepool {
+        NSLog(@"listo");
+    }
+    return 0;
+}
+%%% m | Table data source
+- (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section
+{
+	return self.items.count;
+}
+%%% m | XCTest assertion
+- (void)testTotalIsZeroWhenEmpty {
+    Cart *cart = [Cart new];
+    XCTAssertEqual([cart total], 0);
+}
+%%% m | Mutable collections
+NSMutableArray<NSString *> *names = [NSMutableArray array];
+[names addObject:@"Lucía"];
+[names sortUsingSelector:@selector(localizedCompare:)];
+BOOL found = [names containsObject:@"Lucía"];
+%%% m | interface declaration
+#import <Foundation/Foundation.h>
+
+@interface Lantern : NSObject
+@property (nonatomic, copy) NSString *name;
+@property (nonatomic, assign) BOOL lit;
+- (void)toggle;
+@end
+%%% m | method implementation
+- (void)toggle {
+    self.lit = !self.lit;
+    NSLog(@"%@ is %@", self.name, self.lit ? @"on" : @"off");
+}
+%%% m | dispatch block
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+        NSData *data = [NSData dataWithContentsOfURL:url];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            self.imageView.image = [UIImage imageWithData:data];
+        });
+    });
+%%% m | collection loop
+NSMutableArray<NSString *> *names = [NSMutableArray array];
+for (NSDictionary *entry in payload[@"items"]) {
+    NSString *title = entry[@"title"];
+    if (title.length > 0) {
+        [names addObject:title];
+    }
+}
+%%% m | error handling
+    NSError *error = nil;
+    BOOL ok = [text writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:&error];
+    if (!ok) {
+        NSLog(@"No se pudo guardar: %@", error.localizedDescription);
+    }
+%%% m | XCTest
+- (void)testTotalStartsAtZero {
+    Basket *basket = [[Basket alloc] init];
+    XCTAssertEqual(basket.total, 0);
+    XCTAssertNil(basket.lastItem);
+}
+%%% m | table delegate
+- (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section
+{
+    return self.rows.count;
+}
+%%% m | init
+- (instancetype)initWithName:(NSString *)name {
+    self = [super init];
+    if (self) {
+        _name = [name copy];
+    }
+    return self;
+}
+%%% m | Interface declaration
+#import <Foundation/Foundation.h>
+
+/** One audio track of a lesson. */
+@interface Track : NSObject
+@property (nonatomic, copy) NSString *title;
+@property (nonatomic) NSTimeInterval duration;
+- (instancetype)initWithTitle:(NSString *)title;
+@end
+%%% m | Implementation init
+@implementation Track
+- (instancetype)initWithTitle:(NSString *)title {
+    if ((self = [super init])) {
+        _title = [title copy];
+    }
+    return self;
+}
+@end
+%%% m | Fast enumeration
+    // sumar solo lo que sigue pendiente
+    for (Invoice *inv in self.invoices) {
+        if (!inv.isPaid) {
+            total = [total decimalNumberByAdding:inv.amount];
+        }
+    }
+%%% m | GCD dispatch
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+        NSData *data = [NSData dataWithContentsOfURL:url];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self.mapView loadTiles:data];
+        });
+    });
+%%% m | Literals
+    NSArray *joints = @[@"hombro", @"codo", @"muñeca"];
+    NSDictionary *limits = @{@"codo": @135, @"hombro": @90};
+    NSNumber *total = @(joints.count);
+%%% m | Message chain
+    NSString *slug = [[[title lowercaseString]
+        stringByReplacingOccurrencesOfString:@" " withString:@"-"]
+        stringByTrimmingCharactersInSet:[NSCharacterSet punctuationCharacterSet]];
+%%% m | Half block log
+        NSLog(@"jugador %@ sin vidas", player.name);
+        [self.delegate gameDidEnd:self];
+    }
+}
+%%% c,cpp,m,- | Plain C arithmetic
+    float dx = b.x - a.x, dy = b.y - a.y;
+    float dist = sqrtf(dx * dx + dy * dy);
+    heading = atan2f(dy, dx);

@@ -1,0 +1,119 @@
+%%% xml | Catalog entries
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog>
+  <book id="b1" lang="es">
+    <title>El jardín de sal</title>
+    <price currency="EUR">14.50</price>
+  </book>
+</catalog>
+%%% xml | Maven dependency
+<dependency>
+    <groupId>com.example</groupId>
+    <artifactId>ledger-core</artifactId>
+    <version>2.4.0</version>
+    <scope>test</scope>
+</dependency>
+%%% xml | Android layout
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <TextView android:id="@+id/total" android:layout_width="wrap_content" />
+</LinearLayout>
+%%% xml | MSBuild property group
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+%%% xml | SVG icon
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor"/>
+  <path d="M7 12l3 3 7-7" fill="none" stroke="currentColor"/>
+</svg>
+%%% xml | RSS item
+<item>
+  <title>Nueva ruta de senderismo</title>
+  <link>https://example.com/rutas/7</link>
+  <description><![CDATA[<p>Abierta desde el lunes.</p>]]></description>
+</item>
+%%% xml | declaration and catalogue
+<?xml version="1.0" encoding="UTF-8"?>
+<catalogo>
+  <libro id="b1" disponible="si">
+    <titulo>El faro quieto</titulo>
+  </libro>
+</catalogo>
+%%% xml | maven dependency
+<dependency>
+    <groupId>org.example</groupId>
+    <artifactId>orchard-core</artifactId>
+    <version>2.1.0</version>
+    <scope>test</scope>
+</dependency>
+%%% xml | android layout
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <TextView android:id="@+id/title" android:textSize="18sp" />
+</LinearLayout>
+%%% xml | msbuild project
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+</Project>
+%%% xml | svg icon
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor"/>
+  <path d="M8 12l3 3 5-6" stroke="currentColor"/>
+</svg>
+%%% xml | rss items
+  <item>
+    <title>Nuevo horario de invierno</title>
+    <link>https://example.com/avisos/12</link>
+    <pubDate>Mon, 02 Nov 2026 08:00:00 GMT</pubDate>
+  </item>
+</channel>
+%%% xml | Declaration and catalog
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog>
+  <course id="bio-101">
+    <title>Genética básica</title>
+    <credits>6</credits>
+  </course>
+</catalog>
+%%% xml | Maven dependency
+<dependency>
+  <groupId>org.example</groupId>
+  <artifactId>geo-core</artifactId>
+  <version>2.4.1</version>
+  <scope>test</scope>
+</dependency>
+%%% xml | Android layout
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <TextView android:id="@+id/score" android:text="0" />
+</LinearLayout>
+%%% xml | GPX track points
+<trkseg>
+  <trkpt lat="-33.4372" lon="-70.6506"><ele>567</ele></trkpt>
+  <trkpt lat="-33.4380" lon="-70.6490"><ele>569</ele></trkpt>
+</trkseg>
+%%% xml | Robot description
+<joint name="elbow" type="revolute">
+  <parent link="upper_arm"/>
+  <child link="forearm"/>
+  <limit lower="0" upper="2.35" effort="30" velocity="1.5"/>
+</joint>
+%%% xml | Project file
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+</Project>

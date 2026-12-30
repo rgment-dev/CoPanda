@@ -1,0 +1,198 @@
+%%% go | HTTP handler
+func (s *Server) health(w http.ResponseWriter, r *http.Request) {
+	if err := s.db.PingContext(r.Context()); err != nil {
+		http.Error(w, "db down", http.StatusServiceUnavailable)
+		return
+	}
+	w.Write([]byte("ok"))
+}
+%%% go | Error wrap fragment
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("read %s: %w", path, err)
+	}
+%%% go | Struct with tags
+type Trade struct {
+	Symbol string    `json:"symbol"`
+	Qty    int       `json:"qty"`
+	At     time.Time `json:"at,omitempty"`
+}
+%%% go | Worker pool
+	var wg sync.WaitGroup
+	for i := 0; i < workers; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for job := range jobs {
+				results <- process(job)
+			}
+		}()
+	}
+%%% go | Table test
+func TestClamp(t *testing.T) {
+	cases := []struct{ in, want int }{{-3, 0}, {7, 7}, {120, 100}}
+	for _, c := range cases {
+		if got := Clamp(c.in, 0, 100); got != c.want {
+			t.Errorf("Clamp(%d) = %d, want %d", c.in, got, c.want)
+		}
+	}
+}
+%%% go | Select with timeout
+select {
+case msg := <-inbox:
+	log.Printf("got %q", msg)
+case <-time.After(2 * time.Second):
+	// nadie respondió
+	return ErrTimeout
+}
+%%% go | Main with flags
+package main
+
+import (
+	"flag"
+	"fmt"
+)
+
+func main() {
+	name := flag.String("name", "mundo", "a quién saludar")
+	flag.Parse()
+	fmt.Println("hola", *name)
+}
+%%% go | Generic max
+func Largest[T cmp.Ordered](xs []T) (best T) {
+	for i, x := range xs {
+		if i == 0 || x > best {
+			best = x
+		}
+	}
+	return
+}
+%%% go | error handling
+	f, err := os.Open(name)
+	if err != nil {
+		return nil, fmt.Errorf("open manifest %q: %w", name, err)
+	}
+	defer f.Close()
+%%% go | struct with tags
+type Station struct {
+	ID       int64     `json:"id"`
+	Name     string    `json:"name"`
+	LastSeen time.Time `json:"last_seen,omitempty"`
+}
+%%% go | table test
+func TestClamp(t *testing.T) {
+	cases := []struct{ in, want int }{{-5, 0}, {50, 50}, {500, 100}}
+	for _, c := range cases {
+		if got := Clamp(c.in); got != c.want {
+			t.Errorf("Clamp(%d) = %d, want %d", c.in, got, c.want)
+		}
+	}
+}
+%%% go | goroutines and waitgroup
+	var wg sync.WaitGroup
+	results := make(chan Result, len(jobs))
+	for _, j := range jobs {
+		wg.Add(1)
+		go func(j Job) {
+			defer wg.Done()
+			results <- process(ctx, j)
+		}(j)
+	}
+%%% go | HTTP handler
+func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]any{"ok": true, "uptime": time.Since(s.started).String()})
+}
+%%% go | small main program
+package main
+
+import "fmt"
+
+func main() {
+	for i := range 5 {
+		fmt.Println("vuelta", i)
+	}
+}
+%%% go | SQL in raw string
+	const q = `
+		SELECT sku, SUM(qty)
+		FROM movements
+		WHERE warehouse = $1
+		GROUP BY sku`
+	rows, err := db.QueryContext(ctx, q, warehouse)
+%%% go | select loop
+	for {
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case msg, ok := <-inbox:
+			if !ok {
+				return nil
+			}
+			s.dispatch(msg)
+		}
+	}
+%%% go | Package main health check
+package main
+
+import (
+	"fmt"
+	"net/http"
+)
+
+func main() {
+	http.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintln(w, "ok")
+	})
+	http.ListenAndServe(":8080", nil)
+}
+%%% go | Method on inventory struct
+// Take removes n units, or fails if there are not enough.
+func (inv *Inventory) Take(sku string, n int) error {
+	have, ok := inv.stock[sku]
+	if !ok || have < n {
+		return fmt.Errorf("sin stock de %q", sku)
+	}
+	inv.stock[sku] = have - n
+	return nil
+}
+%%% go | Worker goroutines
+	// un canal con búfer para no frenar al productor
+	var wg sync.WaitGroup
+	jobs := make(chan Tile, 64)
+	for i := 0; i < workers; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for t := range jobs {
+				render(t)
+			}
+		}()
+	}
+%%% go | Query rows scan
+	rows, err := db.QueryContext(ctx, `SELECT id, total FROM invoices WHERE paid = false`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+%%% go | Select with timeout
+	select {
+	case msg := <-sensor:
+		last = msg
+	case <-time.After(250 * time.Millisecond):
+		log.Println("sensor timeout")
+	}
+%%% go | Struct literal slice
+	stations := []Station{
+		{Name: "Norte", Lat: -33.36, Lon: -70.68},
+		{Name: "Sur", Lat: -33.60, Lon: -70.70},
+	}
+%%% go | Half block arithmetic
+		gc := float64(g+c) / float64(len(seq))
+		out = append(out, gc*100)
+	}
+	return out
+%%% go,- | Single assignments arithmetic
+	mid := lo + (hi-lo)/2
+	offset := mid * stride % len(buf)
+	lo, hi = mid+1, hi-offset

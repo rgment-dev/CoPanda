@@ -1,0 +1,809 @@
+%%% - | Spanish email
+Hola, Marta:
+
+Te envío el borrador del presupuesto. Revisa la segunda página, creo que falta el coste del transporte.
+
+Un saludo,
+Julián
+%%% - | English email
+Hi team,
+
+The venue moved our booking to Thursday. If you can't make it, let me know before noon and I'll find another slot.
+
+Thanks,
+Sam
+%%% - | Chat message about code
+oye, al final el import fallaba
+porque la class estaba en otra carpeta jaja
+ya lo arreglé
+mañana te cuento y te paso el enlace
+%%% - | Chat English
+let me check the list first
+then select from the list whatever is left
+if you return early, grab milk on the way
+we can sort out the rest tonight
+%%% - | Essay on programming
+Many people start with Python because the syntax reads almost like English.
+
+Words such as import, def and return become familiar quickly.
+
+Languages like C++ or Rust, on the other hand, ask you to think about memory from the first week. Neither path is wrong.
+%%% - | Spanish opinion on languages
+En mi experiencia, Java sigue mandando en los bancos, pero Kotlin gana terreno en móviles.
+
+Para scripts pequeños prefiero Bash, aunque siempre termino reescribiéndolos en Python.
+
+¿A ti te pasa lo mismo?
+%%% - | Recipe Spanish
+Lentejas de la abuela
+- 300 g de lentejas
+- 1 zanahoria
+- 1 cebolla
+Sofríe la cebolla, añade el resto y cocina 40 minutos a fuego lento.
+%%% - | Recipe English
+Quick pancakes
+
+Whisk one egg with a cup of milk, then fold in the flour.
+Let the batter rest for ten minutes.
+Cook on a medium pan until bubbles appear, then flip.
+%%% - | Meeting minutes
+Acta del 12 de marzo
+Asistentes: Ana, Bruno, Carla.
+Acuerdos:
+1. Se aplaza la obra hasta abril.
+2. Bruno pedirá dos presupuestos más.
+%%% - | Application log
+2025-03-14 09:12:01 INFO  server started on port 8080
+2025-03-14 09:12:07 WARN  slow query (812 ms)
+2025-03-14 09:13:40 ERROR connection reset by peer
+2025-03-14 09:13:41 INFO  retrying (1/3)
+%%% - | Nginx access log
+192.0.2.10 - - [14/Mar/2025:10:02:11 +0000] "GET /index.html HTTP/1.1" 200 5123
+192.0.2.11 - - [14/Mar/2025:10:02:15 +0000] "POST /api/login HTTP/1.1" 401 87
+192.0.2.10 - - [14/Mar/2025:10:02:19 +0000] "GET /favicon.ico HTTP/1.1" 404 153
+%%% - | Python traceback
+Traceback (most recent call last):
+  File "/opt/app/main.py", line 42, in <module>
+    run(config)
+  File "/opt/app/main.py", line 17, in run
+    return config["port"]
+KeyError: 'port'
+%%% - | Java stack trace
+Exception in thread "main" java.lang.NullPointerException
+	at com.example.shop.Cart.total(Cart.java:58)
+	at com.example.shop.Main.main(Main.java:12)
+%%% - | Node stack trace
+TypeError: Cannot read properties of undefined (reading 'map')
+    at renderList (/srv/web/list.js:14:22)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+%%% - | Rust panic
+thread 'main' panicked at src/main.rs:27:14:
+index out of bounds: the len is 3 but the index is 7
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+%%% - | Go panic
+panic: runtime error: invalid memory address or nil pointer dereference
+goroutine 1 [running]:
+main.handle(0x0)
+	/home/demo/app/main.go:31 +0x1c
+exit status 2
+%%% - | Directory listing
+total 24
+drwxr-xr-x  3 demo demo 4096 Mar 10 18:20 .
+-rw-r--r--  1 demo demo  812 Mar 10 18:19 notes.txt
+-rwxr-xr-x  1 demo demo 2048 Mar  9 07:01 run.sh
+%%% - | Git status
+On branch feature/export
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+	modified:   src/report.py
+
+no changes added to commit (use "git add" and/or "git commit -a")
+%%% - | Compiler error
+error[E0382]: borrow of moved value: `names`
+  --> src/lib.rs:9:20
+   |
+7  |     let other = names;
+   |                 ----- value moved here
+9  |     println!("{}", names.len());
+%%% - | GCC error
+main.c: In function 'main':
+main.c:6:5: error: 'total' undeclared (first use in this function)
+main.c:6:5: note: each undeclared identifier is reported only once
+%%% - | Process table
+PID   USER   %CPU  %MEM  COMMAND
+ 912  demo    4.1   1.2  node
+1203  demo    0.3   0.8  postgres
+%%% - | Test output
+running 3 tests
+test parses_empty ... ok
+test parses_quotes ... ok
+test parses_tabs ... FAILED
+test result: FAILED. 2 passed; 1 failed; 0 ignored
+%%% - | Numbered instructions
+1. Apaga el router.
+2. Espera 30 segundos.
+3. Enciéndelo y comprueba la luz verde.
+4. Si sigue en rojo, llama a soporte.
+%%% - | Bulleted packing list
+• passport copy
+• phone charger
+• rain jacket
+• two pairs of socks
+• the blue notebook
+%%% - | Names list
+Valeria Ríos
+Tomás Iglesias
+Noor Haddad
+Kenji Mori
+Aisha Bello
+%%% - | Address
+Calle Ficticia 123, 3.º B
+28000 Ciudad Ejemplo
+Atención: recepción, de 9 a 14 h
+%%% - | Invoice
+FACTURA N.º 2025-014
+Concepto                 Cant.   Precio   Importe
+Revisión de caldera        1     60,00    60,00
+Filtro                     2     12,50    25,00
+IVA 21 %                                  17,85
+TOTAL                                    102,85
+%%% - | Spreadsheet paste
+Mes	Ingresos	Gastos	Saldo
+Enero	2400	1850	550
+Febrero	2400	2010	390
+Marzo	2650	1900	750
+%%% - | Verses
+The lantern waits beside the door,
+it counts the boats that come no more;
+and if the tide should call my name,
+I'll leave for you a little flame.
+%%% - | Spanish verses
+Bajo el almendro dejé mi reloj,
+la tarde lo quiso guardar;
+cuando las ranas canten las dos,
+volveré a preguntar.
+%%% - | URL list
+https://example.com/docs/start
+https://example.com/blog/2025/03/roadmap
+https://example.org/search?q=garden+plans
+http://localhost:3000/admin
+%%% - | Schedule
+Lunes    09:00 - 10:30  Álgebra
+Lunes    11:00 - 12:00  Inglés
+Martes   09:00 - 11:00  Laboratorio
+%%% - | Math notes
+Sea f(x) = x^2 - 4x + 3.
+f'(x) = 2x - 4, se anula en x = 2.
+f(2) = -1 → mínimo en (2, -1).
+Raíces: x = 1, x = 3.
+%%% - | Probability note
+P(A ∪ B) = P(A) + P(B) - P(A ∩ B)
+If A and B are independent then P(A ∩ B) = P(A)·P(B).
+So with P(A)=0.3 and P(B)=0.5 we get 0.65.
+%%% - | Key value notes
+Nombre: Ana
+Ciudad: Valle Ejemplo
+Turno: tarde
+Observaciones: llega los martes
+%%% - | Contact card
+Name: Demo Person
+Email: demo@example.com
+Phone: +00 000 000 000
+Role: volunteer coordinator
+%%% - | Spanish pseudocode
+INICIO
+  leer numero
+  SI numero es par ENTONCES
+    mostrar "par"
+  SINO
+    mostrar "impar"
+  FIN SI
+FIN
+%%% - | Pseudocode steps
+Para cada cliente en la lista:
+    si tiene deuda, enviar recordatorio
+    si no, no hacer nada
+Al final, contar cuántos avisos salieron.
+%%% - | Keyboard shortcuts
+Ctrl + C    Copiar
+Ctrl + V    Pegar
+Ctrl + Shift + T    Reabrir pestaña
+Alt + Tab    Cambiar de ventana
+%%% - | Editor shortcuts English
+Cmd+P: quick open
+Cmd+Shift+F: search in all files
+F2: rename symbol
+%%% - | Legal clause
+3. LICENCE RESTRICTIONS
+
+3.2 The Licensee shall not sublicense, rent or lend the Materials, except where expressly permitted in writing.
+
+3.3 This clause survives termination of the Agreement.
+%%% - | Spanish legal
+CLÁUSULA QUINTA. Conservación del inmueble.
+
+El arrendatario se obliga a conservar la vivienda en buen estado.
+
+Asimismo, permitirá las reparaciones urgentes, previo aviso de cuarenta y ocho horas.
+%%% - | Bug report prose
+Steps: open the app, select a few rows and press delete.
+Expected: all of them disappear.
+Actual: only the first one goes away, and the list jumps to the top.
+%%% - | Commit subjects
+fix(parser): handle trailing commas
+feat(ui): add compact view
+chore: update lockfile
+docs: clarify setup steps
+%%% - | Shopping list
+pan
+leche (2)
+huevos
+detergente
+pilas AA
+%%% - | Workout log
+Sentadillas 4x10 @ 40 kg
+Press banca 3x8 @ 35 kg
+Remo 3x12
+Notas: subir peso la próxima semana
+%%% - | Changelog prose
+What changed this week
+
+The sync got faster and the dark theme stopped flickering.
+
+We finally removed the old import screen that nobody used.
+%%% - | Chat with symbols
+jaja sí :)
+-> nos vemos a las 8, no llegues tarde!!
+(traé... bueno, trae hielo)
+%%% - | Survey answers
+Q1) Very satisfied
+Q2) 4/5
+Q3) "I would like a class schedule that I can print."
+%%% - | Inventory codes
+A-1001  Silla plegable      14 uds
+A-1002  Mesa redonda         3 uds
+B-2001  Proyector            1 ud
+%%% - | email in Spanish
+Hola Marta:
+
+Te envío el borrador del calendario de talleres. Si el jueves no te va bien,
+podemos pasarlo al viernes por la tarde. Avísame antes del lunes, por favor.
+
+Un saludo,
+Pablo
+%%% - | email in English
+Hi all,
+The library will close early on Friday because of the boiler inspection.
+Please return any borrowed keys to the front desk before 4 pm.
+Thanks!
+%%% - | chat
+[10:14] ana: ¿alguien probó la versión nueva?
+[10:15] leo: sí, en mi portátil va bien
+[10:15] leo: aunque tarda un poco en abrir
+[10:17] ana: vale, lo miro después de comer
+%%% - | recipe
+Lentejas rápidas (4 personas)
+- 300 g de lentejas
+- 1 cebolla, 2 zanahorias
+- pimentón, laurel, sal
+Sofríe la verdura, añade las lentejas y cubre con agua. Cuece 35 minutos.
+%%% - | meeting minutes
+Acta de la reunión del 12 de noviembre
+Asistentes: 7
+1. Presupuesto del huerto: aprobado.
+2. Cambio de cerradura: queda pendiente de dos cotizaciones.
+3. Próxima reunión: primer martes de diciembre.
+%%% - | paragraph about programming
+When I started, I thought Python and JavaScript were the same thing with different
+punctuation. It took a while to see that `self` and `this` behave very differently,
+and that a class in Java is not quite a class in either of them.
+%%% - | forum opinion mentioning keywords
+Yo en Rust evito unwrap en producción. Prefiero devolver un Result y que el que
+llama decida.
+En Go hago lo mismo con if err != nil, aunque canse escribirlo.
+%%% - | support ticket with error
+Subject: cannot open the report
+Since this morning the export button shows "TypeError: undefined is not a function"
+and nothing downloads. I tried another browser with the same result. Can you help?
+%%% - | application log
+2026-11-04 03:12:07,551 INFO  [scheduler] job nightly-sync started
+2026-11-04 03:12:09,020 WARN  [http] slow response from example.com (1420 ms)
+2026-11-04 03:12:11,874 ERROR [db] connection reset, retrying (1/3)
+2026-11-04 03:12:12,900 INFO  [db] reconnected
+%%% - | web server log
+203.0.113.7 - - [18/Oct/2026:11:02:44 +0000] "GET /horarios HTTP/1.1" 200 5123
+203.0.113.9 - - [18/Oct/2026:11:02:51 +0000] "POST /subscribe HTTP/1.1" 302 0
+203.0.113.7 - - [18/Oct/2026:11:03:02 +0000] "GET /favicon.ico HTTP/1.1" 404 153
+%%% - | Python traceback
+Traceback (most recent call last):
+  File "/srv/app/jobs/report.py", line 41, in <module>
+    main()
+  File "/srv/app/jobs/report.py", line 33, in main
+    total = sum(r["amount"] for r in rows)
+KeyError: 'amount'
+%%% - | Java stack trace
+Exception in thread "main" java.lang.NullPointerException: Cannot invoke "String.length()" because "name" is null
+	at org.example.orchard.Labels.pad(Labels.java:27)
+	at org.example.orchard.Printer.print(Printer.java:58)
+	at org.example.orchard.Main.main(Main.java:12)
+%%% - | Node stack trace
+Error: connect ECONNREFUSED 127.0.0.1:5432
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1606:16)
+Emitted 'error' event on Client instance at:
+    at Connection.handleError (/app/node_modules/pg/lib/client.js:336:19)
+%%% - | Rust panic
+thread 'main' panicked at src/loader.rs:88:14:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+%%% - | .NET exception
+Unhandled exception. System.InvalidOperationException: Sequence contains no elements
+   at System.Linq.ThrowHelper.ThrowNoElementsException()
+   at Orchard.Program.Main(String[] args) in C:\work\orchard\Program.cs:line 19
+%%% - | git status output
+On branch feat/export-pdf
+Your branch is up to date with 'origin/feat/export-pdf'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+	modified:   src/export.ts
+	modified:   locales/es.json
+%%% - | npm output
+added 214 packages, and audited 215 packages in 9s
+
+38 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+%%% - | compiler error
+error[E0502]: cannot borrow `items` as mutable because it is also borrowed as immutable
+  --> src/main.rs:14:5
+   |
+13 |     let first = &items[0];
+   |                  ----- immutable borrow occurs here
+14 |     items.push(4);
+   |     ^^^^^^^^^^^^^ mutable borrow occurs here
+%%% - | gcc errors
+sensor.c: In function 'read_frame':
+sensor.c:52:9: warning: implicit declaration of function 'crc8' [-Wimplicit-function-declaration]
+sensor.c:60:1: error: expected ';' before '}' token
+make: *** [Makefile:14: sensor.o] Error 1
+%%% - | terminal session
+$ df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda2       234G  118G  104G  54% /
+$ uptime
+ 17:22:10 up 12 days,  3:04,  2 users,  load average: 0.21, 0.18, 0.15
+%%% - | directory listing
+ Directory of C:\work\notes
+
+10/02/2026  09:14    <DIR>          .
+10/02/2026  09:14    <DIR>          ..
+09/28/2026  18:40             2,114 agenda.txt
+               1 File(s)          2,114 bytes
+%%% - | container table
+CONTAINER ID   IMAGE          STATUS         PORTS                    NAMES
+9f1c2b7a0d11   redis:7        Up 3 hours     0.0.0.0:6379->6379/tcp   cache
+44ab09c1e5f2   postgres:16    Up 3 hours     5432/tcp                 db
+%%% - | test run output
+ ✓ src/slug.test.ts (4 tests) 6ms
+ ✓ src/cart.test.ts (9 tests) 12ms
+
+ Test Files  2 passed (2)
+      Tests  13 passed (13)
+%%% - | bulleted list
+• Llamar al fontanero
+• Renovar el seguro del coche
+• Comprar pilas AA
+• Enviar las fotos a la abuela
+%%% - | numbered steps
+1. Unplug the router and wait thirty seconds.
+2. Plug it back in.
+3. When the light turns solid green, reconnect your laptop.
+4. If it stays amber, call support.
+%%% - | postal address
+Sra. Lucía Ejemplo
+Calle de los Olmos 45, 3.º B
+28000 Ciudad Muestra
+España
+%%% - | invoice
+FACTURA N.º 2026-0193
+Cliente: Cooperativa Ejemplo
+Concepto                 Cant.   Precio    Total
+Macetas de barro            20     4,50    90,00
+Tierra (saco 25 L)           6     7,20    43,20
+IVA 19 %                                   25,31
+TOTAL                                     158,51
+%%% - | pasted spreadsheet
+Mes	Ingresos	Gastos	Saldo
+Enero	1200	950	250
+Febrero	1100	1010	90
+Marzo	1350	900	450
+%%% - | URL list
+https://example.com/docs/getting-started
+https://example.com/blog/2026/winter-pruning
+https://example.org/calendar?month=12
+https://example.net/downloads
+%%% - | schedule
+Lunes     09:00-11:00  Yoga (sala 1)
+Martes    18:30-20:00  Cerámica
+Jueves    17:00-18:00  Club de lectura
+Sábado    10:00-13:00  Huerto abierto
+%%% - | maths notes
+Derivada de x^2·sin(x):
+f'(x) = 2x·sin(x) + x^2·cos(x)
+En x = π: f'(π) = 0 - π^2 ≈ -9.87
+(revisar signo)
+%%% - | key value contact note
+Cliente: Ana
+Teléfono: pendiente
+Pedido: 3 sillas plegables
+Entrega: semana del 14
+Observaciones: llamar antes de ir
+%%% - | config-looking notes in prose
+Wifi invitados: Biblioteca-Invitados
+Horario impresora: solo por la mañana
+Sala 2: la llave está en recepción
+%%% - | pseudo-code in Spanish
+PARA cada pedido en la lista
+    SI el pedido está pagado ENTONCES
+        preparar paquete
+    SI NO
+        enviar recordatorio
+    FIN SI
+FIN PARA
+%%% - | pseudo-code informal
+inicio
+  leer edad
+  mientras edad < 0: pedir de nuevo
+  si edad >= 18 -> "adulto", si no -> "menor"
+fin
+%%% - | legal text
+Clause 7. The Licensee shall not transfer, sublicense or assign this agreement
+without the prior written consent of the Licensor. Any attempted transfer in
+breach of this clause is void.
+%%% - | subtitles
+12
+00:01:04,200 --> 00:01:06,900
+No pensaba volver a esta casa.
+
+13
+00:01:07,400 --> 00:01:09,000
+Nadie lo pensaba.
+%%% - | CV lines
+Experiencia
+2022 – actualidad   Desarrolladora backend (Java, Kotlin, SQL)
+2019 – 2022         Soporte técnico, mesa de ayuda
+Idiomas: español nativo, inglés B2
+%%% - | shopping list
+leche
+huevos x12
+pan integral
+detergente
+café molido (el suave)
+%%% - | headings with few words
+Resultados del tercer trimestre
+Resumen ejecutivo
+Próximos pasos
+%%% - | short title
+Return policy and exchanges
+For online orders
+Updated November 2026
+%%% - | code review comment
+I would not add a new class here. If we just return early when the list is empty,
+
+the else branch goes away and the function reads top to bottom. What do you think?
+%%% - | commit list
+a1f3c9e fix(export): keep accents in file names
+7b20d14 feat(search): filter by tag
+c94e001 chore: bump version
+%%% - | issue description
+Steps to reproduce:
+1. Open the app and copy a large image.
+2. Press the shortcut twice.
+Expected: the list opens. Actual: the window flashes and closes.
+%%% - | ASCII table from database client
+ id |    name     | qty
+----+-------------+-----
+  1 | Trowel      |  14
+  2 | Hose reel   |   3
+(2 rows)
+%%% - | game notes
+The boss only takes damage while the lantern is lit. Return to the tower if you
+run out of oil;
+the merchant sells it for 40 coins (cheaper at night).
+%%% - | study notes on SQL in prose
+Un LEFT JOIN conserva todas las filas de la izquierda aunque no haya pareja.
+Las columnas que faltan salen como NULL.
+Ojo: si filtras la tabla derecha en el WHERE, en la práctica vuelve a ser INNER.
+%%% - | ping output
+PING example.com (93.184.216.34) 56(84) bytes of data.
+64 bytes from 93.184.216.34: icmp_seq=1 ttl=56 time=12.4 ms
+64 bytes from 93.184.216.34: icmp_seq=2 ttl=56 time=11.9 ms
+--- example.com ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss
+%%% - | Spanish paragraph
+El invierno llegó antes de lo previsto y las calas amanecieron cubiertas de
+escarcha. Decidimos adelantar la cosecha de acelgas y proteger el resto con
+mantas térmicas durante las noches más frías.
+%%% - | weather note
+Pronóstico fin de semana
+Sáb: nublado, máx 14 / mín 6
+Dom: lluvia por la tarde, máx 11 / mín 7
+Viento SO 25 km/h
+%%% - | Email in Spanish
+Hola a todos:
+Les recuerdo que el cierre contable es este viernes. Si tienen facturas pendientes,
+envíenlas antes del mediodía a contabilidad@example.com.
+Gracias y saludos.
+Si el monto supera lo aprobado, adjunten también la autorización.
+Quien esté de vacaciones, que avise a su reemplazo.
+
+Administración
+%%% - | Email in English
+Hi Sam,
+Could you let me know if the robot arm demo can move to Thursday?
+The lab is booked on Wednesday and I would rather not rush the setup.
+Cheers
+%%% - | Paragraph about languages
+I started the project in Python, then rewrote the hot loop in Rust. The team
+argued for Go, but nobody wanted to give up our types. In the end TypeScript
+stayed on the front end and SQL did most of the heavy lifting.
+Would I do it that way again? Probably, although the build scripts in shell
+are the part I would replace first.
+%%% - | Mentions a function inline
+El error está en calcular_iva(): redondea antes de sumar y por eso el total
+difiere en un peso. Mañana lo revisamos con calma.
+¿Te parece a las diez?
+%%% - | Keywords in prose
+In this class we explain what return, while and class mean in most languages,
+and why a function that never returns is usually a bug.
+Bring your laptop; we will try a few examples together.
+%%% - | Chat messages
+ana: ya subiste los cambios?
+beto: sí, hace como 10 min
+ana: no los veo
+beto: revisa la otra rama jaja
+%%% - | Recipe
+Pan rápido
+- 500 g de harina
+- 10 g de sal
+- 320 ml de agua tibia
+Amasar 8 minutos, reposar una hora y hornear a 220 °C.
+Se puede agregar romero o aceitunas antes del segundo reposo.
+Dura dos días envuelto en un paño.
+%%% - | Meeting minutes
+Acta — reunión del 12 de marzo
+Asistentes: 6
+1. Se aprueba el presupuesto de sensores.
+2. Queda pendiente el calendario de pruebas.
+3. Próxima reunión: primer lunes de abril.
+Sin otros temas, se cierra a las 18:40.
+%%% - | Personal note
+remember: water the plants, call the dentist, return the library book
+and buy batteries for the calipers (the small round ones)
+and send the photos to mum
+%%% - | Application log
+2026-11-03 08:14:22,101 INFO  [worker-2] Job 8841 started (queue=reports)
+2026-11-03 08:14:23,517 WARN  [worker-2] Retrying connection to db.example.com:5432
+2026-11-03 08:14:28,002 ERROR [worker-2] Job 8841 failed: timeout after 5000ms
+2026-11-03 08:14:28,004 INFO  [scheduler] Next run at 09:00:00
+2026-11-03 08:14:31,220 DEBUG [worker-1] Heartbeat ok
+%%% - | Access log
+192.0.2.14 - - [03/Nov/2026:10:02:11 +0000] "GET /mapa HTTP/1.1" 200 5120
+192.0.2.14 - - [03/Nov/2026:10:02:12 +0000] "GET /tiles/12/1.png HTTP/1.1" 404 153
+192.0.2.77 - - [03/Nov/2026:10:02:19 +0000] "POST /rutas HTTP/1.1" 201 87
+%%% - | Python traceback
+Traceback (most recent call last):
+  File "/srv/app/report.py", line 42, in <module>
+    total = sum(row["amount"] for row in rows)
+KeyError: 'amount'
+During handling of the above exception, another exception occurred:
+Traceback (most recent call last):
+  File "/srv/app/main.py", line 9, in <module>
+    run()
+RuntimeError: report failed
+%%% - | Java stack trace
+Exception in thread "main" java.lang.NullPointerException: Cannot invoke "String.length()"
+	at com.example.game.Player.getTag(Player.java:31)
+	at com.example.game.Main.main(Main.java:12)
+%%% - | Node stack trace
+TypeError: Cannot read properties of undefined (reading 'lat')
+    at renderMarker (/srv/web/map.js:88:21)
+    at Array.forEach (<anonymous>)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+%%% - | Rust panic
+thread 'main' panicked at src/ledger.rs:57:14:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+%%% - | Compiler errors
+main.c: In function 'main':
+main.c:14:5: error: expected ';' before 'return'
+   14 |     return 0;
+      |     ^~~~~~
+main.c:15:1: warning: control reaches end of non-void function
+make: *** [Makefile:8: main.o] Error 1
+%%% - | Terminal listing
+total 48
+drwxr-xr-x  5 dev dev 4096 Mar  2 11:04 .
+-rw-r--r--  1 dev dev  812 Mar  2 10:55 Makefile
+drwxr-xr-x  2 dev dev 4096 Mar  1 18:20 src
+-rw-r--r--  1 dev dev 2048 Mar  2 09:12 README.md
+drwxr-xr-x  2 dev dev 4096 Feb 27 16:01 tests
+%%% - | Terminal session
+$ cd ~/lab
+$ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+nothing to commit, working tree clean
+$ du -sh build
+412M	build
+$ 
+%%% - | Git log
+a1b2c3d fix(map): clamp zoom level
+9f8e7d6 feat(audio): add fade out
+0c1d2e3 docs: update setup notes
+7a6b5c4 test(ledger): cover negative totals
+3e2f1a0 chore: bump version
+%%% - | Package manager output
+added 214 packages, and audited 215 packages in 9s
+31 packages are looking for funding
+  run `npm fund` for details
+found 0 vulnerabilities
+%%% - | Process table
+NAME                     READY   STATUS             RESTARTS   AGE
+api-7d9f8b6c5d-x2k4p     1/1     Running            0          3d
+worker-5c6d7e8f9-q8w7e   0/1     CrashLoopBackOff   12         41m
+%%% - | Test runner output
+running 3 tests
+test ledger::balances ... ok
+test ledger::rounding ... FAILED
+test result: FAILED. 2 passed; 1 failed
+error: 1 test failed
+Summary [0.42s] 3 tests run
+%%% - | Shopping list
+leche
+huevos (12)
+café en grano
+detergente
+pilas AA
+%%% - | Postal address
+Dr. R. Ejemplo
+Calle de los Aromos 1234, depto. 56
+7500000 Ciudad Ejemplo
+%%% - | Invoice text
+INVOICE #2026-0187
+Consulting, 12 hours @ 45.00        540.00
+Tax (19%)                           102.60
+TOTAL DUE                           642.60
+Payment due within 30 days.
+Reference: 0187-EX
+%%% - | Spreadsheet paste
+Mes	Ingresos	Gastos	Saldo
+Enero	1.250.000	980.000	270.000
+Febrero	1.100.000	1.020.000	80.000
+Marzo	1.400.000	1.010.000	390.000
+Abril	1.320.000	1.100.000	220.000
+%%% - | URL list
+https://example.com/docs/setup
+https://example.com/blog/2026/mapas-offline
+https://example.org/status?region=sur
+%%% - | Timetable
+Lunes    08:30-10:00  Matemáticas   Sala 4
+Lunes    10:15-11:45  Historia      Sala 2
+Martes   08:30-10:00  Química       Lab 1
+Miércoles 12:00-13:30  Inglés        Sala 7
+%%% - | Maths notes
+Sea f(x) = x^2 - 4x + 3
+f'(x) = 2x - 4 => mínimo en x = 2
+f(2) = -1
+raíces: x = 1 y x = 3
+área entre las raíces = 4/3
+%%% - | Key value notes
+Proyecto: estación meteorológica
+Responsable: equipo 3
+Estado: en pruebas
+Próxima revisión: viernes
+%%% - | Pseudocode in Spanish
+INICIO
+  leer nota
+  SI nota >= 4 ENTONCES
+     escribir "aprobado"
+  SINO
+     escribir "reprobado"
+  FIN SI
+FIN
+REPETIR con la siguiente nota HASTA que no queden
+%%% - | Legal text
+El arrendatario se obliga a pagar la renta dentro de los primeros cinco días de
+cada mes. El incumplimiento facultará al arrendador para poner término al contrato.
+Para todos los efectos legales, las partes fijan domicilio en esta ciudad.
+%%% - | License style clause
+Permission to use this worksheet is granted to teachers for classroom purposes
+only, provided that this notice is kept on every copy.
+Commercial redistribution requires written consent.
+%%% - | Subtitles
+12
+00:01:14,200 --> 00:01:17,000
+No podemos abrir la compuerta todavía.
+
+13
+00:01:17,400 --> 00:01:19,100
+Entonces esperamos.
+%%% - | Poem
+The harbour keeps its lamps at night,
+a row of coins upon the sea;
+and every boat that leaves the light
+takes home a smaller part of me.
+
+I call them from the harbour wall,
+the tide gives back no name at all.
+%%% - | Chess moves
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7
+6. Re1 b5 7. Bb3 d6 8. c3 O-O
+9. h3 Na5 10. Bc2 c5 11. d4 Qc7
+%%% - | Song chords
+[Verso]
+Am          F          C       G
+Bajo la lluvia yo te esperaba
+Am          F          G
+y nunca llegó el tren
+[Coro]
+F        G        Em     Am
+Vuelve, que la noche es larga
+%%% - | Exam questions
+3. Explain the difference between mitosis and meiosis. (4 points)
+4. A robot travels 12 m in 8 s. What is its average speed?
+5. ¿Qué diferencia hay entre masa y peso? (2 puntos)
+%%% - | Headings only
+Quarterly Review
+Hiring Plan
+Open Risks
+%%% - | Few words
+Resumen de la semana
+(pendiente)
+viernes
+%%% - | Release notes prose
+This version makes searching faster and remembers the last map you opened.
+We also fixed a problem where the sound stayed muted after waking the laptop.
+Thanks to everyone who wrote to us about it.
+%%% - | Bug report prose
+When I press Save twice quickly, I get two copies of the invoice. It happens on
+my desktop and not on the laptop. Restarting does not help.
+Version 2.1, if that matters.
+%%% - | PR comment
+LGTM overall. Could you rename the helper and add one test for the empty list?
+Not blocking, happy to approve after that.
+Thanks for taking this on.
+%%% - | Question about CSS
+¿Alguien sabe por qué mi grid se desborda en el móvil? Probé con flex y con
+width 100% y no hubo caso.
+Se ve bien en el escritorio, eso sí.
+%%% - | Directory tree
+proyecto/
+├── docs/
+│   └── guia.md
+├── src/
+└── README
+2 directories, 2 files
+%%% - | Version list
+node 22.11.0
+python 3.12.7
+rustc 1.83.0
+docker 27.3.1
+%%% - | Inventory list
+SKU-001 | Sensor ultrasónico | 14 un.
+SKU-002 | Servo 9g          | 30 un.
+SKU-003 | Rueda 65mm        |  8 un.
+%%% - | Travel itinerary
+Day 1: arrive, check in, walk the old town
+Day 2: museum in the morning, ferry at 15:40
+Day 3: train home
+Bring: passport copy, rain jacket, plug adapter
+%%% - | Error message dialog
+The file could not be opened because it is in use by another program.
+Close it and try again. (Error 32)
+[ Retry ]   [ Cancel ]
+%%% - | Ping output
+PING example.com (192.0.2.1) 56(84) bytes of data.
+64 bytes from 192.0.2.1: icmp_seq=1 ttl=56 time=18.4 ms
+64 bytes from 192.0.2.1: icmp_seq=2 ttl=56 time=17.9 ms

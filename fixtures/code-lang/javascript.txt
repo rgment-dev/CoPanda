@@ -1,0 +1,178 @@
+%%% js,ts | Debounce helper
+function debounce(fn, wait = 200) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), wait);
+  };
+}
+%%% js,ts | DOM event wiring
+document.querySelectorAll('.tab').forEach((tab) => {
+  tab.addEventListener('click', () => {
+    document.querySelector('.tab.active')?.classList.remove('active')
+    tab.classList.add('active')
+  })
+})
+%%% js | Express route
+const express = require('express');
+const router = express.Router();
+
+router.get('/orders/:id', async (req, res) => {
+  const order = await db.orders.find(req.params.id);
+  if (!order) return res.status(404).json({ error: 'not found' });
+  res.json(order);
+});
+
+module.exports = router;
+%%% js,ts | Cart total reduce
+	const total = cart.items.reduce((sum, { price, qty }) => sum + price * qty, 0);
+	const tax = Math.round(total * 0.19);
+	console.log(`Total: ${total + tax}`);
+%%% js,ts | Game loop
+let last = 0;
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  update(dt);
+  draw(ctx);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+%%% js,ts | Jest style test
+describe('slugify', () => {
+  it('quita acentos y espacios', () => {
+    expect(slugify('Canción de cuna')).toBe('cancion-de-cuna');
+  });
+});
+%%% js | Class with private fields
+export class Counter {
+  #count = 0;
+
+  increment(step = 1) {
+    this.#count += step;
+    this.onChange?.(this.#count);
+  }
+}
+%%% js,ts | Snippet runner map
+const runners = {
+  python: (file) => `python3 ${file}`,
+  go: (file) => `go run ${file}`,
+  sql: null,
+};
+const cmd = runners[lang]?.(path) ?? 'echo "unsupported"';
+%%% js,ts | promise chain
+fetch('/api/recipes?limit=20')
+  .then((res) => res.json())
+  .then(({ items }) => items.filter((r) => r.minutes <= 30))
+  .then(renderList)
+  .catch((err) => console.error('no se pudo cargar', err));
+%%% js | CommonJS module
+const path = require('node:path');
+const { readFile } = require('node:fs/promises');
+
+module.exports = async function loadTheme(name) {
+  const file = path.join(__dirname, 'themes', `${name}.json`);
+  return JSON.parse(await readFile(file, 'utf8'));
+};
+%%% js,ts | jest test
+describe('slugify', () => {
+  it('drops accents and spaces', () => {
+    expect(slugify('Canción de Otoño')).toBe('cancion-de-otono');
+  });
+});
+%%% js | DOM event handling
+document.querySelectorAll('[data-copy]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var target = document.getElementById(btn.dataset.copy);
+    navigator.clipboard.writeText(target.textContent);
+    btn.classList.add('is-done');
+  });
+});
+%%% js,ts | method middle
+      const now = Date.now();
+      const fresh = this.cache.get(key);
+      if (fresh && now - fresh.at < this.ttl) {
+        return fresh.value;
+      }
+      this.cache.delete(key);
+%%% js | express handler with HTML string
+app.get('/hello/:name', (req, res) => {
+  const name = escapeHtml(req.params.name);
+  res.send(`<!doctype html><h1>Hola, ${name}</h1>`);
+});
+%%% js | prototype-era code
+function Counter(el) {
+  this.el = el;
+  this.n = 0;
+}
+Counter.prototype.tick = function () {
+  this.el.innerHTML = ++this.n;
+};
+%%% js,ts | destructuring assignments
+const [first, ...rest] = queue;
+const { id, meta = {} } = first;
+const label = meta.title ?? `#${id}`;
+pending = rest.length > 0;
+%%% js,ts | Seat picker grouping
+/**
+ * Groups free seats by row so the picker can paint them.
+ */
+function freeSeatsByRow(seats) {
+  var rows = {};
+  for (var i = 0; i < seats.length; i++) {
+    var seat = seats[i];
+    if (seat.taken) continue;
+    if (!rows[seat.row]) {
+      rows[seat.row] = [];
+    }
+    rows[seat.row].push(seat.number);
+  }
+  // cada fila ordenada de izquierda a derecha
+  Object.keys(rows).forEach(function (key) {
+    rows[key].sort(function (a, b) { return a - b; });
+  });
+  return rows;
+}
+%%% js,ts | Express route for grades
+const express = require('express');
+const router = express.Router();
+
+router.get('/grades/:id', async (req, res) => {
+  const grade = await store.find(req.params.id);
+  if (!grade) return res.status(404).json({ error: 'no existe' });
+  res.json(grade);
+});
+
+module.exports = router;
+%%% js,ts,- | Canvas sprite draw
+    ctx.save();
+    ctx.translate(player.x, player.y);
+    ctx.rotate(player.angle);
+    ctx.drawImage(sprites.ship, -16, -16, 32, 32);
+    ctx.restore();
+%%% js,ts | Map markers loop
+    for (const site of sites) {
+      const marker = L.marker([site.lat, site.lng]).addTo(map);
+      marker.bindPopup(`<b>${site.name}</b><br>${site.kind ?? 'sin tipo'}`);
+    }
+%%% js,ts | Promise chain
+  fetch('/api/ledger')
+    .then((r) => r.json())
+    .then((rows) => rows.filter((r) => !r.voided))
+    .then(render)
+    .catch(console.error);
+%%% js,ts | Reduce totals half block
+    .reduce((acc, { qty, price }) => acc + qty * price, 0);
+  const tax = Math.round(sum * 0.19 * 100) / 100;
+  return { sum, tax, total: sum + tax };
+};
+%%% js,ts,- | Config object literal
+const palette = {
+  bg: '#101418',
+  accent: '#ff9f1c',
+  speeds: [0.5, 1, 1.25, 2],
+};
+%%% js,ts | Shell command in template string
+  const cmd = `docker compose -p ${project} up -d --remove-orphans`;
+  execSync(cmd, { stdio: 'inherit' });
+  process.exitCode = 0;
