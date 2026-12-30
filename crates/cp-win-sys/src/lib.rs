@@ -23,6 +23,7 @@ pub mod paths;
 pub mod permissions;
 pub mod pointer;
 pub mod reading;
+pub mod saving;
 pub mod source;
 pub mod store;
 pub mod theme;

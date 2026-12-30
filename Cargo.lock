@@ -1393,6 +1393,7 @@ dependencies = [
 name = "cp-mac-sys"
 version = "3.0.0-dev"
 dependencies = [
+ "block2 0.6.2",
  "cp-core",
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
@@ -1403,6 +1404,7 @@ dependencies = [
  "objc2-core-text",
  "objc2-foundation 0.3.2",
  "objc2-service-management",
+ "objc2-uniform-type-identifiers 0.3.2",
  "objc2-vision",
 ]
 
@@ -5387,6 +5389,7 @@ version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7902ac02859fc1f7045f8b598c63f1ae0cc7efeaa06a9bc9f3d9a3c955974fa4"
 dependencies = [
+ "block2 0.6.2",
  "objc2 0.6.5",
  "objc2-foundation 0.3.2",
 ]
