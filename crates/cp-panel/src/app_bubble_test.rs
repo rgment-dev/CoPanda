@@ -110,9 +110,9 @@ fn a_pointer_that_jumps_after_a_copy_lands_marks_the_card_it_lands_on() {
 fn a_pointer_that_only_trembles_after_a_key_leaves_the_card_chosen_by_the_key() {
     let bench = bench();
     jump(&bench, 3);
+    let still = over(&bench, 3, 100.0);
     press(&bench.panel, &[], &Key::DownArrow.into());
     let chosen = bench.panel.get_marked();
-    let still = over(&bench, 3, 100.0);
     for step in [0.0, 1.0, 2.0, 1.0] {
         point(&bench.panel, LogicalPosition::new(still.x + step, still.y));
         frames(4);

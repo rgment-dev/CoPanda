@@ -9,7 +9,7 @@ pub const NEXT_FRAME: Duration = Duration::from_millis(16);
 const OUT: Duration = if cfg!(target_os = "macos") {
     Duration::ZERO
 } else {
-    Duration::from_millis(130)
+    Duration::from_millis(150)
 };
 const DRAWN_EARLY: bool = cfg!(target_os = "windows");
 pub const SLOW: Duration = Duration::from_millis(100);
@@ -172,6 +172,7 @@ pub fn nudge(panel: &Panel, dx: f32, dy: f32) {
 pub fn appear(ui: &Panel) {
     crate::note::tell("shown");
     OPENED.set(Some(Instant::now()));
+    ui.set_leaving(false);
     ui.set_shown(0.0);
     ui.set_notice_at(-1);
     crate::granting::show_if_owed(ui);
@@ -264,6 +265,7 @@ pub fn on_blur(blur: Blur) -> OnBlur {
 pub fn vanish(ui: &Panel, why: Gone) {
     hidden(ui, why);
     ui.set_sheet_open(false);
+    ui.set_leaving(true);
     ui.set_shown(0.0);
     let weak = ui.as_weak();
     CURTAIN.with(|timer| {

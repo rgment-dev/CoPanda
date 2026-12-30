@@ -2,6 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
 import { adopt } from "../locales";
+import { ACCENTS } from "./choices";
 
 Element.prototype.scrollIntoView = vi.fn();
 const asked = vi.hoisted(() => ({
@@ -69,22 +70,7 @@ vi.mock("@tauri-apps/api/core", () => ({
         code: { id: "", label: "Menlo", css: "Menlo" },
         codes: [{ id: "sf-mono", label: "SF Mono", css: "ui-monospace" }],
         plainSystem: true,
-        accents: [
-          {
-            id: "indigo",
-            light: "#4F46E5",
-            dark: "#A5B4FC",
-            lightSelected: "#E9E9FB",
-            darkSelected: "#30365A",
-          },
-          {
-            id: "teal",
-            light: "#0F766E",
-            dark: "#5EEAD4",
-            lightSelected: "#E2EFEE",
-            darkSelected: "#2C4551",
-          },
-        ],
+        accents: ACCENTS,
       });
     }
     if (what === "relabel") return Promise.resolve(null);

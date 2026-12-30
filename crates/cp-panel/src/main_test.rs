@@ -6,7 +6,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 const HEAD: f32 = 23.0;
-const GAP: f32 = 6.0;
+const GAP: f32 = 8.0;
 const SHUT: f32 = 58.0;
 const OPEN: f32 = 190.0;
 const BIG: f32 = 340.0;
@@ -525,6 +525,7 @@ fn theme_of(panel: &Panel) -> crate::Theme<'_> {
 
 fn worn_by(theme: &crate::Theme<'_>, light: bool, contrast: bool) {
     let worn = cp_config::palette::palette(
+        cp_config::Tone::default(),
         cp_config::look::Accent::Indigo,
         &cp_config::look::Colors::default(),
         light,
@@ -589,7 +590,7 @@ fn on_the_dark_of_a_mac_the_window_leaves_its_edge_to_the_system() {
         };
         assert_eq!(theme.get_window_edge(), expected, "{light} {contrast}");
         let softer = theme.get_focused_edge() != theme.get_accent();
-        assert_eq!(softer, !light && !contrast, "{light} {contrast}");
+        assert_eq!(softer, !contrast, "{light} {contrast}");
     }
 }
 
@@ -604,7 +605,13 @@ fn a_marked_card_says_its_text_in_the_inks_of_the_marked_surface() {
         },
         ..Default::default()
     };
-    let worn = cp_config::palette::palette(cp_config::look::Accent::Indigo, &colors, true, false);
+    let worn = cp_config::palette::palette(
+        cp_config::Tone::default(),
+        cp_config::look::Accent::Indigo,
+        &colors,
+        true,
+        false,
+    );
     crate::dress::paint(&theme, &worn);
     assert_ne!(theme.get_on_lit().body, theme.get_on_card().body);
     assert_eq!(theme.get_body(), theme.get_on_card().body);
@@ -626,7 +633,13 @@ fn a_hovered_control_covers_what_lies_under_it_with_a_chosen_colour() {
         },
         ..Default::default()
     };
-    let worn = cp_config::palette::palette(cp_config::look::Accent::Indigo, &colors, false, false);
+    let worn = cp_config::palette::palette(
+        cp_config::Tone::default(),
+        cp_config::look::Accent::Indigo,
+        &colors,
+        false,
+        false,
+    );
     crate::dress::paint(&theme, &worn);
     assert!(theme.get_hover().alpha() < 255);
     assert_eq!(theme.get_field_hover().alpha(), 255);
@@ -634,23 +647,18 @@ fn a_hovered_control_covers_what_lies_under_it_with_a_chosen_colour() {
 }
 
 #[test]
-fn the_whole_edge_of_the_chosen_card_is_the_accent_only_with_contrast() {
+fn the_edge_of_the_chosen_card_is_the_accent_only_with_contrast() {
     let bench = bench(1);
     let theme = theme_of(&bench.panel);
     worn_by(&theme, true, false);
-    let rim = theme.get_lit_shades();
-    assert_ne!(rim.rim_top, rim.rim_low);
-    let swatch_edge = theme.get_selected_edge();
+    assert_ne!(theme.get_lit_edge(), theme.get_accent());
     worn_by(&theme, true, true);
-    let rim = theme.get_lit_shades();
+    assert_eq!(theme.get_lit_edge(), theme.get_accent());
+    let swatch = cp_config::look::Accent::Indigo.swatch(true);
     assert_eq!(
-        [rim.rim_top, rim.rim_mid, rim.rim_low],
-        [theme.get_accent(); 3]
-    );
-    assert_eq!(
-        theme.get_selected_edge(),
-        swatch_edge,
-        "contrast leaves the swatch and chip borders alone"
+        theme.get_selected_edge().as_argb_encoded() & 0x00FF_FFFF,
+        swatch.edge,
+        "contrast keeps the swatch and chip borders it had"
     );
 }
 
@@ -684,7 +692,7 @@ fn the_gap_between_rows_follows_listing() {
     let bench = bench(1);
     let theme = theme_of(&bench.panel);
     theme.set_listing(false);
-    assert_eq!(theme.get_row_gap(), 6.0);
+    assert_eq!(theme.get_row_gap(), 8.0);
     theme.set_listing(true);
     assert_eq!(theme.get_row_gap(), 2.0);
     assert_eq!(theme.get_row_listed(), 32.0);
@@ -815,7 +823,7 @@ fn failures_of_the_theme(
     let theme = theme_of(&bench.panel);
     let (listing, lit, edge, accent) = (
         theme.get_row_gap(),
-        theme.get_lit_shades(),
+        theme.get_lit_edge(),
         theme.get_card_edge(),
         theme.get_accent(),
     );
@@ -831,14 +839,11 @@ fn failures_of_the_theme(
     worn_by(&theme, light, contrast);
     let checks = [
         (
-            listing == if density.lists() { 2.0 } else { 6.0 },
+            listing == if density.lists() { 2.0 } else { 8.0 },
             "row-gap",
         ),
         (theme.get_row_listed() == 32.0, "row-listed"),
-        (
-            (lit.rim_low == accent) == contrast,
-            "the edge of the chosen card",
-        ),
+        ((lit == accent) == contrast, "the edge of the chosen card"),
         (theme.get_outlined() == contrast, "outlined"),
         (edge.alpha() == 255, "card-edge"),
         (

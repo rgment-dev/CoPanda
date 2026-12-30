@@ -520,6 +520,14 @@ function themeTable(sheet) {
 }
 
 const themed = (roots) => Object.entries(roots).filter(([name]) => name !== "macos");
+const SYSTEM = " from the system";
+
+function wornIn(roots, theme) {
+  const own = theme.replace(SYSTEM, "");
+  const under = /dark$/.test(own) ? [own.replace(/dark$/, "light"), "dark", "light"] : ["light"];
+  const chain = [...new Set([theme, ...under])].map((one) => roots[one]);
+  return (name) => chain.find((one) => one?.has(name))?.get(name);
+}
 
 function rootsOf(norm, sheet) {
   const said = {};
@@ -580,34 +588,39 @@ function checkMeasures(norm, theme, roots, say) {
 }
 
 function paletteOf(norm, rust, theme, slint) {
-  const said = { light: new Map(), dark: new Map() };
   const table = new Map(rust.flatMap((one) => [...one.said]));
-  for (const mode of ["light", "dark"]) {
-    const upper = mode.toUpperCase();
-    const take = (name, from) => table.has(from) && said[mode].set(name, table.get(from));
-    for (const key of table.keys()) {
-      const [head, last] = key.split(".");
-      if (head === upper || head === `${upper}_SURFACE`) take(last.replaceAll("_", "-"), key);
-      const sheet = head.startsWith(`${upper}_`) && /_(SHEET|KEY)$/.exec(head)?.[1].toLowerCase();
-      if (sheet) take(`${sheet}${key.slice(head.length)}`, key);
-      if (key.startsWith(`on_${mode}.Indigo.`)) take(key.split(".")[2], key);
-    }
-    take("danger", `${upper}_DANGER`);
-    norm.hues.forEach((hue, at) => take(`hue.${hue}`, `${upper}_HUES.${at}`));
-    for (const name of theme.names) {
-      const got = theme.read(name, { "light-ground": mode === "light", light: mode === "light" });
-      if (/^#[0-9A-Fa-f]{6}$/.test(got.value) && !said[mode].has(name)) said[mode].set(name, got);
-    }
-    for (const sheet of slint) {
-      for (const component of sheet.components.values()) {
-        if (!component.root.props.has("paper")) continue;
-        for (const part of ["paper", "body", "hue", "edge"]) {
-          const ink = component.root.props.get(part);
-          for (const one of ink ? branches(ink.value) : []) {
-            const dye = one.when.find(([, yes]) => yes)?.[0].match(/"(\w+)"/)?.[1] ?? "note";
-            const name = part === "paper" ? `bubble.${dye}` : `bubble.${dye}.${part}`;
-            said[mode].set(name, { value: one.value.toUpperCase(), file: sheet.file, line: ink.line });
-          }
+  const said = {};
+  for (const [tone, themes] of Object.entries(norm.tones)) {
+    for (const [mode, name] of Object.entries(themes)) said[name] = coloursOf(norm, table, `${tone}_${mode}`.toUpperCase(), mode, theme, slint);
+  }
+  return said;
+}
+
+function coloursOf(norm, table, own, mode, theme, slint) {
+  const said = new Map();
+  const upper = mode.toUpperCase();
+  const take = (name, from) => table.has(from) && said.set(name, table.get(from));
+  for (const key of table.keys()) {
+    const [head, last] = key.split(".");
+    if (head === own) take(last.replaceAll("_", "-"), key);
+    if (head === upper || head === `${upper}_SURFACE`) take(`strong.${last.replaceAll("_", "-")}`, key);
+    if (key.startsWith(`on_${mode}.Indigo.`)) take(`strong.${key.split(".")[2]}`, key);
+  }
+  take("danger", `${upper}_DANGER`);
+  norm.hues.forEach((hue, at) => take(`hue.${hue}`, `${upper}_HUES.${at}`));
+  for (const name of theme.names) {
+    const got = theme.read(name, { "light-ground": mode === "light", light: mode === "light" });
+    if (/^#[0-9A-Fa-f]{6}$/.test(got.value) && !said.has(name)) said.set(name, got);
+  }
+  for (const sheet of slint) {
+    for (const component of sheet.components.values()) {
+      if (!component.root.props.has("paper")) continue;
+      for (const part of ["paper", "body", "hue", "edge"]) {
+        const ink = component.root.props.get(part);
+        for (const one of ink ? branches(ink.value) : []) {
+          const dye = one.when.find(([, yes]) => yes)?.[0].match(/"(\w+)"/)?.[1] ?? "note";
+          const name = part === "paper" ? `bubble.${dye}` : `bubble.${dye}.${part}`;
+          said.set(name, { value: one.value.toUpperCase(), file: sheet.file, line: ink.line });
         }
       }
     }
@@ -621,10 +634,14 @@ function checkColors(norm, palette, roots, say) {
   const known = new Set();
   for (const [name, one] of Object.entries(norm.colors)) {
     known.add(one.settings);
-    for (const mode of ["light", "dark"]) {
-      const got = roots[mode].get(one.settings);
+    for (const mode of Object.keys(palette)) {
+      const got = wornIn(roots, mode)(one.settings);
       if (one.panel === undefined) {
-        if (!got && !roots.light.has(one.settings)) say({ file: SHEET, line: 1, where: mode, property: one.settings, found: "nothing", expected: `a colour for «${name}»` });
+        if (!got) say({ file: SHEET, line: 1, where: mode, property: one.settings, found: "nothing", expected: `a colour for «${name}»` });
+        const day = mode.endsWith(" dark") && roots[mode.replace(/dark$/, "light")]?.get(one.settings);
+        if (day && roots.dark.has(one.settings) && !roots[mode].has(one.settings)) {
+          say({ file: SHEET, line: day.line, where: norm.contrast.themes[mode], property: one.settings, found: day.value, expected: `a dark colour for «${name}», which has one in the first theme` });
+        }
         continue;
       }
       const wants = palette[mode].get(one.panel);
@@ -641,11 +658,13 @@ function checkColors(norm, palette, roots, say) {
       if (channels(one.value) && !known.has(name)) say({ file: SHEET, line: one.line, where: norm.contrast.themes[theme], property: name, found: one.value, expected: "a colour of scripts/design-standard.json" });
     }
   }
-  const [first, second] = themed(roots).map(([one]) => one).filter((one) => one !== "light");
-  for (const name of new Set([...roots[first].keys(), ...roots[second].keys()])) {
-    const [one, other] = [roots[first].get(name), roots[second].get(name)];
-    if (one?.value !== other?.value) {
-      say({ file: SHEET, line: (other ?? one).line, where: norm.contrast.themes[second], property: name, found: other?.value ?? "nothing", expected: `${one?.value ?? "nothing"}, as in ${norm.contrast.themes[first]}` });
+  for (const second of themed(roots).map(([one]) => one).filter((one) => one.endsWith(SYSTEM))) {
+    const first = second.replace(SYSTEM, "");
+    for (const name of new Set([...roots[first].keys(), ...roots[second].keys()])) {
+      const [one, other] = [roots[first].get(name), roots[second].get(name)];
+      if (one?.value !== other?.value) {
+        say({ file: SHEET, line: (other ?? one).line, where: norm.contrast.themes[second], property: name, found: other?.value ?? "nothing", expected: `${one?.value ?? "nothing"}, as in ${norm.contrast.themes[first]}` });
+      }
     }
   }
 }
@@ -655,16 +674,18 @@ function checkCopies(norm, palette, scripts, say) {
   for (const [file, paths] of Object.entries(norm.copies)) {
     const script = scripts.find((one) => one.file === file);
     const said = script ? readObjects(file, script.source).said : new Map();
-    for (const [path, name] of Object.entries(paths)) {
-      ["light", "dark"].forEach((mode, at) => {
-        const key = path.replace("{mode}", mode).replace("{at}", at);
-        const got = said.get(key);
-        const wants = palette[mode].get(name);
-        if (got) copied.add(`${file}:${script.source.replaceAll("\r\n", "\n").indexOf("#", got.at)}`);
-        if (!got || !wants || got.value.toUpperCase() !== wants.value.toUpperCase()) {
-          say({ file, line: got?.line ?? 1, where: "a copy of the panel's colours", property: key, found: got?.value ?? "nothing", expected: wants ? `${wants.value}, as «${name}» in ${wants.file}:${wants.line}` : `«${name}» in the panel, and it is not there` });
-        }
-      });
+    const places = Object.entries(paths).flatMap(([path, name]) =>
+      Object.entries(norm.tones)
+        .slice(0, path.includes("{tone}") ? undefined : 1)
+        .flatMap(([tone, themes]) => Object.entries(themes).map(([mode, theme], at) => [path.replace("{tone}", tone).replace("{mode}", mode).replace("{at}", at), name, theme])),
+    );
+    for (const [key, name, theme] of places) {
+      const got = said.get(key);
+      const wants = palette[theme].get(name);
+      if (got) copied.add(`${file}:${script.source.replaceAll("\r\n", "\n").indexOf("#", got.at)}`);
+      if (!got || !wants || got.value.toUpperCase() !== wants.value.toUpperCase()) {
+        say({ file, line: got?.line ?? 1, where: "a copy of the panel's colours", property: key, found: got?.value ?? "nothing", expected: wants ? `${wants.value}, as «${name}» in ${wants.file}:${wants.line}` : `«${name}» in the panel, and it is not there` });
+      }
     }
   }
   return copied;
@@ -672,13 +693,14 @@ function checkCopies(norm, palette, scripts, say) {
 
 function checkContrast(norm, roots, tests, say) {
   const { least, pairs } = norm.contrast;
-  for (const [theme, own] of themed(roots)) {
-    const color = (name) => channels((own.get(name) ?? roots.light.get(name))?.value ?? "");
+  for (const [theme] of themed(roots)) {
+    const worn = wornIn(roots, theme);
+    const color = (name) => channels(worn(name)?.value ?? "");
     for (const { ink, on } of pairs) {
       for (const said of on) {
         const [top, under] = said.split(" over ");
         const [front, back, base] = [color(ink), color(top), under ? color(under) : [255, 255, 255, 1]];
-        const line = (own.get(ink) ?? roots.light.get(ink))?.line ?? 1;
+        const line = worn(ink)?.line ?? 1;
         if (!front || !back || !base) {
           say({ file: SHEET, line, where: norm.contrast.themes[theme], property: ink, found: "no colour to measure", expected: `${ink} and ${said} as plain colours` });
           continue;
@@ -686,7 +708,7 @@ function checkContrast(norm, roots, tests, say) {
         const ground = over(back, base);
         const ratio = contrast(over(front, ground), ground);
         if (ratio < least) {
-          say({ file: SHEET, line, where: norm.contrast.themes[theme], property: ink, found: `${(own.get(ink) ?? roots.light.get(ink)).value}, ${(Math.floor(ratio * 100) / 100).toFixed(2)} on ${said}`, expected: `a contrast of ${least} or more` });
+          say({ file: SHEET, line, where: norm.contrast.themes[theme], property: ink, found: `${worn(ink).value}, ${(Math.floor(ratio * 100) / 100).toFixed(2)} on ${said}`, expected: `a contrast of ${least} or more` });
         }
       }
     }

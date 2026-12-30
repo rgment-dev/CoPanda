@@ -44,6 +44,7 @@ fn what_goes_in_comes_back() {
         density: Density::Compact,
         font: Some("avenir-next".into()),
         code_font: Some("sf-mono".into()),
+        tone: Tone::Slate,
         accent: Accent::Teal,
         panel_size: PanelSize::Tall,
         high_contrast: true,

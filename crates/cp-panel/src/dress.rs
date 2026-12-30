@@ -1,4 +1,4 @@
-use cp_config::palette::{Inks, Palette, Sheet, palette};
+use cp_config::palette::{Inks, Palette, palette};
 
 pub fn dress(theme: crate::Theme<'_>, kept: crate::kept::Kept) {
     crate::pictures::hold_at_most(kept.thumbs.held_bytes());
@@ -8,7 +8,7 @@ pub fn dress(theme: crate::Theme<'_>, kept: crate::kept::Kept) {
     theme.set_contrast(look.contrast);
     paint(
         &theme,
-        &palette(look.accent, &look.colors, light, look.contrast),
+        &palette(look.tone, look.accent, &look.colors, light, look.contrast),
     );
     theme.set_font(crate::cut::worn(&look.font));
     theme.set_mono_font(look.mono.as_str().into());
@@ -36,27 +36,15 @@ pub fn paint(theme: &crate::Theme<'_>, worn: &Palette) {
     theme.set_tile(opaque(worn.tile));
     theme.set_grip(opaque(worn.grip));
     theme.set_placeholder(opaque(worn.placeholder));
-    theme.set_card_shades(shades(worn.sheet));
-    theme.set_lit_shades(shades(worn.lit));
-    theme.set_key_shades(shades(worn.key));
-    theme.set_under(opaque(worn.under));
+    theme.set_menu(opaque(worn.menu));
+    theme.set_menu_edge(opaque(worn.menu_edge));
+    theme.set_lit_edge(opaque(worn.lit_edge));
     theme.set_outlined(worn.outlined);
     theme.set_focused_edge(opaque(worn.focused_edge));
     theme.set_on_accent(opaque(worn.on_accent));
     theme.set_accent(opaque(worn.accent));
     theme.set_selected(opaque(worn.selected));
     theme.set_selected_edge(opaque(worn.selected_edge));
-}
-
-fn shades(sheet: Sheet) -> crate::Shades {
-    let [rim_top, rim_mid, rim_low] = sheet.rim.map(opaque);
-    crate::Shades {
-        top: opaque(sheet.top),
-        low: opaque(sheet.low),
-        rim_top,
-        rim_mid,
-        rim_low,
-    }
 }
 
 fn said(inks: &Inks) -> crate::Inks {

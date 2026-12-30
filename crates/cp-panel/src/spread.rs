@@ -6,7 +6,7 @@ pub const COLUMNS: usize = 4;
 pub const SHOWN_ROWS: usize = 3;
 pub const CELL: f32 = 80.0;
 pub const CELL_GAP: f32 = 6.0;
-pub const PLAIN_FRAME: f32 = 50.0;
+pub const PLAIN_FRAME: f32 = 52.0;
 pub const BIGGEST_DECODED: u64 = 64 * 1024 * 1024;
 
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -33,7 +33,7 @@
   },
   "colors": {
     "background": { "panel": "background", "settings": "--panel" },
-    "side and footer": { "panel": "footer", "settings": "--rail" },
+    "side of the window": { "settings": "--rail" },
     "card": { "panel": "card", "settings": "--card" },
     "field": { "panel": "card", "settings": "--field" },
     "field edge": { "panel": "field-border", "settings": "--edge" },
@@ -42,14 +42,15 @@
     "text": { "panel": "text", "settings": "--ink" },
     "title": { "panel": "text", "settings": "--title" },
     "secondary text": { "panel": "muted", "settings": "--muted" },
-    "placeholder": { "panel": "placeholder", "settings": "--placeholder" },
+    "placeholder": { "panel": "muted", "settings": "--placeholder" },
     "accent": { "panel": "accent", "settings": "--accent" },
-    "chosen": { "panel": "lit", "settings": "--selected" },
-    "chosen edge": { "panel": "edge", "settings": "--selected-edge" },
+    "chosen": { "panel": "selected", "settings": "--selected" },
+    "chosen edge": { "settings": "--selected-edge" },
     "danger": { "panel": "danger", "settings": "--danger" },
     "good": { "panel": "hue.image", "settings": "--good" },
     "warning": { "panel": "alert-ink", "settings": "--warn" },
     "warning ground": { "panel": "alert-back", "settings": "--warn-soft" },
+    "text kind": { "panel": "hue.text", "settings": "--hue-text" },
     "code": { "panel": "hue.code", "settings": "--hue-code" },
     "hover": { "settings": "--hover" },
     "text on the close button": { "settings": "--on-close" },
@@ -67,28 +68,14 @@
     "control edge": { "settings": "--control-edge" },
     "line between rows": { "settings": "--line" },
     "well of a selector": { "settings": "--track" },
-    "top of a card": { "panel": "sheet.top", "settings": "--card-top" },
-    "foot of a card": { "panel": "sheet.low", "settings": "--card-low" },
-    "rim of a card, above": { "panel": "sheet.rim.0", "settings": "--rim-top" },
-    "rim of a card, halfway": { "panel": "sheet.rim.1", "settings": "--rim-mid" },
-    "rim of a card, below": { "panel": "sheet.rim.2", "settings": "--rim-low" },
-    "line under a card": { "settings": "--under" },
-    "top of the chosen": { "settings": "--lit-top" },
-    "rim of the chosen, above": { "settings": "--lit-rim-top" },
-    "rim of the chosen, halfway": { "settings": "--lit-rim-mid" },
-    "rim of the chosen, below": { "settings": "--lit-rim-low" },
-    "top of a button": { "panel": "key.top", "settings": "--key-top" },
-    "foot of a button": { "panel": "key.low", "settings": "--key-low" },
-    "rim of a button, above": { "panel": "key.rim.0", "settings": "--key-rim-top" },
-    "rim of a button, below": { "panel": "key.rim.2", "settings": "--key-rim-low" },
-    "top of the picked one": { "settings": "--raise-top" },
-    "foot of the picked one": { "settings": "--raise-low" },
-    "rim of the picked one, above": { "settings": "--raise-rim-top" },
-    "rim of the picked one, below": { "settings": "--raise-rim-low" },
-    "rim of a well, above": { "settings": "--well-rim-top" },
-    "rim of a well, below": { "settings": "--well-rim-low" },
+    "picked one": { "settings": "--raise" },
+    "edge of the picked one": { "settings": "--raise-edge" },
     "ring of a focused field": { "settings": "--focus" },
     "veil at the top of the page": { "settings": "--veil" }
+  },
+  "tones": {
+    "violet": { "light": "light", "dark": "dark" },
+    "slate": { "light": "slate light", "dark": "slate dark" }
   },
   "hues": [
     "text",
@@ -110,25 +97,31 @@
     "app/src/tokens.ts": {
       "HUES.{mode}.text": "hue.text",
       "HUES.{mode}.code": "hue.code",
-      "PLAIN_ACCENT.{mode}": "accent",
-      "PLAIN_ACCENT.{mode}Selected": "lit",
-      "PLAIN_GROUND.{mode}.background": "background",
-      "PLAIN_GROUND.{mode}.text": "text",
-      "PLAIN_GROUND.{mode}.card": "card",
-      "PLAIN_GROUND.{mode}.border": "border",
-      "PLAIN_SHEET.{mode}.top": "sheet.top",
-      "PLAIN_SHEET.{mode}.low": "sheet.low",
-      "PLAIN_SHEET.{mode}.rim.0": "sheet.rim.0",
-      "PLAIN_SHEET.{mode}.rim.1": "sheet.rim.1",
-      "PLAIN_SHEET.{mode}.rim.2": "sheet.rim.2",
-      "PLAIN_KEY.{mode}.0": "key.top",
-      "PLAIN_KEY.{mode}.1": "key.low",
-      "PLAIN_QUIET.{mode}.footer": "footer",
-      "PLAIN_QUIET.{mode}.hover": "hover",
-      "PLAIN_QUIET.{mode}.fieldBorder": "field-border",
-      "PLAIN_QUIET.{mode}.tile": "tile",
-      "PLAIN_QUIET.{mode}.muted": "muted",
-      "PLAIN_QUIET.{mode}.placeholder": "placeholder"
+      "PLAIN.{tone}.{mode}.accent": "accent",
+      "PLAIN.{tone}.{mode}.selected": "selected",
+      "PLAIN.{tone}.{mode}.background": "background",
+      "PLAIN.{tone}.{mode}.text": "text",
+      "PLAIN.{tone}.{mode}.card": "card",
+      "PLAIN.{tone}.{mode}.border": "border",
+      "PLAIN.{tone}.{mode}.hover": "hover",
+      "PLAIN.{tone}.{mode}.fieldBorder": "field-border",
+      "PLAIN.{tone}.{mode}.tile": "tile",
+      "PLAIN.{tone}.{mode}.menu": "menu",
+      "PLAIN.{tone}.{mode}.muted": "muted",
+      "PLAIN.{tone}.{mode}.placeholder": "muted",
+      "PLAIN.strong.{mode}.accent": "strong.accent",
+      "PLAIN.strong.{mode}.selected": "strong.selected",
+      "PLAIN.strong.{mode}.background": "strong.background",
+      "PLAIN.strong.{mode}.text": "strong.text",
+      "PLAIN.strong.{mode}.card": "strong.card",
+      "PLAIN.strong.{mode}.border": "strong.border",
+      "PLAIN.strong.{mode}.hover": "strong.hover",
+      "PLAIN.strong.{mode}.fieldBorder": "strong.field-border",
+      "PLAIN.strong.{mode}.tile": "strong.tile",
+      "PLAIN.strong.{mode}.menu": "strong.card",
+      "PLAIN.strong.{mode}.muted": "strong.muted",
+      "PLAIN.strong.{mode}.placeholder": "strong.placeholder",
+      "STRONG_RIM.{mode}": "strong.card-edge"
     },
     "app/src/ui/Filters.tsx": {
       "HUES.text.{at}": "hue.text",
@@ -182,7 +175,7 @@
       }
     },
     "group heading": {
-      "panel": { "size": "fs-meta", "weight": "fw-title", "family": "font", "inks": ["body"], "texts": ["GroupHead.said", "card.group-said"] },
+      "panel": { "size": "fs-meta", "weight": ["fw-mid", "fw-title"], "family": "font", "inks": ["day"], "texts": ["GroupHead.said", "card.group-said"] },
       "settings": {
         "size": "--fs-meta",
         "weight": "--fw-title",
@@ -192,7 +185,7 @@
         "selectors": [".band", ".kinds thead th", ".chrome-who"]
       }
     },
-    "day in the drawing": { "settings": { "size": "--fs-meta", "weight": "--fw-title", "family": "--ui", "inks": ["--title"], "selectors": [".mock-day"] } },
+    "day in the drawing": { "settings": { "size": "--fs-meta", "weight": "--fw-mid", "family": "--ui", "inks": ["--muted"], "selectors": [".mock-day"] } },
     "text in the drawing": { "settings": { "size": "--fs-body", "weight": "--fw-body", "family": "--ui", "line": "--lh-row", "inks": ["--ink"], "selectors": [".mock-card p"] } },
     "clock in the drawing": {
       "settings": { "size": "--fs-caption", "weight": "--fw-body", "family": "--ui", "line": "--lh-title", "inks": ["--title"], "selectors": [".welcome-bar .clock"] }
@@ -243,7 +236,7 @@
     },
     "card title": {
       "panel": { "size": "fs-meta", "weight": "fw-title", "family": "font", "inks": ["hue", "body", "danger"], "texts": ["card.title", "card.shape-said", "Bubble.head"] },
-      "settings": { "size": "--fs-meta", "weight": "--fw-title", "family": "--ui", "inks": ["--accent", "--hue-code", "--b-hue"], "selectors": [".mock-head b", ".mock-bubble-head"] }
+      "settings": { "size": "--fs-meta", "weight": "--fw-title", "family": "--ui", "inks": ["--hue-text", "--hue-code", "--b-hue"], "selectors": [".mock-head b", ".mock-bubble-head"] }
     },
     "row title": {
       "settings": {
@@ -359,8 +352,8 @@
       "panel": { "size": "fs-body", "weight": "fw-body", "family": "font", "inks": ["placeholder", "accent"], "texts": ["Words.hint", "Words.tags-hint", "Panel.kind-hint"] }
     },
     "chip": {
-      "panel": { "size": "fs-meta", "weight": ["fw-mid", "fw-title"], "family": "font", "inks": ["body", "accent"], "texts": ["chip.label", "tag.label"] },
-      "settings": { "size": "--fs-meta", "weight": ["--fw-mid", "--fw-title"], "family": "--ui", "inks": ["--title", "--ink", "--accent"], "selectors": [".chip-pill", ".mock-chip"] }
+      "panel": { "size": "fs-meta", "weight": ["fw-body", "fw-mid", "fw-title"], "family": "font", "inks": ["body", "accent"], "texts": ["chip.label", "tag.label"] },
+      "settings": { "size": "--fs-meta", "weight": ["--fw-body", "--fw-mid", "--fw-title"], "family": "--ui", "inks": ["--title", "--ink", "--accent"], "selectors": [".chip-pill", ".mock-chip"] }
     },
     "note": {
       "panel": {
@@ -532,7 +525,7 @@
   "corners": {
     "window": { "panel": { "radius": "radius", "shapes": ["Panel.panel", "Chooser/panel"] } },
     "card": {
-      "panel": { "radius": "radius-card", "shapes": ["CardView", "GridCell", "BigView/card", "Panel.halo", "Chooser/panel", "Panel/card", "TagSheet"] },
+      "panel": { "radius": "radius-card", "shapes": ["CardView", "EdgeBar", "GridCell", "BigView/card", "Panel.halo", "Chooser/panel", "Panel/menu", "TagSheet"] },
       "settings": {
         "radius": "--r-card",
         "selectors": [
@@ -564,6 +557,7 @@
           "Panel.search-box",
           "BigView.frame",
           "TagSheet/tile",
+          "EdgeBar",
           "TagSheet/selected+row-hover",
           "Panel/selected+row-hover",
           "Chooser/selected+row-hover",
@@ -604,6 +598,7 @@
         "radius": "radius-inset",
         "shapes": [
           "NameField",
+          "EdgeBar",
           "SpotAction",
           "SpotCell.frame",
           "Panel/tile",
@@ -659,7 +654,7 @@
     "mark": {
       "panel": {
         "radius": "radius-mark",
-        "shapes": ["BigView/hue", "Pill/hue", "Tag/hue", "CardView/hue", "Chooser/hue", "Panel/hue", "TagSheet/hue", "Panel/muted+grip", "SpreadGrid/grip"]
+        "shapes": ["BigView/hue", "Pill/hue", "Tag/hue", "CardView/hue", "Chooser/hue", "Panel/hue", "TagSheet/hue", "Panel/muted+handle", "SpreadGrid/grip"]
       },
       "settings": { "radius": "--r-mark", "selectors": [".dot", ".chip-hue"] }
     }
@@ -675,7 +670,7 @@
           "Action",
           "CardActions",
           "Check",
-          "ChosenBar",
+          "EdgeBar",
           "FilesPill",
           "Fold",
           "GroupHead",
@@ -756,13 +751,17 @@
   },
   "contrast": {
     "least": 4.5,
-    "themes": { "light": ":root", "dark": ":root[data-theme=\"dark\"]", "dark from the system": ":root:not([data-theme=\"light\"])" },
+    "themes": { "light": ":root", "dark": ":root[data-theme=\"dark\"]", "dark from the system": ":root:not([data-theme=\"light\"])",
+      "slate light": ":root[data-tone=\"slate\"]",
+      "slate dark": ":root[data-tone=\"slate\"][data-theme=\"dark\"]",
+      "slate dark from the system": ":root[data-tone=\"slate\"]:not([data-theme=\"light\"])" },
     "pairs": [
-      { "ink": "--ink", "on": ["--panel", "--rail", "--card", "--card-top", "--card-low", "--field", "--tile", "--key-top", "--key-low", "--selected", "--lit-top"] },
-      { "ink": "--title", "on": ["--panel", "--rail", "--card", "--card-top", "--card-low", "--field", "--track"] },
-      { "ink": "--muted", "on": ["--panel", "--rail", "--card", "--card-top", "--tile", "--selected", "--lit-top"] },
+      { "ink": "--ink", "on": ["--panel", "--rail", "--card", "--field", "--tile", "--selected"] },
+      { "ink": "--title", "on": ["--panel", "--rail", "--card", "--field", "--track"] },
+      { "ink": "--muted", "on": ["--panel", "--rail", "--card", "--tile", "--selected"] },
       { "ink": "--placeholder", "on": ["--field"] },
-      { "ink": "--accent", "on": ["--panel", "--card", "--card-top", "--selected", "--lit-top", "--raise-top", "--raise-low", "--accent-soft over --card"] },
+      { "ink": "--accent", "on": ["--panel", "--card", "--selected", "--raise", "--accent-soft over --card"] },
+      { "ink": "--hue-text", "on": ["--card"] },
       { "ink": "--hue-code", "on": ["--card"] },
       { "ink": "--on-accent", "on": ["--accent"] },
       { "ink": "--danger", "on": ["--panel", "--card", "--danger-soft over --card"] },
@@ -780,7 +779,6 @@
     }
   },
   "exceptions": [
-    { "file": "app/src/tokens.ts", "where": "the code", "property": "color", "found": "#262C5C", "why": "the ink the line under a card is mixed from, never painted whole" },
     { "file": "app/src/tokens.ts", "where": "the code", "property": "color", "found": "#000000", "why": "one end of the contrast scale, never painted" },
     { "file": "app/src/tokens.ts", "where": "the code", "property": "color", "found": "#FFFFFF", "why": "the other end of the contrast scale, never painted" },
     { "file": "app/src/ui/About.tsx", "where": "the code", "property": "color", "found": "#e3b341", "why": "GitHub's own star" },

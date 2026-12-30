@@ -18,6 +18,10 @@ export type PanelSize = "normal" | "large" | "tall";
 
 export type PasteWith = "double-click" | "single-click";
 
+export type Tone = "violet" | "slate";
+
+export const TONES: Tone[] = ["violet", "slate"];
+
 export type BubbleColor = "note" | "panel" | "indigo" | "mint";
 
 export type BubbleShape = "straight" | "rounded" | "pointed";
@@ -50,6 +54,7 @@ export type Kept = {
   density?: Density;
   font?: string | null;
   "code-font"?: string | null;
+  tone?: Tone;
   accent?: string;
   "panel-size"?: PanelSize;
   "high-contrast"?: boolean;
@@ -197,9 +202,9 @@ export type Paint = {
   dark: string;
   lightSelected: string;
   darkSelected: string;
-  lightStrong?: string;
-  darkStrong?: string;
 };
+
+export type Accents = Record<Tone | "strong", Paint[]>;
 
 export type Choices = {
   text: Offered;
@@ -207,11 +212,8 @@ export type Choices = {
   code: Offered;
   codes: Offered[];
   plainSystem: boolean;
-  accents: Paint[];
-  surfaces?: Record<"light" | "dark", Ground>;
+  accents: Accents;
 };
-
-export type Ground = { background: string; text: string; card: string; border: string };
 
 export const SIZES: TextSize[] = ["small", "normal", "large", "larger"];
 
@@ -273,6 +275,7 @@ export const PLAIN_LOOK: Partial<Kept> = {
   density: "normal",
   font: null,
   "code-font": null,
+  tone: "violet",
   accent: "indigo",
   "panel-size": "normal",
   "high-contrast": false,
@@ -332,8 +335,9 @@ export function reachable(root: ParentNode) {
   }
 }
 
-export function wear(look: Look) {
+export function wear(look: Look, tone: Tone = "violet") {
   const root = document.documentElement;
+  root.dataset.tone = tone;
   if (look === "system") {
     root.removeAttribute("data-theme");
     return;
@@ -352,7 +356,7 @@ export function useKept() {
   const land = useCallback((one: Kept) => {
     held.current = one;
     setKept(one);
-    wear(one.theme);
+    wear(one.theme, one.tone);
     adopt(one.locale);
     invoke("relabel", { locale: one.locale }).catch(() => {});
   }, []);
@@ -393,8 +397,8 @@ export function useKept() {
       const next = { ...was, ...what };
       held.current = next;
       setKept(next);
-      if (what.theme) {
-        wear(what.theme);
+      if (what.theme || what.tone) {
+        wear(next.theme, next.tone);
       }
       if ("locale" in what) {
         adopt(what.locale ?? null);

@@ -26,10 +26,10 @@ export component GridCell inherits Rectangle {
     property <bool> dragging;
     property <bool> shifted;
     border-radius: Theme.radius-card;
-    background: current ? Theme.lit-sheet.face : hovering ? Theme.row-hover : Theme.card;
-    animate background { duration: current || hovering ? 0ms : Theme.let-go; }
-    border-width: current ? 2px : 1px;
-    border-color: current ? Theme.accent : Theme.sheet.rim;
+    background: current ? Theme.selected : hovering ? Theme.row-hover : Theme.card;
+    animate background { duration: current ? Theme.light-up : hovering ? Theme.warm-up : Theme.let-go; easing: ease-out; }
+    border-width: current ? 2px : Theme.outline;
+    border-color: current ? Theme.accent : Theme.card-edge;
     clip: true;
     accessible-role: AccessibleRole.list-item;
     accessible-label: card.spoken;

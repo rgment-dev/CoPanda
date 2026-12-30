@@ -2,6 +2,7 @@ import { TagRow } from "types.slint";
 import { Theme, Hue } from "theme.slint";
 import { Words } from "words.slint";
 import { Spoken } from "spoken.slint";
+import { EdgeBar } from "edge.slint";
 
 component Section inherits Text {
     height: 22px;
@@ -28,14 +29,6 @@ component Check inherits Rectangle {
     }
 }
 
-component ChosenBar inherits Rectangle {
-    x: 0px;
-    y: 7px;
-    width: 3px;
-    border-radius: 1.5px;
-    background: Theme.accent;
-}
-
 export component TagSheet inherits Rectangle {
     in property <[TagRow]> rows;
     in property <string> create;
@@ -49,10 +42,10 @@ export component TagSheet inherits Rectangle {
     callback typed(string);
     callback picked(int);
     callback closed();
-    background: Theme.field;
+    background: Theme.menu;
     border-radius: Theme.radius-card;
     border-width: 1px;
-    border-color: Theme.selected-edge;
+    border-color: Theme.menu-edge;
     drop-shadow-blur: 20px;
     drop-shadow-color: Theme.scrim;
     drop-shadow-offset-y: 8px;
@@ -152,7 +145,7 @@ export component TagSheet inherits Rectangle {
             height: 32px;
             border-radius: Theme.radius-control;
             background: root.current == 0 ? Theme.selected : make-touch.has-hover ? Theme.row-hover : transparent;
-            if root.current == 0 : ChosenBar { height: parent.height - 14px; }
+            EdgeBar { on: root.current == 0; height: parent.height; corner: Theme.radius-control; inset-y: 7px; strong-width: 3px; }
             HorizontalLayout {
                 padding-left: 10px;
                 padding-right: 10px;
@@ -197,7 +190,8 @@ export component TagSheet inherits Rectangle {
             height: 30px;
             border-radius: Theme.radius-control;
             background: chosen-here ? Theme.selected : row-touch.has-hover ? Theme.row-hover : transparent;
-            if chosen-here : ChosenBar { height: parent.height - 14px; }
+            animate background { duration: chosen-here ? Theme.light-up : row-touch.has-hover ? Theme.warm-up : Theme.let-go; easing: ease-out; }
+            EdgeBar { on: chosen-here; height: parent.height; corner: Theme.radius-control; inset-y: 7px; strong-width: 3px; }
             HorizontalLayout {
                 padding-left: 10px;
                 padding-right: 10px;

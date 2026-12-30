@@ -1,18 +1,5 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-
-const sheet = readFileSync("src/index.css", "utf8").replaceAll("\r\n", "\n");
-
-const themeAt = (opening: string) => {
-  const from = sheet.indexOf(opening);
-  expect(from, opening).toBeGreaterThan(-1);
-  const block = sheet.slice(from, sheet.indexOf("}", from));
-  return (name: string) => {
-    const said = new RegExp(`\\s${name}:\\s*([^;]+);`).exec(block);
-    expect(said, `${name} in ${opening}`).not.toBeNull();
-    return (said as RegExpExecArray)[1];
-  };
-};
+import { sheet, THEMES, themeOf } from "./sheet";
 
 const rules = [...sheet.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(
   ([, chosen, body]) => ({ chosen: chosen.trim().split(/\s*,\s*/), body }),
@@ -38,15 +25,9 @@ const contrast = (one: string, other: string) => {
   return (high + 0.05) / (low + 0.05);
 };
 
-const THEMES = [
-  ["light", ":root {"],
-  ["dark from the system", ':root:not([data-theme="light"]) {'],
-  ["dark chosen", ':root[data-theme="dark"] {'],
-];
-
-describe.each(THEMES)("the controls in %s", (_, opening) => {
+describe.each(THEMES)("the controls in $name", ({ worn: wearer }) => {
   const against = (ink: string, grounds: string[], least: number) => {
-    const worn = themeAt(opening);
+    const worn = themeOf(wearer);
     for (const ground of grounds) {
       expect(contrast(worn(ink), worn(ground)), `${ink} on ${ground}`).toBeGreaterThanOrEqual(
         least,
@@ -108,10 +89,10 @@ describe("the main button", () => {
   });
 });
 
-describe("the controls in both dark themes", () => {
+describe.each(["violet", "slate"] as const)("the controls in both %s dark themes", (tone) => {
   it("have the same edge", () => {
-    expect(themeAt(':root[data-theme="dark"] {')("--control-edge")).toBe(
-      themeAt(':root:not([data-theme="light"]) {')("--control-edge"),
+    expect(themeOf({ tone, chosen: "dark", system: "light" })("--control-edge")).toBe(
+      themeOf({ tone, chosen: null, system: "dark" })("--control-edge"),
     );
   });
 });

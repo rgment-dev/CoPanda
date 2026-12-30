@@ -71,6 +71,18 @@ impl PanelSize {
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
+pub enum Tone {
+    #[default]
+    Violet,
+    Slate,
+}
+
+impl Tone {
+    pub const ALL: [Self; 2] = [Self::Violet, Self::Slate];
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum Accent {
     #[default]
     Indigo,
@@ -245,23 +257,17 @@ impl Colors {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Surface {
     pub background: u32,
-    pub text: u32,
     pub card: u32,
-    pub border: u32,
 }
 
 pub const LIGHT_SURFACE: Surface = Surface {
     background: 0xEEEFF4,
-    text: 0x1B1D27,
     card: 0xFFFFFF,
-    border: 0xD0D4E2,
 };
 
 pub const DARK_SURFACE: Surface = Surface {
     background: 0x131622,
-    text: 0xF1F2F6,
     card: 0x1F2437,
-    border: 0x2B3047,
 };
 
 #[must_use]
@@ -599,8 +605,47 @@ pub struct Paint {
     pub dark: String,
     pub light_selected: String,
     pub dark_selected: String,
-    pub light_strong: String,
-    pub dark_strong: String,
+}
+
+impl Paint {
+    fn all(tinted: impl Fn(Accent, bool) -> crate::palette::Tint) -> Vec<Self> {
+        Accent::ALL
+            .iter()
+            .map(|one| {
+                let (light, dark) = (tinted(*one, true), tinted(*one, false));
+                Self {
+                    id: one.key(),
+                    light: hex(light.accent),
+                    dark: hex(dark.accent),
+                    light_selected: hex(light.selected),
+                    dark_selected: hex(dark.selected),
+                }
+            })
+            .collect()
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Accents {
+    pub violet: Vec<Paint>,
+    pub slate: Vec<Paint>,
+    pub strong: Vec<Paint>,
+}
+
+impl Default for Accents {
+    fn default() -> Self {
+        let of = |tone| Paint::all(|one, light| crate::palette::tint(tone, one, light));
+        Self {
+            violet: of(Tone::Violet),
+            slate: of(Tone::Slate),
+            strong: Paint::all(|one, light| {
+                let Swatch {
+                    accent, selected, ..
+                } = one.swatch(light);
+                crate::palette::Tint { accent, selected }
+            }),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -611,42 +656,7 @@ pub struct Choices {
     pub code: Offered,
     pub codes: Vec<Offered>,
     pub plain_system: bool,
-    pub accents: Vec<Paint>,
-    pub surfaces: Surfaces,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct Ground {
-    pub background: String,
-    pub text: String,
-    pub card: String,
-    pub border: String,
-}
-
-impl Ground {
-    fn of(surface: Surface) -> Self {
-        Self {
-            background: hex(surface.background),
-            text: hex(surface.text),
-            card: hex(surface.card),
-            border: hex(surface.border),
-        }
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct Surfaces {
-    pub light: Ground,
-    pub dark: Ground,
-}
-
-impl Default for Surfaces {
-    fn default() -> Self {
-        Self {
-            light: Ground::of(LIGHT_SURFACE),
-            dark: Ground::of(DARK_SURFACE),
-        }
-    }
+    pub accents: Accents,
 }
 
 impl Choices {
@@ -774,28 +784,13 @@ pub fn choices(
         .filter(|one| one.mono)
         .cloned()
         .collect();
-    let with_contrast = |accent, light| {
-        hex(crate::palette::palette(accent, &Colors::default(), light, true).selected)
-    };
     Choices {
         text,
         texts: offered(fonts.texts, None, &installed_here.families, dir, exists),
         code: kept(&fonts.code),
         codes: offered(fonts.codes, Some(fonts.code.family), &monos, dir, exists),
         plain_system,
-        accents: Accent::ALL
-            .iter()
-            .map(|one| Paint {
-                id: one.key(),
-                light: hex(one.swatch(true).accent),
-                dark: hex(one.swatch(false).accent),
-                light_selected: hex(one.swatch(true).lit),
-                dark_selected: hex(one.swatch(false).lit),
-                light_strong: with_contrast(*one, true),
-                dark_strong: with_contrast(*one, false),
-            })
-            .collect(),
-        surfaces: Surfaces::default(),
+        accents: Accents::default(),
     }
 }
 

@@ -1,14 +1,19 @@
+use cp_config::Tone;
 use tauri::window::Color;
 use tauri::{AppHandle, Manager, Runtime, Theme, WebviewWindowBuilder};
 
 const WINDOWS: [&str; 3] = ["main", "welcome", "ready"];
 
-fn chosen() -> Option<Theme> {
-    match crate::settings::settings().map(|kept| kept.theme) {
-        Ok(cp_config::Theme::Light) => Some(Theme::Light),
-        Ok(cp_config::Theme::Dark) => Some(Theme::Dark),
-        _ => None,
-    }
+fn chosen() -> (Option<Theme>, Tone) {
+    let Ok(kept) = crate::settings::settings() else {
+        return (None, Tone::default());
+    };
+    let theme = match kept.theme {
+        cp_config::Theme::Light => Some(Theme::Light),
+        cp_config::Theme::Dark => Some(Theme::Dark),
+        cp_config::Theme::System => None,
+    };
+    (theme, kept.tone)
 }
 
 fn system_is_light() -> bool {
@@ -20,21 +25,23 @@ fn system_is_light() -> bool {
     true
 }
 
-fn ground(chosen: Option<Theme>) -> Color {
+fn ground(chosen: Option<Theme>, tone: Tone) -> Color {
     let light = match chosen {
         Some(Theme::Dark) => false,
         Some(_) => true,
         None => system_is_light(),
     };
-    let [_, red, green, blue] = cp_config::look::surface(light).background.to_be_bytes();
+    let [_, red, green, blue] = cp_config::palette::ground(tone, light)
+        .background
+        .to_be_bytes();
     Color(red, green, blue, 0xFF)
 }
 
 pub fn dressed<'a, R: Runtime, M: Manager<R>>(
     builder: WebviewWindowBuilder<'a, R, M>,
 ) -> WebviewWindowBuilder<'a, R, M> {
-    let chosen = chosen();
-    builder.theme(chosen).background_color(ground(chosen))
+    let (theme, tone) = chosen();
+    builder.theme(theme).background_color(ground(theme, tone))
 }
 
 #[cfg(target_os = "windows")]
@@ -58,11 +65,11 @@ pub fn badged<R: Runtime>(window: &tauri::WebviewWindow<R>) {
 pub fn badged<R: Runtime>(_window: &tauri::WebviewWindow<R>) {}
 
 pub fn wear<R: Runtime>(app: &AppHandle<R>) {
-    let chosen = chosen();
+    let (theme, tone) = chosen();
     for label in WINDOWS {
         if let Some(window) = app.get_webview_window(label) {
-            let _ = window.set_theme(chosen);
-            let _ = window.set_background_color(Some(ground(chosen)));
+            let _ = window.set_theme(theme);
+            let _ = window.set_background_color(Some(ground(theme, tone)));
         }
     }
 }

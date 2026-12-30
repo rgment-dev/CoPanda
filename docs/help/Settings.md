@@ -31,7 +31,8 @@ The **preview** is always in view, beside the controls, and changes as you adjus
 
 **Theme**
 
-- **Theme**: *System*, *Light* or *Dark*.
+- **Theme**: *Violet*, the default, or *Slate*. It changes the colours of the panel and of these settings; the accent and the colours you choose go on top.
+- **Mode**: *System*, *Light* or *Dark*.
 - **Accent colour**: marks the chosen card and what a search finds. Indigo, Blue, Teal, Green, Amber or Rose.
 - **High contrast**: stronger text and stronger card edges.
 - **Panel colours**: **Customise** opens a colour for each part of the panel (accent, background, text, card, border and highlight), in light and in dark. What you leave empty follows the colours you chose and stays readable on them: the text over the background, the icons, the edges and the scrollbar. The colours you choose are never changed; if two of them end up with too little contrast, a notice tells you. *Reset the colours* clears them all. With *High contrast* on, the panel uses its own colours and sets these aside.
@@ -52,7 +53,7 @@ The **preview** is always in view, beside the controls, and changes as you adjus
 
 - **Full-text bubble**: shows the whole long text of the chosen card, beside the panel. You can change its colour, shape and size.
 
-**Reset the appearance** puts the size, fonts, colours, density and panel size back the way they came.
+**Reset the appearance** puts the Violet theme, size, fonts, colours, density and panel size back the way they came.
 
 ## Keyboard shortcuts
 

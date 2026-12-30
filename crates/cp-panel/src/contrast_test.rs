@@ -92,3 +92,21 @@ fn the_watch_looks_while_the_panel_is_open_and_rests_once_it_hides() {
     assert!(!WATCH.with(slint::Timer::running));
     assert_eq!(asked.get(), 1);
 }
+
+#[test]
+fn the_tone_of_the_config_is_the_one_the_panel_is_dressed_in() {
+    let (panel, kept) = dressed(false, cp_config::Theme::Dark);
+    let theme = panel.global::<crate::Theme>();
+    let ground = |tone| {
+        let rgb = cp_config::palette::ground(tone, false).background;
+        let [_, red, green, blue] = rgb.to_be_bytes();
+        slint::Color::from_rgb_u8(red, green, blue)
+    };
+    for tone in [cp_config::Tone::Violet, cp_config::Tone::Slate] {
+        let mut chosen = kept.clone();
+        chosen.look.tone = tone;
+        chosen.look.contrast = false;
+        crate::dress::dress(panel.global::<crate::Theme>(), chosen);
+        assert_eq!(theme.get_panel(), ground(tone), "{tone:?}");
+    }
+}

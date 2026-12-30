@@ -31,7 +31,8 @@ La **vista previa** queda siempre a la vista, junto a los controles, y cambia mi
 
 **Tema**
 
-- **Tema**: *El del sistema*, *Claro* u *Oscuro*.
+- **Tema**: *Violeta*, el predeterminado, o *Pizarra*. Cambia los colores del panel y de estos ajustes; el acento y los colores que elijas tú van por encima.
+- **Modo**: *El del sistema*, *Claro* u *Oscuro*.
 - **Color de acento**: el que marca la tarjeta elegida y lo que encuentras al buscar. Índigo, Azul, Verde azulado, Verde, Ámbar o Rosa.
 - **Contraste alto**: texto y bordes de las tarjetas más marcados.
 - **Colores del panel**: **Personalizar** abre un color para cada parte del panel (acento, fondo, texto, tarjeta, borde y resaltado), en claro y en oscuro. Lo que dejes vacío sigue los colores que elegiste y se mantiene legible sobre ellos: el texto sobre el fondo, los iconos, los bordes y la barra de desplazamiento. Los colores que eliges no se cambian nunca; si dos de ellos quedan con poco contraste, un aviso te lo dice. *Restablecer los colores* los quita todos. Con *Contraste alto* activo, el panel usa sus propios colores y deja estos de lado.
@@ -52,7 +53,7 @@ La **vista previa** queda siempre a la vista, junto a los controles, y cambia mi
 
 - **Burbuja de texto completo**: muestra entero el texto largo de la tarjeta elegida, junto al panel. Puedes cambiar su color, su forma y su tamaño.
 
-**Restablecer la apariencia** devuelve el tamaño, las fuentes, los colores, la densidad y el tamaño del panel a como venían.
+**Restablecer la apariencia** devuelve el tema Violeta, el tamaño, las fuentes, los colores, la densidad y el tamaño del panel a como venían.
 
 ## Atajos de teclado
 

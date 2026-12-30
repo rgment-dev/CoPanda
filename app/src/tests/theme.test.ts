@@ -1,25 +1,50 @@
-import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { wearSystem } from "../core";
+import { sheet, themeOf } from "./sheet";
 
-const sheet = readFileSync("src/index.css", "utf8");
-
-describe("the three themes", () => {
-  it("light is the base, so with no choice it does not fall to dark", () => {
+describe("the three ways of each theme", () => {
+  it("light violet is the base, so with no choice it does not fall to dark or to slate", () => {
     const root = sheet.slice(sheet.indexOf(":root {"), sheet.indexOf("}"));
-    expect(root).toContain("--panel: #eeeff4");
+    expect(root).toContain("--panel: #f0eef8");
     expect(root).toContain("color-scheme: light");
   });
 
-  it("the system one follows the system", () => {
-    expect(sheet).toContain("@media (prefers-color-scheme: dark)");
-    expect(sheet).toContain(':root:not([data-theme="light"])');
-  });
+  it.each(["violet", "slate"] as const)(
+    "%s follows the system, and what is chosen wins over it both ways",
+    (tone) => {
+      const panel = (chosen: "light" | "dark" | null, system: "light" | "dark") =>
+        themeOf({ tone, chosen, system })("--panel");
+      const [light, dark] = [panel(null, "light"), panel(null, "dark")];
+      expect(light).not.toBe(dark);
+      expect(panel("light", "dark")).toBe(light);
+      expect(panel("dark", "light")).toBe(dark);
+      expect(panel("dark", "dark")).toBe(dark);
+    },
+  );
 
-  it("choosing one wins over what the system says, both ways", () => {
-    expect(sheet).toContain(':root[data-theme="dark"]');
-    const guarded = sheet.indexOf(':root:not([data-theme="light"])');
-    expect(guarded).toBeGreaterThan(-1);
+  it.each([
+    [null, "light"],
+    ["dark", "light"],
+    [null, "dark"],
+  ] as const)("slate has its own ground when %s is chosen on a %s system", (chosen, system) => {
+    const panel = (tone: "violet" | "slate") => themeOf({ tone, chosen, system })("--panel");
+    expect(panel("slate")).not.toBe(panel("violet"));
+  });
+});
+
+describe("what each block of slate says", () => {
+  const namesIn = (opens: string) => {
+    const from = sheet.indexOf(opens);
+    expect(from, opens).toBeGreaterThan(-1);
+    const block = sheet.slice(from, sheet.indexOf("}", from));
+    return [...block.matchAll(/\s(--[\w-]+):/g)].map((one) => one[1]).sort();
+  };
+
+  it.each([
+    ["chosen", '\n:root[data-tone="slate"][data-theme="dark"] {'],
+    ["the system", ':root[data-tone="slate"]:not([data-theme="light"]) {'],
+  ])("dark %s says every colour that light slate says", (_, opens) => {
+    expect(namesIn(opens)).toEqual(namesIn('\n:root[data-tone="slate"] {'));
   });
 });
 

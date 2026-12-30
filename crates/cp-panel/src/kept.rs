@@ -45,6 +45,7 @@ pub fn undetected_of(config: &cp_config::Config) -> Undetected {
 pub struct Look {
     pub size: cp_config::TextSize,
     pub density: cp_config::Density,
+    pub tone: cp_config::Tone,
     pub accent: cp_config::Accent,
     pub font: String,
     pub mono: String,
@@ -84,6 +85,7 @@ impl Default for Look {
         Self {
             size: cp_config::TextSize::default(),
             density: cp_config::Density::default(),
+            tone: cp_config::Tone::default(),
             accent: cp_config::Accent::default(),
             font: fonts.text.family.to_owned(),
             mono: fonts.code.family.to_owned(),
@@ -100,6 +102,7 @@ pub fn look_of(config: &cp_config::Config, fonts: &cp_config::look::Choices) -> 
     Look {
         size: config.text_size,
         density: config.density,
+        tone: config.tone,
         accent: config.accent,
         font: fonts.text_family(config.font.as_deref()).to_owned(),
         mono: fonts.code_family(config.code_font.as_deref()).to_owned(),
