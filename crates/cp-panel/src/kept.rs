@@ -1,4 +1,5 @@
 use crate::say::Language;
+use cp_core::as_file::Undetected;
 use std::sync::{Arc, Mutex, PoisonError};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -12,7 +13,7 @@ pub struct Kept {
     pub thumbs: cp_config::ThumbQuality,
     pub look: Look,
     pub chips: Chips,
-    pub undetected: cp_core::as_file::Undetected,
+    pub undetected: Undetected,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -29,6 +30,14 @@ pub fn chips_of(config: &cp_config::Config) -> Chips {
         order: config.chips.clone(),
         hidden: config.hidden_chips.clone(),
         own: config.own_tags.clone(),
+    }
+}
+
+pub fn undetected_of(config: &cp_config::Config) -> Undetected {
+    match config.undetected_as {
+        cp_config::UndetectedAs::Txt => Undetected::Txt,
+        cp_config::UndetectedAs::Md => Undetected::Md,
+        cp_config::UndetectedAs::Docx => Undetected::Docx,
     }
 }
 
@@ -170,7 +179,7 @@ pub fn resolve(config: Option<&cp_config::Config>, fonts: &cp_config::look::Choi
         thumbs: config.map_or_else(cp_config::ThumbQuality::default, |kept| kept.thumb_quality),
         look: look_of(config.unwrap_or(&cp_config::Config::default()), fonts),
         chips: config.map(chips_of).unwrap_or_default(),
-        undetected: cp_core::as_file::Undetected::default(),
+        undetected: config.map(undetected_of).unwrap_or_default(),
     }
 }
 

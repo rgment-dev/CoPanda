@@ -56,7 +56,7 @@ La última fila convierte la tarjeta en un archivo, y su nombre ya dice cuál: *
 | Código | El de su lenguaje, como `.js`, `.py` o `.sql`, cuando CoPanda está segura de cuál es |
 | Texto con formato | Un documento de Word, `.docx`, con sus negritas, listas, tablas y enlaces |
 | Imagen | El formato que ya tiene, sin perder calidad |
-| Texto, o código cuyo lenguaje no está claro | `.txt`, o el formato que elijas en [[Ajustes|Ajustes]] |
+| Texto, o código cuyo lenguaje no está claro | `.txt`, o el formato que elijas en [[Ajustes|Ajustes#general]] |
 
 El archivo lleva el nombre de la tarjeta. Si no le pusiste ninguno, lleva su tipo y la fecha, como *Código 2026-12-30 15.04.js*.
 

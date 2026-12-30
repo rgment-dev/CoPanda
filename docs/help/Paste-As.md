@@ -56,7 +56,7 @@ The last row turns the card into a file, and its name already says which one: *A
 | Code | The one of its language, such as `.js`, `.py` or `.sql`, when CoPanda is sure of it |
 | Formatted text | A Word document, `.docx`, with its bold, lists, tables and links |
 | Image | The format it already has, without losing quality |
-| Text, or code whose language is in doubt | `.txt`, or the format you choose in [[Settings|Settings]] |
+| Text, or code whose language is in doubt | `.txt`, or the format you choose in [[Settings|Settings#general]] |
 
 The file takes the name of the card. If you gave it none, it takes its kind and the date, as *Code 2026-12-30 15.04.js*.
 
