@@ -37,6 +37,7 @@
   "unfiled": "the file could not be created; nothing was changed",
   "saveTitle": "Save as file",
   "saveOpen": "choose first where to save the other file",
+  "saveDamaged": "the file could not be saved, and the one that was there was damaged",
   "formLater": "≈ {{seconds}} s · made when you pick it",
   "formLaterSoon": "< 1 s · made when you pick it",
   "formMaking": "≈ {{seconds}} s left · esc cancels",

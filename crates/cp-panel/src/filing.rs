@@ -1,7 +1,8 @@
-use cp_core::as_file::File;
 use cp_core::kind::Kind;
 use cp_core::places::Answer;
 use std::cell::RefCell;
+use std::fs::File;
+use std::io::{self, Seek, Write};
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
@@ -13,7 +14,7 @@ pub struct Loose {
 }
 
 impl Loose {
-    pub fn of(id: i64, label: Option<&str>, file: File) -> Self {
+    pub fn of(id: i64, label: Option<&str>, file: cp_core::as_file::File) -> Self {
         let now = crate::app::now_ms();
         let here = now.div_euclid(1_000) + crate::here::utc_offset_at(now);
         Self {
@@ -54,21 +55,35 @@ pub fn spilled(dir: &Path, loose: &Loose, now: SystemTime) -> Option<PathBuf> {
     written
 }
 
-pub fn saved(at: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    if !at.exists() {
-        return std::fs::write(at, bytes).inspect_err(|_| {
+#[derive(Debug)]
+pub enum Unsaved {
+    Untouched(io::Error),
+    Damaged(io::Error),
+}
+
+pub fn saved(at: &Path, bytes: &[u8], spare: &Path) -> Result<(), Unsaved> {
+    match File::options().write(true).create_new(true).open(at) {
+        Ok(new) => written_new(new, bytes).map_err(|why| {
             let _ = std::fs::remove_file(at);
-        });
-    }
-    match replaced(at, bytes) {
-        // macOS lets us write the file that was chosen, and not one beside it
-        Err(why) if why.kind() == std::io::ErrorKind::PermissionDenied => std::fs::write(at, bytes),
-        done => done,
+            Unsaved::Untouched(why)
+        }),
+        Err(why) if why.kind() == io::ErrorKind::AlreadyExists => match swapped(at, bytes) {
+            // macOS lets us write the file that was chosen, and not one beside it
+            Err(why) if why.kind() == io::ErrorKind::PermissionDenied => {
+                in_place(at, spare, |file| file.write_all(bytes))
+            }
+            done => done.map_err(Unsaved::Untouched),
+        },
+        Err(why) => Err(Unsaved::Untouched(why)),
     }
 }
 
+fn written_new(mut new: File, bytes: &[u8]) -> io::Result<()> {
+    new.write_all(bytes)
+}
+
 // written beside it first, so a full disk never costs the file that was already there
-fn replaced(at: &Path, bytes: &[u8]) -> std::io::Result<()> {
+fn swapped(at: &Path, bytes: &[u8]) -> io::Result<()> {
     let drafted = at.with_file_name(format!(
         "{:016x}.{}.part",
         cp_core::hash::content_hash(bytes),
@@ -81,11 +96,55 @@ fn replaced(at: &Path, bytes: &[u8]) -> std::io::Result<()> {
     done
 }
 
+fn in_place(
+    at: &Path,
+    spare: &Path,
+    write: impl FnOnce(&mut File) -> io::Result<()>,
+) -> Result<(), Unsaved> {
+    let before = spare.join(format!("{}.before", std::process::id()));
+    let mut file = kept_aside(at, spare, &before)
+        .and_then(|()| File::options().write(true).open(at))
+        .map_err(Unsaved::Untouched)?;
+    let Err(why) = file.set_len(0).and_then(|()| write(&mut file)) else {
+        let _ = std::fs::remove_file(&before);
+        return Ok(());
+    };
+    if put_back(&mut file, &before).is_err() {
+        return Err(Unsaved::Damaged(why));
+    }
+    let _ = std::fs::remove_file(&before);
+    Err(Unsaved::Untouched(why))
+}
+
+fn kept_aside(at: &Path, spare: &Path, before: &Path) -> io::Result<()> {
+    std::fs::create_dir_all(spare)?;
+    let _ = cp_store::restrict(spare, 0o700);
+    std::fs::copy(at, before).map(|_| ())
+}
+
+fn put_back(file: &mut File, before: &Path) -> io::Result<()> {
+    let mut kept = File::open(before)?;
+    file.set_len(0)?;
+    file.seek(io::SeekFrom::Start(0))?;
+    io::copy(&mut kept, file).map(|_| ())
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kept {
     Saved,
     Cancelled,
     Failed,
+    Damaged,
+}
+
+impl Kept {
+    pub fn complaint(self) -> Option<&'static str> {
+        match self {
+            Self::Saved | Self::Cancelled => None,
+            Self::Failed => Some(crate::handing::Refused::Unfiled.said()),
+            Self::Damaged => Some(crate::say::say(cp_core::words::panel::SAVE_DAMAGED)),
+        }
+    }
 }
 
 pub fn kept_by(loose: &Loose, said: Answer) -> Kept {
@@ -97,11 +156,17 @@ pub fn kept_by(loose: &Loose, said: Answer) -> Kept {
             return Kept::Failed;
         }
     };
-    match saved(&at, &loose.bytes) {
+    match saved(&at, &loose.bytes, &crate::copies::opened(true)) {
         Ok(()) => Kept::Saved,
-        Err(why) => {
+        Err(Unsaved::Untouched(why)) => {
             crate::note::note(&format!("a file could not be saved where asked: {why}"));
             Kept::Failed
+        }
+        Err(Unsaved::Damaged(why)) => {
+            crate::note::note(&format!(
+                "a file could not be saved, and the one it replaced was damaged: {why}"
+            ));
+            Kept::Damaged
         }
     }
 }
@@ -138,7 +203,7 @@ pub fn settled(kept: Kept) {
 
 #[cfg(any(target_os = "macos", test))]
 pub fn url_of(path: &Path) -> String {
-    use std::fmt::Write;
+    use std::fmt::Write as _;
     let mut url = "file://".to_owned();
     for byte in path.to_string_lossy().bytes() {
         if byte.is_ascii_alphanumeric() || b"/-._~".contains(&byte) {

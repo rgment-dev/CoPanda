@@ -2,7 +2,6 @@ use super::forms::saved;
 use super::*;
 use crate::app::tests::{Bench, bench_of, id_at, tick, written};
 use crate::filing::Kept;
-use crate::handing::Refused;
 
 fn put_away() -> (Bench, i64) {
     let bench = bench_of(2, false, |at| format!("clip {at}"));
@@ -32,7 +31,10 @@ fn a_file_that_could_not_be_saved_brings_the_panel_back_with_the_complaint() {
     answered(&bench, id, Kept::Failed);
     assert!(bench.panel.window().is_visible());
     assert!(bench.panel.get_complaining());
-    assert_eq!(bench.panel.get_count_text(), Refused::Unfiled.said());
+    assert_eq!(
+        Some(bench.panel.get_count_text().as_str()),
+        Kept::Failed.complaint()
+    );
     assert_eq!(uses(&bench, id), 0);
 }
 
@@ -52,4 +54,32 @@ fn a_saved_file_counts_as_a_use_and_leaves_the_panel_away() {
     assert!(!bench.panel.window().is_visible());
     assert!(!bench.panel.get_complaining());
     assert_eq!(uses(&bench, id), 1);
+}
+
+#[test]
+fn an_answer_for_a_card_deleted_meanwhile_is_taken_in_quietly() {
+    let (bench, id) = put_away();
+    let store = bench.app.state.borrow().store.clone();
+    store.mark_deleted(id, 9).expect("deleted");
+    answered(&bench, id, Kept::Saved);
+    written(&bench);
+    assert!(!bench.panel.window().is_visible());
+    assert!(!bench.panel.get_complaining());
+}
+
+#[test]
+fn an_answer_that_comes_with_the_panel_open_again_leaves_it_open_and_aimed() {
+    let (bench, id) = put_away();
+    bench.panel.show().expect("the panel shows");
+    let ahead = bench.app.state.borrow().ahead.clone();
+    ahead.store(7, Ordering::Relaxed);
+    for kept in [Kept::Cancelled, Kept::Saved, Kept::Damaged] {
+        saved(&bench.panel, &bench.app.state, id, 42, kept);
+        assert!(bench.panel.window().is_visible(), "{kept:?}");
+        assert_eq!(ahead.load(Ordering::Relaxed), 7, "{kept:?}");
+    }
+    assert_eq!(
+        Some(bench.panel.get_count_text().as_str()),
+        Kept::Damaged.complaint()
+    );
 }

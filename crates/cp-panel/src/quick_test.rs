@@ -52,6 +52,7 @@ fn bench(copied: &[&str]) -> Bench {
     ));
     let quick = Quick::new(
         Rc::new(move || Aim {
+            panel_open: false,
             store: held.clone(),
             engine: None,
             writer: writer.clone(),
@@ -820,7 +821,10 @@ fn a_file_that_could_not_be_saved_brings_the_card_back_with_the_reason() {
     bench.quick.saved(id, 42, Kept::Failed);
 
     assert!(chooser.window().is_visible());
-    assert_eq!(chooser.get_complaint(), Refused::Unfiled.said());
+    assert_eq!(
+        Some(chooser.get_complaint().as_str()),
+        Kept::Failed.complaint()
+    );
     assert_eq!(bench.ahead.load(Ordering::Relaxed), 42);
 }
 
@@ -837,4 +841,17 @@ fn a_file_saved_or_given_up_leaves_the_card_away() {
         assert!(!chooser.window().is_visible(), "{kept:?}");
         assert_eq!(chooser.get_complaint(), "", "{kept:?}");
     }
+}
+
+#[test]
+fn a_save_that_fails_late_does_not_take_the_aim_from_the_window_in_use_now() {
+    let bench = bench(&["newest"]);
+    bench.quick.choose();
+    let id = bench.quick.showing.get().expect("a copy is showing");
+    bench.quick.hide();
+    bench.ahead.store(7, Ordering::Relaxed);
+
+    bench.quick.saved(id, 42, Kept::Failed);
+
+    assert_eq!(bench.ahead.load(Ordering::Relaxed), 7);
 }

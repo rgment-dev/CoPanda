@@ -424,7 +424,7 @@ impl App {
     }
 
     fn wire_quick(&self, panel: &Panel) {
-        let state = self.state.clone();
+        let (state, ui) = (self.state.clone(), panel.as_weak());
         let quick = crate::quick::Quick::new(
             Rc::new(move || {
                 let state = state.borrow();
@@ -433,6 +433,7 @@ impl App {
                     engine: state.engine.clone(),
                     writer: state.writer.clone(),
                     kept: state.kept.get(),
+                    panel_open: ui.upgrade().is_some_and(|ui| ui.window().is_visible()),
                 }
             }),
             self.state.borrow().ahead.clone(),

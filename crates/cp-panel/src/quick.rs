@@ -3,7 +3,7 @@ use crate::aside::Telling;
 use crate::filing::{Kept, Loose};
 use crate::forming::{self, Making, Ticket};
 use crate::handing::{
-    Asked, Awaited, By, PLAIN, Refused, forms_answered, forms_of, newest, paste_as, paste_as_soon,
+    Asked, Awaited, By, PLAIN, forms_answered, forms_of, newest, paste_as, paste_as_soon,
     paste_formed,
 };
 use crate::here;
@@ -25,6 +25,7 @@ pub struct Aim {
     pub engine: Option<Rc<crate::engine::Engine>>,
     pub writer: Rc<crate::writer::Writer>,
     pub kept: crate::kept::Kept,
+    pub panel_open: bool,
 }
 
 pub type Reach = Rc<dyn Fn() -> Aim>;
@@ -321,28 +322,24 @@ impl Quick {
         });
     }
 
-    fn back_to(&self, ahead: isize) {
-        let showing = self
-            .chooser
+    pub fn on_screen(&self) -> bool {
+        self.chooser
             .get()
-            .is_some_and(|one| one.window().is_visible());
-        if !showing {
-            here::hand_back(ahead);
-        }
+            .is_some_and(|one| one.window().is_visible())
     }
 
     fn saved(self: &Rc<Self>, id: i64, ahead: isize, kept: Kept) {
-        match kept {
-            Kept::Saved => {
-                let aim = (self.reach)();
-                aim.by().used(&aim.store, id);
-                self.back_to(ahead);
-            }
-            Kept::Cancelled => self.back_to(ahead),
-            Kept::Failed => {
-                self.ahead.store(ahead, Ordering::Relaxed);
-                self.explain(Refused::Unfiled.said());
-            }
+        let aim = (self.reach)();
+        if kept == Kept::Saved {
+            aim.by().used(&aim.store, id);
+        }
+        if let Some(said) = kept.complaint() {
+            let _ = self
+                .ahead
+                .compare_exchange(0, ahead, Ordering::Relaxed, Ordering::Relaxed);
+            self.explain(said);
+        } else if !aim.panel_open && !self.on_screen() {
+            here::hand_back(ahead);
         }
     }
 

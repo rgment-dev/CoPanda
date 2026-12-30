@@ -1,7 +1,7 @@
 use super::*;
 use crate::filing::{Kept, Loose};
 use crate::forming::{self, Making, Ticket};
-use crate::handing::{Asked, Awaited, Refused, paste_as_soon, paste_formed};
+use crate::handing::{Asked, Awaited, paste_as_soon, paste_formed};
 
 impl App {
     pub(super) fn wire_forms(&self, panel: &Panel) {
@@ -84,25 +84,23 @@ fn save(ui: &Panel, state: &Rc<RefCell<State>>, loose: Loose) {
     });
 }
 
-fn give_back(ui: &Panel, ahead: isize) {
-    if !ui.window().is_visible() {
+fn give_back(ui: &Panel, state: &Rc<RefCell<State>>, ahead: isize) {
+    let card = state.borrow().card.upgrade();
+    if !ui.window().is_visible() && !card.is_some_and(|card| card.on_screen()) {
         here::hand_back(ahead);
     }
 }
 
 pub(super) fn saved(ui: &Panel, state: &Rc<RefCell<State>>, id: i64, ahead: isize, kept: Kept) {
-    match kept {
-        Kept::Saved => {
-            let aimed = aimed(state);
-            aimed.by().used(&aimed.store, id);
-            give_back(ui, ahead);
-        }
-        Kept::Cancelled => give_back(ui, ahead),
-        Kept::Failed => {
-            if back_in_sight(ui, state, ahead) {
-                complain(ui, Refused::Unfiled.said());
-            }
-        }
+    if kept == Kept::Saved {
+        let aimed = aimed(state);
+        aimed.by().used(&aimed.store, id);
+    }
+    let Some(said) = kept.complaint() else {
+        return give_back(ui, state, ahead);
+    };
+    if back_in_sight(ui, state, ahead) {
+        complain(ui, said);
     }
 }
 

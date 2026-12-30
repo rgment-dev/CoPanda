@@ -404,10 +404,14 @@ mod chain_tests {
         let item = worded(Kind::Text, "sin tocar");
         let (store, id) = stored(&item);
         let before = sequence();
-        assert!(matches!(
-            filed(&store, By::default(), id, file_of(&item), false),
-            Asked::Where(_)
-        ));
+        let asked = filed(&store, By::default(), id, file_of(&item), false);
+        let Asked::Where(loose) = asked else {
+            panic!("it had to ask: {asked:?}");
+        };
+        for answer in [Ok(None), Err("no window".to_owned())] {
+            let kept = crate::filing::kept_by(&loose, answer);
+            assert_ne!(kept, crate::filing::Kept::Saved);
+        }
         assert_eq!(sequence(), before);
     }
 }

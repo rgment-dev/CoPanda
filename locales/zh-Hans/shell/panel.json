@@ -37,6 +37,7 @@
   "unfiled": "无法创建文件；剪贴板保持不变",
   "saveTitle": "保存为文件",
   "saveOpen": "请先选择另一个文件的保存位置",
+  "saveDamaged": "无法保存文件，原有文件已损坏",
   "formLater": "≈ {{seconds}} 秒 · 选择时生成",
   "formLaterSoon": "< 1 秒 · 选择时生成",
   "formMaking": "约剩 {{seconds}} 秒 · Esc 取消",
