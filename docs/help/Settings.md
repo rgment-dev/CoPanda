@@ -51,7 +51,7 @@ The **preview** is always in view, beside the controls, and changes as you adjus
 
 **Bubble**
 
-- **Full-text bubble**: shows the whole long text of the chosen card, beside the panel. You can change its colour, shape and size.
+- **Full-text bubble**: shows the whole long text of the chosen card, beside the panel. You can change its colour, shape and size. The *Panel* colour, the default, follows the theme and the colours you choose.
 
 **Reset the appearance** puts the Violet theme, size, fonts, colours, density and panel size back the way they came.
 

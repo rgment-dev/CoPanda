@@ -38,6 +38,7 @@ pub fn paint(theme: &crate::Theme<'_>, worn: &Palette) {
     theme.set_placeholder(opaque(worn.placeholder));
     theme.set_menu(opaque(worn.menu));
     theme.set_menu_edge(opaque(worn.menu_edge));
+    theme.set_menu_accent(opaque(worn.menu_accent));
     theme.set_lit_edge(opaque(worn.lit_edge));
     theme.set_outlined(worn.outlined);
     theme.set_focused_edge(opaque(worn.focused_edge));

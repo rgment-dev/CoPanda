@@ -19,7 +19,7 @@ import { adopt, t } from "../locales";
 import { contrast, mix, READABLE, rgbOf } from "../tokens";
 import Appearance, { accentSaid, previewStyle } from "../ui/Appearance";
 import { ACCENTS, fixtureAccents } from "./choices";
-import { sheet, themeOf } from "./sheet";
+import { sheet, THEMES, themeOf } from "./sheet";
 
 async function opened() {
   const who = userEvent.setup();
@@ -582,8 +582,7 @@ describe("the bubble drawn in the preview", () => {
     );
     try {
       await opened();
-      expect(worn("--b-paper")).toBe(BUBBLE_COLORS[0].light);
-      expect(worn("--b-body")).toBe(BUBBLE_INKS.panel.body);
+      expect(painted("light")).toEqual(bubbleOfTheSheet("violet", "light"));
     } finally {
       vi.mocked(invoke).mockImplementation(real as never);
     }
@@ -610,6 +609,132 @@ describe("the bubble drawn in the preview", () => {
       }),
     );
     expect(last()).toHaveClass("mock-row", "lit");
+  });
+});
+
+const declared = (selector: string) => {
+  const from = sheet.indexOf(`\n${selector} {`);
+  expect(from, selector).toBeGreaterThan(-1);
+  const body = sheet.slice(sheet.indexOf("{", from) + 1, sheet.indexOf("}", from));
+  return Object.fromEntries(
+    [...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value]),
+  );
+};
+
+type Place = "light" | "dark chosen" | "dark from the system";
+
+const PREVIEW_OF: Record<Place, string[]> = {
+  light: [".preview"],
+  "dark chosen": [".preview", ':root[data-theme="dark"] .preview'],
+  "dark from the system": [".preview", '  :root:not([data-theme="light"]) .preview'],
+};
+
+const PARTS = ["paper", "body", "hue", "edge"] as const;
+
+function painted(place: Place): Record<string, string | undefined> {
+  const said: Record<string, string> = Object.assign(
+    {},
+    ...PREVIEW_OF[place].map(declared),
+    declared(".mock-bubble"),
+  );
+  const resolved = (name: string): string | undefined => {
+    for (let at = drawn(); at; at = at.parentElement) {
+      const own = at.style.getPropertyValue(name);
+      if (own) return own;
+    }
+    const through = said[name]?.match(/^var\((--[\w-]+)\)$/);
+    return through ? resolved(through[1]) : said[name];
+  };
+  return Object.fromEntries(PARTS.map((part) => [part, resolved(`--b-${part}`)]));
+}
+
+function bubbleOfTheSheet(tone: Tone, mode: "light" | "dark") {
+  const row = FIXTURE.find(
+    (one) =>
+      one.tone === tone &&
+      one.accent === "indigo" &&
+      one.mode === mode &&
+      Object.keys(one.own).length === 0,
+  ) as Row;
+  return {
+    paper: row.worn.menu,
+    body: row.onCard.text,
+    hue: row.worn.menuAccent,
+    edge: row.worn.menuEdge,
+  };
+}
+
+const swatchOf = (name: string) => {
+  const style = bubbleChoice("Color de la burbuja", name).closest("label")?.style;
+  return [style?.getPropertyValue("--light"), style?.getPropertyValue("--dark")];
+};
+
+const TONE_SAYS: Record<Tone, string> = { violet: "Violeta", slate: "Pizarra" };
+
+const choose = (who: ReturnType<typeof userEvent.setup>, tone: Tone) =>
+  who.click(screen.getByRole("radio", { name: new RegExp(`^${TONE_SAYS[tone]}`) }));
+
+const PANEL = "Panel · predeterminado";
+
+const FIXED = {
+  Nota: { paper: "#FDE9B5", body: "#3A2A06", hue: "#7A4E07", edge: "#F5D07A" },
+  Índigo: { paper: "#E9E9FB", body: "#1B1D25", hue: "#4F46E5", edge: "#B4B1EC" },
+  Menta: { paper: "#DDF5E8", body: "#12301F", hue: "#1D7A4A", edge: "#9FDDBC" },
+};
+
+describe("the bubble of the colour of the panel", () => {
+  beforeEach(() => {
+    adopt("es");
+    vi.clearAllMocks();
+  });
+
+  const modeOf = (place: Place) => (place === "light" ? "light" : "dark");
+  const places = Object.keys(PREVIEW_OF) as Place[];
+
+  it("wears the colours the panel paints with, and follows the theme chosen", async () => {
+    const who = await opened();
+    for (const tone of ["violet", "slate", "violet"] as const) {
+      await choose(who, tone);
+      for (const place of places) {
+        expect(painted(place), `${tone} ${place}`).toEqual(bubbleOfTheSheet(tone, modeOf(place)));
+      }
+      expect(swatchOf(PANEL), tone).toEqual([
+        bubbleOfTheSheet(tone, "light").paper,
+        bubbleOfTheSheet(tone, "dark").paper,
+      ]);
+    }
+    expect(bubbleOfTheSheet("slate", "dark")).not.toEqual(bubbleOfTheSheet("violet", "dark"));
+  });
+
+  it("is edged with the accent under high contrast, with either theme", async () => {
+    const who = await opened();
+    await who.click(screen.getByRole("switch", { name: "Contraste alto" }));
+    const strong = {
+      light: { paper: "#FFFFFF", body: "#15171E", hue: "#4F46E5", edge: "#4F46E5" },
+      dark: { paper: "#1F2437", body: "#F4F5F7", hue: "#A5B4FC", edge: "#A5B4FC" },
+    };
+    for (const tone of ["violet", "slate"] as const) {
+      await choose(who, tone);
+      for (const place of places) {
+        expect(painted(place), `${tone} ${place}`).toEqual(strong[modeOf(place)]);
+      }
+      expect(swatchOf(PANEL), tone).toEqual(["#FFFFFF", "#1F2437"]);
+    }
+  });
+
+  it.each(Object.entries(FIXED))("leaves %s as it is under every theme", async (name, inks) => {
+    const who = await opened();
+    await who.click(bubbleChoice("Color de la burbuja", name));
+    for (const strong of [false, true]) {
+      if (strong) await who.click(screen.getByRole("switch", { name: "Contraste alto" }));
+      for (const tone of ["violet", "slate"] as const) {
+        await choose(who, tone);
+        for (const place of places) {
+          expect(painted(place), `${tone} ${place} ${strong}`).toEqual(inks);
+        }
+        expect(swatchOf(name)).toEqual([inks.paper, inks.paper]);
+      }
+    }
   });
 });
 
@@ -652,12 +777,24 @@ describe("the measures and inks of the bubble", () => {
     );
   });
 
-  it.each(BUBBLE_COLORS)("reads on the $id paper", ({ id, light, dark }) => {
-    for (const paper of [light, dark]) {
-      for (const ink of [BUBBLE_INKS[id].body, BUBBLE_INKS[id].hue]) {
-        expect(rgbOf(ink)).not.toBeNull();
-        expect(rgbOf(paper)).not.toBeNull();
-        expect(contrast(ink, paper), `${ink} on ${paper}`).toBeGreaterThanOrEqual(READABLE);
+  const fixed = BUBBLE_COLORS.filter((id) => id !== "panel");
+
+  it.each(fixed)("reads on the %s paper", (id) => {
+    const { paper, body, hue } = BUBBLE_INKS[id];
+    for (const ink of [body, hue]) {
+      expect(rgbOf(ink)).not.toBeNull();
+      expect(rgbOf(paper)).not.toBeNull();
+      expect(contrast(ink, paper), `${ink} on ${paper}`).toBeGreaterThanOrEqual(READABLE);
+    }
+  });
+
+  it.each(THEMES)("reads on the paper of the panel in $name", ({ tone, mode }) => {
+    const rows = FIXTURE.filter((one) => one.tone === tone && one.mode === mode && !one.own.text);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const one of rows) {
+      for (const ink of [one.onCard.text, one.worn.menuAccent]) {
+        const what = `${ink} on ${one.worn.menu} ${one.accent} ${JSON.stringify(one.own)}`;
+        expect(contrast(ink, one.worn.menu), what).toBeGreaterThanOrEqual(READABLE);
       }
     }
   });
@@ -733,6 +870,15 @@ const UNSAID: Record<string, string> = {
   "lit-hue-code": "--hue-code",
 };
 
+function menuOf({ mode, worn, onCard }: Row) {
+  return {
+    [`--${mode}-menu`]: worn.menu,
+    [`--${mode}-menu-text`]: onCard.text,
+    [`--${mode}-menu-accent`]: worn.menuAccent,
+    [`--${mode}-menu-edge`]: worn.menuEdge,
+  };
+}
+
 function shown(kept: Kept, mode: "light" | "dark", name: string, choices = CHOICES): string {
   const style = previewStyle(kept, choices) as Record<string, string | undefined>;
   const said = style[`--${mode}-${name}`];
@@ -794,6 +940,7 @@ describe("the colours of the panel", () => {
       [`--${one.mode}`]: one.worn.accent,
       [`--${one.mode}-selected`]: one.worn.selected,
       [`--${one.mode}-focused-edge`]: one.worn.focusedEdge,
+      ...menuOf(one),
       ...Object.fromEntries(changed.map(([name, value]) => [`--${one.mode}-${name}`, value])),
       ...(one.own.border
         ? { [`--${one.mode}-rim`]: one.own.border, [`--${one.mode}-lit-rim`]: one.own.border }
@@ -807,6 +954,10 @@ describe("the colours of the panel", () => {
     "under %s the preview emits only the accent, its highlight and its edge for another accent",
     (tone) => {
       const paint = ACCENTS[tone][1];
+      const menus = FIXTURE.filter(
+        (one) => one.tone === tone && one.accent === "teal" && Object.keys(one.own).length === 0,
+      );
+      expect(menus).toHaveLength(2);
       expect(previewStyle({ ...KEPT, tone, accent: "teal" }, CHOICES)).toEqual({
         "--zoom": 1,
         "--lines": 2,
@@ -818,6 +969,7 @@ describe("the colours of the panel", () => {
         "--dark": paint.dark,
         "--dark-selected": paint.darkSelected,
         "--dark-focused-edge": tone === "violet" ? "#408486" : "#3D8583",
+        ...Object.assign({}, ...menus.map(menuOf)),
       });
     },
   );

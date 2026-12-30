@@ -306,6 +306,9 @@ describe("the same colours as the panel", () => {
       selected: said.highlight,
       focusedEdge: said.focusedEdge,
       litEdge: said.litEdge,
+      menu: said.menu,
+      menuEdge: said.menuEdge,
+      menuAccent: said.menuAccent,
     }).toEqual(one.worn);
     const { text, muted, hueText, hueCode, cardAccent, lit, panel } = said;
     expect(panel).toEqual(one.onPanel);

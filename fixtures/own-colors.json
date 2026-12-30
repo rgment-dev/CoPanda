@@ -4,7 +4,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": {},
-    "worn": { "accent": "#5B4BDB", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#E9E5FF", "focusedEdge": "#938CC9", "litEdge": "#A9A0EF" },
+    "worn": { "accent": "#5B4BDB", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#E9E5FF", "focusedEdge": "#938CC9", "litEdge": "#A9A0EF", "menu": "#FFFFFF", "menuEdge": "#DBD7F7", "menuAccent": "#5B4BDB" },
     "onPanel": { "text": "#1F1B33", "muted": "#625D7E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#5B4BDB", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#5B4BDB", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -14,7 +14,7 @@
     "accent": "blue",
     "mode": "light",
     "own": {},
-    "worn": { "accent": "#1D4ED8", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#E2EBFF", "focusedEdge": "#798EC9", "litEdge": "#89A4ED" },
+    "worn": { "accent": "#1D4ED8", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#E2EBFF", "focusedEdge": "#798EC9", "litEdge": "#89A4ED", "menu": "#FFFFFF", "menuEdge": "#CDD8F6", "menuAccent": "#1D4ED8" },
     "onPanel": { "text": "#1F1B33", "muted": "#625D7E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#1D4ED8", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#1D4ED8", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -24,7 +24,7 @@
     "accent": "teal",
     "mode": "light",
     "own": {},
-    "worn": { "accent": "#0F766E", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#D1F4EF", "focusedEdge": "#6C9692", "litEdge": "#7ABBB5" },
+    "worn": { "accent": "#0F766E", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#D1F4EF", "focusedEdge": "#6C9692", "litEdge": "#7ABBB5", "menu": "#FFFFFF", "menuEdge": "#CAE1DF", "menuAccent": "#0F766E" },
     "onPanel": { "text": "#1F1B33", "muted": "#625D7E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#0F766E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#0F766E", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -34,7 +34,7 @@
     "accent": "green",
     "mode": "light",
     "own": {},
-    "worn": { "accent": "#166534", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#D9F1DD", "focusedEdge": "#769783", "litEdge": "#81B291" },
+    "worn": { "accent": "#166534", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#D9F1DD", "focusedEdge": "#769783", "litEdge": "#81B291", "menu": "#FFFFFF", "menuEdge": "#CCDDD2", "menuAccent": "#166534" },
     "onPanel": { "text": "#1F1B33", "muted": "#625D7E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#166534", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#166534", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -44,7 +44,7 @@
     "accent": "amber",
     "mode": "light",
     "own": {},
-    "worn": { "accent": "#9A4A08", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#FFE7D8", "focusedEdge": "#AE8C70", "litEdge": "#D2A07A" },
+    "worn": { "accent": "#9A4A08", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#FFE7D8", "focusedEdge": "#AE8C70", "litEdge": "#D2A07A", "menu": "#FFFFFF", "menuEdge": "#E9D7C9", "menuAccent": "#9A4A08" },
     "onPanel": { "text": "#1F1B33", "muted": "#625D7E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#9A4A08", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#9A4A08", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -54,7 +54,7 @@
     "accent": "rose",
     "mode": "light",
     "own": {},
-    "worn": { "accent": "#BE123C", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#FEE1E8", "focusedEdge": "#C97B8E", "litEdge": "#E1849B" },
+    "worn": { "accent": "#BE123C", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#FEE1E8", "focusedEdge": "#C97B8E", "litEdge": "#E1849B", "menu": "#FFFFFF", "menuEdge": "#F1CBD4", "menuAccent": "#BE123C" },
     "onPanel": { "text": "#1F1B33", "muted": "#625D7E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#BE123C", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#BE123C", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -64,7 +64,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": {},
-    "worn": { "accent": "#A5A1FF", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#2A2650", "focusedEdge": "#6B68A0", "litEdge": "#615D9F" },
+    "worn": { "accent": "#A5A1FF", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#2A2650", "focusedEdge": "#6B68A0", "litEdge": "#615D9F", "menu": "#1D1A31", "menuEdge": "#3B385E", "menuAccent": "#A5A1FF" },
     "onPanel": { "text": "#E7E5F7", "muted": "#9D99C0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#A5A1FF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#A5A1FF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -74,7 +74,7 @@
     "accent": "blue",
     "mode": "dark",
     "own": {},
-    "worn": { "accent": "#93C5FD", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#253052", "focusedEdge": "#5A729A", "litEdge": "#57739F" },
+    "worn": { "accent": "#93C5FD", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#253052", "focusedEdge": "#5A729A", "litEdge": "#57739F", "menu": "#1D1A31", "menuEdge": "#37405E", "menuAccent": "#93C5FD" },
     "onPanel": { "text": "#E7E5F7", "muted": "#9D99C0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#93C5FD", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#93C5FD", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -84,7 +84,7 @@
     "accent": "teal",
     "mode": "dark",
     "own": {},
-    "worn": { "accent": "#5EEAD4", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#1E393D", "focusedEdge": "#408486", "litEdge": "#3B8981" },
+    "worn": { "accent": "#5EEAD4", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#1E393D", "focusedEdge": "#408486", "litEdge": "#3B8981", "menu": "#1D1A31", "menuEdge": "#2B4855", "menuAccent": "#5EEAD4" },
     "onPanel": { "text": "#E7E5F7", "muted": "#9D99C0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#5EEAD4", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#5EEAD4", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -94,7 +94,7 @@
     "accent": "green",
     "mode": "dark",
     "own": {},
-    "worn": { "accent": "#86EFAC", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#263935", "focusedEdge": "#548772", "litEdge": "#518B6B" },
+    "worn": { "accent": "#86EFAC", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#263935", "focusedEdge": "#548772", "litEdge": "#518B6B", "menu": "#1D1A31", "menuEdge": "#34494C", "menuAccent": "#86EFAC" },
     "onPanel": { "text": "#E7E5F7", "muted": "#9D99C0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#86EFAC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#86EFAC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -104,7 +104,7 @@
     "accent": "amber",
     "mode": "dark",
     "own": {},
-    "worn": { "accent": "#FCD34D", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#3E3328", "focusedEdge": "#8F7942", "litEdge": "#947B39" },
+    "worn": { "accent": "#FCD34D", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#3E3328", "focusedEdge": "#8F7942", "litEdge": "#947B39", "menu": "#1D1A31", "menuEdge": "#4E4337", "menuAccent": "#FCD34D" },
     "onPanel": { "text": "#E7E5F7", "muted": "#9D99C0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#FCD34D", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#FCD34D", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -114,7 +114,7 @@
     "accent": "rose",
     "mode": "dark",
     "own": {},
-    "worn": { "accent": "#FDA4AF", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#472936", "focusedEdge": "#8F6173", "litEdge": "#99606C" },
+    "worn": { "accent": "#FDA4AF", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#472936", "focusedEdge": "#8F6173", "litEdge": "#99606C", "menu": "#1D1A31", "menuEdge": "#4E384D", "menuAccent": "#FDA4AF" },
     "onPanel": { "text": "#E7E5F7", "muted": "#9D99C0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#FDA4AF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#FDA4AF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -124,7 +124,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "accent": "#FF8800" },
-    "worn": { "accent": "#FF8800", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#FFF1E0", "focusedEdge": "#B2895A", "litEdge": "#FFC27B" },
+    "worn": { "accent": "#FF8800", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#FFF1E0", "focusedEdge": "#B2895A", "litEdge": "#FFC27B", "menu": "#FFFFFF", "menuEdge": "#FFE5C7", "menuAccent": "#B25F00" },
     "onPanel": { "text": "#1F1B33", "muted": "#625D7E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#FF8800", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#A65800", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -134,7 +134,7 @@
     "accent": "teal",
     "mode": "light",
     "own": { "background": "#FF8800" },
-    "worn": { "accent": "#0F766E", "panel": "#FF8800", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#D2720A", "fieldBorder": "#CECDD2", "placeholder": "#625D7E", "selected": "#D1F4EF", "focusedEdge": "#6C9692", "litEdge": "#7ABBB5" },
+    "worn": { "accent": "#0F766E", "panel": "#FF8800", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#D2720A", "fieldBorder": "#CECDD2", "placeholder": "#625D7E", "selected": "#D1F4EF", "focusedEdge": "#6C9692", "litEdge": "#7ABBB5", "menu": "#FFFFFF", "menuEdge": "#CAE1DF", "menuAccent": "#0F766E" },
     "onPanel": { "text": "#1F1B33", "muted": "#533324", "hueText": "#2F2A89", "hueCode": "#023F61" },
     "onCard": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#0F766E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#0F766E", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -144,7 +144,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "text": "#FF8800" },
-    "worn": { "accent": "#5B4BDB", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#996426", "selected": "#E9E5FF", "focusedEdge": "#938CC9", "litEdge": "#A9A0EF" },
+    "worn": { "accent": "#5B4BDB", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#996426", "selected": "#E9E5FF", "focusedEdge": "#938CC9", "litEdge": "#A9A0EF", "menu": "#FFFFFF", "menuEdge": "#DBD7F7", "menuAccent": "#5B4BDB" },
     "onPanel": { "text": "#A65800", "muted": "#8B5E2E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#FF8800", "muted": "#996426", "accent": "#5B4BDB", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#995200", "muted": "#8C5B23", "accent": "#5B4BDB", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -154,7 +154,7 @@
     "accent": "rose",
     "mode": "light",
     "own": { "card": "#FF8800" },
-    "worn": { "accent": "#BE123C", "panel": "#F0EEF8", "card": "#FF8800", "tile": "#EF8004", "panelBorder": "#DAD5EA", "fieldBorder": "#CE700B", "placeholder": "#4A2E20", "selected": "#F77A07", "focusedEdge": "#913213", "litEdge": "#DD4B1F" },
+    "worn": { "accent": "#BE123C", "panel": "#F0EEF8", "card": "#FF8800", "tile": "#EF8004", "panelBorder": "#DAD5EA", "fieldBorder": "#CE700B", "placeholder": "#4A2E20", "selected": "#F77A07", "focusedEdge": "#913213", "litEdge": "#DD4B1F", "menu": "#FF8800", "menuEdge": "#F16E0D", "menuAccent": "#7B0C27" },
     "onPanel": { "text": "#1F1B33", "muted": "#625D7E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1F1B33", "muted": "#4A2E20", "accent": "#680A21", "hueText": "#2B267E", "hueCode": "#013450" },
     "onLit": { "text": "#1F1B33", "muted": "#4A2E20", "accent": "#680A21", "hueText": "#2B267E", "hueCode": "#013450" }
@@ -164,7 +164,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "highlight": "#FF8800" },
-    "worn": { "accent": "#5B4BDB", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#FF8800", "focusedEdge": "#938CC9", "litEdge": "#B56D63" },
+    "worn": { "accent": "#5B4BDB", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#FF8800", "focusedEdge": "#938CC9", "litEdge": "#B56D63", "menu": "#FFFFFF", "menuEdge": "#DBD7F7", "menuAccent": "#5B4BDB" },
     "onPanel": { "text": "#1F1B33", "muted": "#625D7E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#5B4BDB", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1F1B33", "muted": "#3B384C", "accent": "#372D83", "hueText": "#2F2A89", "hueCode": "#023F61" }
@@ -174,7 +174,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "accent": "#123456" },
-    "worn": { "accent": "#123456", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#E3E7EB", "focusedEdge": "#8292A2", "litEdge": "#8596A8" },
+    "worn": { "accent": "#123456", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#E3E7EB", "focusedEdge": "#8292A2", "litEdge": "#8596A8", "menu": "#FFFFFF", "menuEdge": "#CBD2DA", "menuAccent": "#123456" },
     "onPanel": { "text": "#1F1B33", "muted": "#625D7E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#123456", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#123456", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -184,7 +184,7 @@
     "accent": "teal",
     "mode": "light",
     "own": { "background": "#123456" },
-    "worn": { "accent": "#0F766E", "panel": "#123456", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#2F4A67", "fieldBorder": "#CECDD2", "placeholder": "#625D7E", "selected": "#D1F4EF", "focusedEdge": "#6C9692", "litEdge": "#7ABBB5" },
+    "worn": { "accent": "#0F766E", "panel": "#123456", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#2F4A67", "fieldBorder": "#CECDD2", "placeholder": "#625D7E", "selected": "#D1F4EF", "focusedEdge": "#6C9692", "litEdge": "#7ABBB5", "menu": "#FFFFFF", "menuEdge": "#CAE1DF", "menuAccent": "#0F766E" },
     "onPanel": { "text": "#A5A4AD", "muted": "#99A0AC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#0F766E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#0F766E", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -194,7 +194,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "text": "#123456" },
-    "worn": { "accent": "#5B4BDB", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#4D6780", "selected": "#E9E5FF", "focusedEdge": "#938CC9", "litEdge": "#A9A0EF" },
+    "worn": { "accent": "#5B4BDB", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#4D6780", "selected": "#E9E5FF", "focusedEdge": "#938CC9", "litEdge": "#A9A0EF", "menu": "#FFFFFF", "menuEdge": "#DBD7F7", "menuAccent": "#5B4BDB" },
     "onPanel": { "text": "#123456", "muted": "#4A637F", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#123456", "muted": "#4D6780", "accent": "#5B4BDB", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#123456", "muted": "#4D6780", "accent": "#5B4BDB", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -204,7 +204,7 @@
     "accent": "rose",
     "mode": "light",
     "own": { "card": "#123456" },
-    "worn": { "accent": "#BE123C", "panel": "#F0EEF8", "card": "#123456", "tile": "#1C3C5C", "panelBorder": "#DAD5EA", "fieldBorder": "#324D69", "placeholder": "#A0A6B1", "selected": "#2E2F52", "focusedEdge": "#9D7089", "litEdge": "#6F2248" },
+    "worn": { "accent": "#BE123C", "panel": "#F0EEF8", "card": "#123456", "tile": "#1C3C5C", "panelBorder": "#DAD5EA", "fieldBorder": "#324D69", "placeholder": "#A0A6B1", "selected": "#2E2F52", "focusedEdge": "#9D7089", "litEdge": "#6F2248", "menu": "#123456", "menuEdge": "#382D50", "menuAccent": "#DF899E" },
     "onPanel": { "text": "#1F1B33", "muted": "#625D7E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#A5A4AD", "muted": "#A0A6B1", "accent": "#E294A7", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#A5A4AD", "muted": "#939AA7", "accent": "#DF899E", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -214,7 +214,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "highlight": "#123456" },
-    "worn": { "accent": "#5B4BDB", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#123456", "focusedEdge": "#938CC9", "litEdge": "#333E92" },
+    "worn": { "accent": "#5B4BDB", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#123456", "focusedEdge": "#938CC9", "litEdge": "#333E92", "menu": "#FFFFFF", "menuEdge": "#DBD7F7", "menuAccent": "#5B4BDB" },
     "onPanel": { "text": "#1F1B33", "muted": "#625D7E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#5B4BDB", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#A5A4AD", "muted": "#A19EB2", "accent": "#9D93E9", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -224,7 +224,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "accent": "#F3EEDF" },
-    "worn": { "accent": "#F3EEDF", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#FEFDFB", "focusedEdge": "#95948F", "litEdge": "#F9F6EE" },
+    "worn": { "accent": "#F3EEDF", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#FEFDFB", "focusedEdge": "#95948F", "litEdge": "#F9F6EE", "menu": "#FFFFFF", "menuEdge": "#FCFBF8", "menuAccent": "#6D6B64" },
     "onPanel": { "text": "#1F1B33", "muted": "#625D7E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#F3EEDF", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#6D6B64", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -234,7 +234,7 @@
     "accent": "teal",
     "mode": "light",
     "own": { "background": "#F3EEDF" },
-    "worn": { "accent": "#0F766E", "panel": "#F3EEDF", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#C9C4BD", "fieldBorder": "#CECDD2", "placeholder": "#625D7E", "selected": "#D1F4EF", "focusedEdge": "#6C9692", "litEdge": "#7ABBB5" },
+    "worn": { "accent": "#0F766E", "panel": "#F3EEDF", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#C9C4BD", "fieldBorder": "#CECDD2", "placeholder": "#625D7E", "selected": "#D1F4EF", "focusedEdge": "#6C9692", "litEdge": "#7ABBB5", "menu": "#FFFFFF", "menuEdge": "#CAE1DF", "menuAccent": "#0F766E" },
     "onPanel": { "text": "#1F1B33", "muted": "#54505E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#0F766E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#0F766E", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -244,7 +244,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "text": "#F3EEDF" },
-    "worn": { "accent": "#5B4BDB", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#6F6D68", "selected": "#E9E5FF", "focusedEdge": "#938CC9", "litEdge": "#A9A0EF" },
+    "worn": { "accent": "#5B4BDB", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#6F6D68", "selected": "#E9E5FF", "focusedEdge": "#938CC9", "litEdge": "#A9A0EF", "menu": "#FFFFFF", "menuEdge": "#DBD7F7", "menuAccent": "#5B4BDB" },
     "onPanel": { "text": "#6D6B64", "muted": "#6A6967", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#F3EEDF", "muted": "#6F6D68", "accent": "#5B4BDB", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#615F59", "muted": "#62615C", "accent": "#5B4BDB", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -254,7 +254,7 @@
     "accent": "rose",
     "mode": "light",
     "own": { "card": "#F3EEDF" },
-    "worn": { "accent": "#BE123C", "panel": "#F0EEF8", "card": "#F3EEDF", "tile": "#E4DFD3", "panelBorder": "#DAD5EA", "fieldBorder": "#C4C0B9", "placeholder": "#54505E", "selected": "#EDD4CB", "focusedEdge": "#B86D79", "litEdge": "#D87D8B" },
+    "worn": { "accent": "#BE123C", "panel": "#F0EEF8", "card": "#F3EEDF", "tile": "#E4DFD3", "panelBorder": "#DAD5EA", "fieldBorder": "#C4C0B9", "placeholder": "#54505E", "selected": "#EDD4CB", "focusedEdge": "#B86D79", "litEdge": "#D87D8B", "menu": "#F3EEDF", "menuEdge": "#E7BEBB", "menuAccent": "#BE123C" },
     "onPanel": { "text": "#1F1B33", "muted": "#625D7E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1F1B33", "muted": "#54505E", "accent": "#BE123C", "hueText": "#4F46E5", "hueCode": "#036499" },
     "onLit": { "text": "#1F1B33", "muted": "#54505E", "accent": "#B51139", "hueText": "#4B43DA", "hueCode": "#036499" }
@@ -264,7 +264,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "highlight": "#F3EEDF" },
-    "worn": { "accent": "#5B4BDB", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#F3EEDF", "focusedEdge": "#938CC9", "litEdge": "#AFA5DD" },
+    "worn": { "accent": "#5B4BDB", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#F3EEDF", "focusedEdge": "#938CC9", "litEdge": "#AFA5DD", "menu": "#FFFFFF", "menuEdge": "#DBD7F7", "menuAccent": "#5B4BDB" },
     "onPanel": { "text": "#1F1B33", "muted": "#625D7E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#5B4BDB", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#5B4BDB", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -274,7 +274,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "accent": "#757575" },
-    "worn": { "accent": "#757575", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#EEEEEE", "focusedEdge": "#8B8B8B", "litEdge": "#B8B8B8" },
+    "worn": { "accent": "#757575", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#EEEEEE", "focusedEdge": "#8B8B8B", "litEdge": "#B8B8B8", "menu": "#FFFFFF", "menuEdge": "#E1E1E1", "menuAccent": "#757575" },
     "onPanel": { "text": "#1F1B33", "muted": "#625D7E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#757575", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#696969", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -284,7 +284,7 @@
     "accent": "teal",
     "mode": "light",
     "own": { "background": "#757575" },
-    "worn": { "accent": "#0F766E", "panel": "#757575", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#919191", "fieldBorder": "#CECDD2", "placeholder": "#625D7E", "selected": "#D1F4EF", "focusedEdge": "#6C9692", "litEdge": "#7ABBB5" },
+    "worn": { "accent": "#0F766E", "panel": "#757575", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#919191", "fieldBorder": "#CECDD2", "placeholder": "#625D7E", "selected": "#D1F4EF", "focusedEdge": "#6C9692", "litEdge": "#7ABBB5", "menu": "#FFFFFF", "menuEdge": "#CAE1DF", "menuAccent": "#0F766E" },
     "onPanel": { "text": "#FFFFFF", "muted": "#FDFDFD", "hueText": "#FFFFFF", "hueCode": "#F9FDFF" },
     "onCard": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#0F766E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#0F766E", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -294,7 +294,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "text": "#757575" },
-    "worn": { "accent": "#5B4BDB", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#6A6A6A", "selected": "#E9E5FF", "focusedEdge": "#938CC9", "litEdge": "#A9A0EF" },
+    "worn": { "accent": "#5B4BDB", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#6A6A6A", "selected": "#E9E5FF", "focusedEdge": "#938CC9", "litEdge": "#A9A0EF", "menu": "#FFFFFF", "menuEdge": "#DBD7F7", "menuAccent": "#5B4BDB" },
     "onPanel": { "text": "#696969", "muted": "#68676A", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#757575", "muted": "#6A6A6A", "accent": "#5B4BDB", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#636363", "muted": "#636363", "accent": "#5B4BDB", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -304,7 +304,7 @@
     "accent": "rose",
     "mode": "light",
     "own": { "card": "#757575" },
-    "worn": { "accent": "#BE123C", "panel": "#F0EEF8", "card": "#757575", "tile": "#6D6D6D", "panelBorder": "#DAD5EA", "fieldBorder": "#939393", "placeholder": "#FDFDFD", "selected": "#81656C", "focusedEdge": "#E6D0D6", "litEdge": "#9C4056" },
+    "worn": { "accent": "#BE123C", "panel": "#F0EEF8", "card": "#757575", "tile": "#6D6D6D", "panelBorder": "#DAD5EA", "fieldBorder": "#939393", "placeholder": "#FDFDFD", "selected": "#81656C", "focusedEdge": "#E6D0D6", "litEdge": "#9C4056", "menu": "#757575", "menuEdge": "#855F68", "menuAccent": "#FFFFFF" },
     "onPanel": { "text": "#1F1B33", "muted": "#625D7E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#FFFFFF", "muted": "#FDFDFD", "accent": "#FFFFFF", "hueText": "#FFFFFF", "hueCode": "#F9FDFF" },
     "onLit": { "text": "#FFFFFF", "muted": "#EEEEEE", "accent": "#FCF3F5", "hueText": "#EDF0FE", "hueCode": "#D8F2FE" }
@@ -314,7 +314,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "highlight": "#757575" },
-    "worn": { "accent": "#5B4BDB", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#757575", "focusedEdge": "#938CC9", "litEdge": "#6962A3" },
+    "worn": { "accent": "#5B4BDB", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#757575", "focusedEdge": "#938CC9", "litEdge": "#6962A3", "menu": "#FFFFFF", "menuEdge": "#DBD7F7", "menuAccent": "#5B4BDB" },
     "onPanel": { "text": "#1F1B33", "muted": "#625D7E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#5B4BDB", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#FFFFFF", "muted": "#FFFFFF", "accent": "#FFFFFF", "hueText": "#FFFFFF", "hueCode": "#F9FDFF" }
@@ -324,7 +324,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "border": "#654321" },
-    "worn": { "accent": "#5B4BDB", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#654321", "fieldBorder": "#654321", "placeholder": "#625D7E", "selected": "#E9E5FF", "focusedEdge": "#938CC9", "litEdge": "#654321" },
+    "worn": { "accent": "#5B4BDB", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#654321", "fieldBorder": "#654321", "placeholder": "#625D7E", "selected": "#E9E5FF", "focusedEdge": "#938CC9", "litEdge": "#654321", "menu": "#FFFFFF", "menuEdge": "#654321", "menuAccent": "#5B4BDB" },
     "onPanel": { "text": "#1F1B33", "muted": "#625D7E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#5B4BDB", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#5B4BDB", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -334,7 +334,7 @@
     "accent": "amber",
     "mode": "light",
     "own": { "accent": "#FFE08A", "highlight": "#FFF4D0" },
-    "worn": { "accent": "#FFE08A", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#FFF4D0", "focusedEdge": "#999076", "litEdge": "#FFEBB1" },
+    "worn": { "accent": "#FFE08A", "panel": "#F0EEF8", "card": "#FFFFFF", "tile": "#F4F2FB", "panelBorder": "#DAD5EA", "fieldBorder": "#CDC7E2", "placeholder": "#625D7E", "selected": "#FFF4D0", "focusedEdge": "#999076", "litEdge": "#FFEBB1", "menu": "#FFFFFF", "menuEdge": "#FFF8E5", "menuAccent": "#7F7045" },
     "onPanel": { "text": "#1F1B33", "muted": "#625D7E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#FFE08A", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1F1B33", "muted": "#625D7E", "accent": "#FFE08A", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -344,7 +344,7 @@
     "accent": "blue",
     "mode": "light",
     "own": { "background": "#101010", "text": "#303030", "card": "#383838" },
-    "worn": { "accent": "#1D4ED8", "panel": "#101010", "card": "#383838", "tile": "#373737", "panelBorder": "#272727", "fieldBorder": "#363636", "placeholder": "#A3A3A3", "selected": "#343C52", "focusedEdge": "#7585B2", "litEdge": "#2A448E" },
+    "worn": { "accent": "#1D4ED8", "panel": "#101010", "card": "#383838", "tile": "#373737", "panelBorder": "#272727", "fieldBorder": "#363636", "placeholder": "#A3A3A3", "selected": "#343C52", "focusedEdge": "#7585B2", "litEdge": "#2A448E", "menu": "#383838", "menuEdge": "#323D5B", "menuAccent": "#8EA7EC" },
     "onPanel": { "text": "#838383", "muted": "#7D7D7D", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#303030", "muted": "#A3A3A3", "accent": "#8EA7EC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#ACACAC", "muted": "#ADADAD", "accent": "#8EA7EC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -354,7 +354,7 @@
     "accent": "green",
     "mode": "light",
     "own": { "accent": "#A21CAF", "background": "#1F3A5F", "text": "#123456", "card": "#FAF3E0", "border": "#654321", "highlight": "#FFE08A" },
-    "worn": { "accent": "#A21CAF", "panel": "#1F3A5F", "card": "#FAF3E0", "tile": "#EAE6D6", "panelBorder": "#654321", "fieldBorder": "#654321", "placeholder": "#4C6479", "selected": "#FFE08A", "focusedEdge": "#AF74AA", "litEdge": "#654321" },
+    "worn": { "accent": "#A21CAF", "panel": "#1F3A5F", "card": "#FAF3E0", "tile": "#EAE6D6", "panelBorder": "#654321", "fieldBorder": "#654321", "placeholder": "#4C6479", "selected": "#FFE08A", "focusedEdge": "#AF74AA", "litEdge": "#654321", "menu": "#FAF3E0", "menuEdge": "#654321", "menuAccent": "#A21CAF" },
     "onPanel": { "text": "#A0AEBB", "muted": "#99A7B6", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#123456", "muted": "#4C6479", "accent": "#A21CAF", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#123456", "muted": "#4C6479", "accent": "#A21CAF", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -364,7 +364,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "accent": "#FF8800" },
-    "worn": { "accent": "#FF8800", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#452F2E", "focusedEdge": "#9B6433", "litEdge": "#995719" },
+    "worn": { "accent": "#FF8800", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#452F2E", "focusedEdge": "#9B6433", "litEdge": "#995719", "menu": "#1D1A31", "menuEdge": "#4F3226", "menuAccent": "#FF8800" },
     "onPanel": { "text": "#E7E5F7", "muted": "#9D99C0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#FF8800", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#FF8800", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -374,7 +374,7 @@
     "accent": "teal",
     "mode": "dark",
     "own": { "background": "#FF8800" },
-    "worn": { "accent": "#5EEAD4", "panel": "#FF8800", "card": "#211E37", "tile": "#181628", "panelBorder": "#D8780C", "fieldBorder": "#4D4A61", "placeholder": "#9D99C0", "selected": "#1E393D", "focusedEdge": "#408486", "litEdge": "#3B8981" },
+    "worn": { "accent": "#5EEAD4", "panel": "#FF8800", "card": "#211E37", "tile": "#181628", "panelBorder": "#D8780C", "fieldBorder": "#4D4A61", "placeholder": "#9D99C0", "selected": "#1E393D", "focusedEdge": "#408486", "litEdge": "#3B8981", "menu": "#1D1A31", "menuEdge": "#2B4855", "menuAccent": "#5EEAD4" },
     "onPanel": { "text": "#3A393E", "muted": "#4B3621", "hueText": "#2F2A89", "hueCode": "#023F61" },
     "onCard": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#5EEAD4", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#5EEAD4", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -384,7 +384,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "text": "#FF8800" },
-    "worn": { "accent": "#A5A1FF", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#CB751A", "selected": "#2A2650", "focusedEdge": "#6B68A0", "litEdge": "#615D9F" },
+    "worn": { "accent": "#A5A1FF", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#CB751A", "selected": "#2A2650", "focusedEdge": "#6B68A0", "litEdge": "#615D9F", "menu": "#1D1A31", "menuEdge": "#3B385E", "menuAccent": "#A5A1FF" },
     "onPanel": { "text": "#FF8800", "muted": "#C56C0A", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#FF8800", "muted": "#CE7D26", "accent": "#A5A1FF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#FF8800", "muted": "#D08432", "accent": "#A5A1FF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -394,7 +394,7 @@
     "accent": "rose",
     "mode": "dark",
     "own": { "card": "#FF8800" },
-    "worn": { "accent": "#FDA4AF", "panel": "#181628", "card": "#FF8800", "tile": "#F18204", "panelBorder": "#2F2B4C", "fieldBorder": "#D3760D", "placeholder": "#44311D", "selected": "#FF8B15", "focusedEdge": "#724328", "litEdge": "#FE965A" },
+    "worn": { "accent": "#FDA4AF", "panel": "#181628", "card": "#FF8800", "tile": "#F18204", "panelBorder": "#2F2B4C", "fieldBorder": "#D3760D", "placeholder": "#44311D", "selected": "#FF8B15", "focusedEdge": "#724328", "litEdge": "#FE965A", "menu": "#FF8800", "menuEdge": "#FF8E27", "menuAccent": "#4C3134" },
     "onPanel": { "text": "#E7E5F7", "muted": "#9D99C0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#37363B", "muted": "#44311D", "accent": "#3F292C", "hueText": "#2B267E", "hueCode": "#023A59" },
     "onLit": { "text": "#37363B", "muted": "#4F3821", "accent": "#4C3134", "hueText": "#332D95", "hueCode": "#023F61" }
@@ -404,7 +404,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "highlight": "#FF8800" },
-    "worn": { "accent": "#A5A1FF", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#FF8800", "focusedEdge": "#6B68A0", "litEdge": "#D79373" },
+    "worn": { "accent": "#A5A1FF", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#FF8800", "focusedEdge": "#6B68A0", "litEdge": "#D79373", "menu": "#1D1A31", "menuEdge": "#3B385E", "menuAccent": "#A5A1FF" },
     "onPanel": { "text": "#E7E5F7", "muted": "#9D99C0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#A5A1FF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#3A393E", "muted": "#373643", "accent": "#3A3859", "hueText": "#2F2A89", "hueCode": "#023F61" }
@@ -414,7 +414,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "accent": "#123456" },
-    "worn": { "accent": "#123456", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#1F223C", "focusedEdge": "#6A7487", "litEdge": "#192A48" },
+    "worn": { "accent": "#123456", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#1F223C", "focusedEdge": "#6A7487", "litEdge": "#192A48", "menu": "#1D1A31", "menuEdge": "#1B2039", "menuAccent": "#7D8FA2" },
     "onPanel": { "text": "#E7E5F7", "muted": "#9D99C0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#123456", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#7D8FA2", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -424,7 +424,7 @@
     "accent": "teal",
     "mode": "dark",
     "own": { "background": "#123456" },
-    "worn": { "accent": "#5EEAD4", "panel": "#123456", "card": "#211E37", "tile": "#181628", "panelBorder": "#3D5776", "fieldBorder": "#4D4A61", "placeholder": "#9D99C0", "selected": "#1E393D", "focusedEdge": "#408486", "litEdge": "#3B8981" },
+    "worn": { "accent": "#5EEAD4", "panel": "#123456", "card": "#211E37", "tile": "#181628", "panelBorder": "#3D5776", "fieldBorder": "#4D4A61", "placeholder": "#9D99C0", "selected": "#1E393D", "focusedEdge": "#408486", "litEdge": "#3B8981", "menu": "#1D1A31", "menuEdge": "#2B4855", "menuAccent": "#5EEAD4" },
     "onPanel": { "text": "#E7E5F7", "muted": "#B2B9CF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#5EEAD4", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#5EEAD4", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -434,7 +434,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "text": "#123456" },
-    "worn": { "accent": "#A5A1FF", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#7F8D9E", "selected": "#2A2650", "focusedEdge": "#6B68A0", "litEdge": "#615D9F" },
+    "worn": { "accent": "#A5A1FF", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#7F8D9E", "selected": "#2A2650", "focusedEdge": "#6B68A0", "litEdge": "#615D9F", "menu": "#1D1A31", "menuEdge": "#3B385E", "menuAccent": "#A5A1FF" },
     "onPanel": { "text": "#71859A", "muted": "#7C8798", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#123456", "muted": "#8B97A7", "accent": "#A5A1FF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#899AAB", "muted": "#8B97A7", "accent": "#A5A1FF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -444,7 +444,7 @@
     "accent": "rose",
     "mode": "dark",
     "own": { "card": "#123456" },
-    "worn": { "accent": "#FDA4AF", "panel": "#181628", "card": "#123456", "tile": "#214061", "panelBorder": "#2F2B4C", "fieldBorder": "#415B79", "placeholder": "#B2B9CF", "selected": "#384664", "focusedEdge": "#8E7389", "litEdge": "#917086" },
+    "worn": { "accent": "#FDA4AF", "panel": "#181628", "card": "#123456", "tile": "#214061", "panelBorder": "#2F2B4C", "fieldBorder": "#415B79", "placeholder": "#B2B9CF", "selected": "#384664", "focusedEdge": "#8E7389", "litEdge": "#917086", "menu": "#123456", "menuEdge": "#464D6A", "menuAccent": "#FDA4AF" },
     "onPanel": { "text": "#E7E5F7", "muted": "#9D99C0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#E7E5F7", "muted": "#B2B9CF", "accent": "#FDA4AF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#E7E5F7", "muted": "#B2B9CF", "accent": "#FDA4AF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -454,7 +454,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "highlight": "#123456" },
-    "worn": { "accent": "#A5A1FF", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#123456", "focusedEdge": "#6B68A0", "litEdge": "#5465A2" },
+    "worn": { "accent": "#A5A1FF", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#123456", "focusedEdge": "#6B68A0", "litEdge": "#5465A2", "menu": "#1D1A31", "menuEdge": "#3B385E", "menuAccent": "#A5A1FF" },
     "onPanel": { "text": "#E7E5F7", "muted": "#9D99C0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#A5A1FF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#A5A1FF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -464,7 +464,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "accent": "#F3EEDF" },
-    "worn": { "accent": "#F3EEDF", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#433F52", "focusedEdge": "#8A868B", "litEdge": "#928E91" },
+    "worn": { "accent": "#F3EEDF", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#433F52", "focusedEdge": "#8A868B", "litEdge": "#928E91", "menu": "#1D1A31", "menuEdge": "#4C4957", "menuAccent": "#F3EEDF" },
     "onPanel": { "text": "#E7E5F7", "muted": "#9D99C0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#F3EEDF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#E7E5F7", "muted": "#B1ADCD", "accent": "#F3EEDF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -474,7 +474,7 @@
     "accent": "teal",
     "mode": "dark",
     "own": { "background": "#F3EEDF" },
-    "worn": { "accent": "#5EEAD4", "panel": "#F3EEDF", "card": "#211E37", "tile": "#181628", "panelBorder": "#D7D3C9", "fieldBorder": "#4D4A61", "placeholder": "#9D99C0", "selected": "#1E393D", "focusedEdge": "#408486", "litEdge": "#3B8981" },
+    "worn": { "accent": "#5EEAD4", "panel": "#F3EEDF", "card": "#211E37", "tile": "#181628", "panelBorder": "#D7D3C9", "fieldBorder": "#4D4A61", "placeholder": "#9D99C0", "selected": "#1E393D", "focusedEdge": "#408486", "litEdge": "#3B8981", "menu": "#1D1A31", "menuEdge": "#2B4855", "menuAccent": "#5EEAD4" },
     "onPanel": { "text": "#68676F", "muted": "#686768", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#5EEAD4", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#5EEAD4", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -484,7 +484,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "text": "#F3EEDF" },
-    "worn": { "accent": "#A5A1FF", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#BFBAB5", "selected": "#2A2650", "focusedEdge": "#6B68A0", "litEdge": "#615D9F" },
+    "worn": { "accent": "#A5A1FF", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#BFBAB5", "selected": "#2A2650", "focusedEdge": "#6B68A0", "litEdge": "#615D9F", "menu": "#1D1A31", "menuEdge": "#3B385E", "menuAccent": "#A5A1FF" },
     "onPanel": { "text": "#F3EEDF", "muted": "#BCB8B1", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#F3EEDF", "muted": "#BFBAB5", "accent": "#A5A1FF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#F3EEDF", "muted": "#BFBAB5", "accent": "#A5A1FF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -494,7 +494,7 @@
     "accent": "rose",
     "mode": "dark",
     "own": { "card": "#F3EEDF" },
-    "worn": { "accent": "#FDA4AF", "panel": "#181628", "card": "#F3EEDF", "tile": "#E9E5D7", "panelBorder": "#2F2B4C", "fieldBorder": "#D3CFC5", "placeholder": "#656465", "selected": "#F4E5D9", "focusedEdge": "#957977", "litEdge": "#F8C8C6" },
+    "worn": { "accent": "#FDA4AF", "panel": "#181628", "card": "#F3EEDF", "tile": "#E9E5D7", "panelBorder": "#2F2B4C", "fieldBorder": "#D3CFC5", "placeholder": "#656465", "selected": "#F4E5D9", "focusedEdge": "#957977", "litEdge": "#F8C8C6", "menu": "#F3EEDF", "menuEdge": "#F5DED4", "menuAccent": "#8B5A60" },
     "onPanel": { "text": "#E7E5F7", "muted": "#9D99C0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#636269", "muted": "#656465", "accent": "#7E5257", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#636269", "muted": "#656465", "accent": "#8B5A60", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -504,7 +504,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "highlight": "#F3EEDF" },
-    "worn": { "accent": "#A5A1FF", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#F3EEDF", "focusedEdge": "#6B68A0", "litEdge": "#D0CBED" },
+    "worn": { "accent": "#A5A1FF", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#F3EEDF", "focusedEdge": "#6B68A0", "litEdge": "#D0CBED", "menu": "#1D1A31", "menuEdge": "#3B385E", "menuAccent": "#A5A1FF" },
     "onPanel": { "text": "#E7E5F7", "muted": "#9D99C0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#A5A1FF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#68676F", "muted": "#66637D", "accent": "#636199", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -514,7 +514,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "accent": "#757575" },
-    "worn": { "accent": "#757575", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#2E2C41", "focusedEdge": "#6F6E78", "litEdge": "#4E4D58" },
+    "worn": { "accent": "#757575", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#2E2C41", "focusedEdge": "#6F6E78", "litEdge": "#4E4D58", "menu": "#1D1A31", "menuEdge": "#302E40", "menuAccent": "#8A8A8A" },
     "onPanel": { "text": "#E7E5F7", "muted": "#9D99C0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#757575", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#989898", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -524,7 +524,7 @@
     "accent": "teal",
     "mode": "dark",
     "own": { "background": "#757575" },
-    "worn": { "accent": "#5EEAD4", "panel": "#757575", "card": "#211E37", "tile": "#181628", "panelBorder": "#909090", "fieldBorder": "#4D4A61", "placeholder": "#9D99C0", "selected": "#1E393D", "focusedEdge": "#408486", "litEdge": "#3B8981" },
+    "worn": { "accent": "#5EEAD4", "panel": "#757575", "card": "#211E37", "tile": "#181628", "panelBorder": "#909090", "fieldBorder": "#4D4A61", "placeholder": "#9D99C0", "selected": "#1E393D", "focusedEdge": "#408486", "litEdge": "#3B8981", "menu": "#1D1A31", "menuEdge": "#2B4855", "menuAccent": "#5EEAD4" },
     "onPanel": { "text": "#FDFCFE", "muted": "#FDFDFD", "hueText": "#FFFFFF", "hueCode": "#F9FDFF" },
     "onCard": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#5EEAD4", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#5EEAD4", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -534,7 +534,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "text": "#757575" },
-    "worn": { "accent": "#A5A1FF", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#88878C", "selected": "#2A2650", "focusedEdge": "#6B68A0", "litEdge": "#615D9F" },
+    "worn": { "accent": "#A5A1FF", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#88878C", "selected": "#2A2650", "focusedEdge": "#6B68A0", "litEdge": "#615D9F", "menu": "#1D1A31", "menuEdge": "#3B385E", "menuAccent": "#A5A1FF" },
     "onPanel": { "text": "#838383", "muted": "#868689", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#757575", "muted": "#908F94", "accent": "#A5A1FF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#989898", "muted": "#98979C", "accent": "#A5A1FF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -544,7 +544,7 @@
     "accent": "rose",
     "mode": "dark",
     "own": { "card": "#757575" },
-    "worn": { "accent": "#FDA4AF", "panel": "#181628", "card": "#757575", "tile": "#6D6D6D", "panelBorder": "#2F2B4C", "fieldBorder": "#939393", "placeholder": "#FDFDFD", "selected": "#8B7D7E", "focusedEdge": "#E0CCCE", "litEdge": "#BE8F94" },
+    "worn": { "accent": "#FDA4AF", "panel": "#181628", "card": "#757575", "tile": "#6D6D6D", "panelBorder": "#2F2B4C", "fieldBorder": "#939393", "placeholder": "#FDFDFD", "selected": "#8B7D7E", "focusedEdge": "#E0CCCE", "litEdge": "#BE8F94", "menu": "#757575", "menuEdge": "#937F82", "menuAccent": "#FFFFFF" },
     "onPanel": { "text": "#E7E5F7", "muted": "#9D99C0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#FDFCFE", "muted": "#FDFDFD", "accent": "#FFFFFF", "hueText": "#FFFFFF", "hueCode": "#F9FDFF" },
     "onLit": { "text": "#0D0D0D", "muted": "#161616", "accent": "#191011", "hueText": "#141139", "hueCode": "#011A28" }
@@ -554,7 +554,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "highlight": "#757575" },
-    "worn": { "accent": "#A5A1FF", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#757575", "focusedEdge": "#6B68A0", "litEdge": "#8B89B3" },
+    "worn": { "accent": "#A5A1FF", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#757575", "focusedEdge": "#6B68A0", "litEdge": "#8B89B3", "menu": "#1D1A31", "menuEdge": "#3B385E", "menuAccent": "#A5A1FF" },
     "onPanel": { "text": "#E7E5F7", "muted": "#9D99C0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#A5A1FF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#FDFCFE", "muted": "#FFFFFF", "accent": "#FFFFFF", "hueText": "#FFFFFF", "hueCode": "#F9FDFF" }
@@ -564,7 +564,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "border": "#654321" },
-    "worn": { "accent": "#A5A1FF", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#654321", "fieldBorder": "#654321", "placeholder": "#9D99C0", "selected": "#2A2650", "focusedEdge": "#6B68A0", "litEdge": "#654321" },
+    "worn": { "accent": "#A5A1FF", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#654321", "fieldBorder": "#654321", "placeholder": "#9D99C0", "selected": "#2A2650", "focusedEdge": "#6B68A0", "litEdge": "#654321", "menu": "#1D1A31", "menuEdge": "#654321", "menuAccent": "#A5A1FF" },
     "onPanel": { "text": "#E7E5F7", "muted": "#9D99C0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#A5A1FF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#A5A1FF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -574,7 +574,7 @@
     "accent": "amber",
     "mode": "dark",
     "own": { "accent": "#FFE08A", "highlight": "#FFF4D0" },
-    "worn": { "accent": "#FFE08A", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#FFF4D0", "focusedEdge": "#907F61", "litEdge": "#FFEBB1" },
+    "worn": { "accent": "#FFE08A", "panel": "#181628", "card": "#211E37", "tile": "#181628", "panelBorder": "#2F2B4C", "fieldBorder": "#3F3A63", "placeholder": "#9D99C0", "selected": "#FFF4D0", "focusedEdge": "#907F61", "litEdge": "#FFEBB1", "menu": "#1D1A31", "menuEdge": "#4F4645", "menuAccent": "#FFE08A" },
     "onPanel": { "text": "#E7E5F7", "muted": "#9D99C0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#E7E5F7", "muted": "#9D99C0", "accent": "#FFE08A", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#68676F", "muted": "#6E6B86", "accent": "#FFE08A", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -584,7 +584,7 @@
     "accent": "blue",
     "mode": "dark",
     "own": { "background": "#101010", "text": "#303030", "card": "#383838" },
-    "worn": { "accent": "#93C5FD", "panel": "#101010", "card": "#383838", "tile": "#373737", "panelBorder": "#272727", "fieldBorder": "#363636", "placeholder": "#A3A3A3", "selected": "#474F58", "focusedEdge": "#6E85A0", "litEdge": "#6984A2" },
+    "worn": { "accent": "#93C5FD", "panel": "#101010", "card": "#383838", "tile": "#373737", "panelBorder": "#272727", "fieldBorder": "#363636", "placeholder": "#A3A3A3", "selected": "#474F58", "focusedEdge": "#6E85A0", "litEdge": "#6984A2", "menu": "#383838", "menuEdge": "#4C5763", "menuAccent": "#93C5FD" },
     "onPanel": { "text": "#838383", "muted": "#7D7D7D", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#303030", "muted": "#A3A3A3", "accent": "#93C5FD", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#C1C1C1", "muted": "#C2C2C2", "accent": "#93C5FD", "hueText": "#AEBCFC", "hueCode": "#7DD3FC" }
@@ -594,7 +594,7 @@
     "accent": "green",
     "mode": "dark",
     "own": { "accent": "#A21CAF", "background": "#1F3A5F", "text": "#123456", "card": "#FAF3E0", "border": "#654321", "highlight": "#FFE08A" },
-    "worn": { "accent": "#A21CAF", "panel": "#1F3A5F", "card": "#FAF3E0", "tile": "#EAE6D6", "panelBorder": "#654321", "fieldBorder": "#654321", "placeholder": "#4C6479", "selected": "#FFE08A", "focusedEdge": "#AF74AA", "litEdge": "#654321" },
+    "worn": { "accent": "#A21CAF", "panel": "#1F3A5F", "card": "#FAF3E0", "tile": "#EAE6D6", "panelBorder": "#654321", "fieldBorder": "#654321", "placeholder": "#4C6479", "selected": "#FFE08A", "focusedEdge": "#AF74AA", "litEdge": "#654321", "menu": "#FAF3E0", "menuEdge": "#654321", "menuAccent": "#A21CAF" },
     "onPanel": { "text": "#A0AEBB", "muted": "#99A7B6", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#123456", "muted": "#4C6479", "accent": "#A21CAF", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#123456", "muted": "#4C6479", "accent": "#A21CAF", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -604,7 +604,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": {},
-    "worn": { "accent": "#4F46E5", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#E5EBFF", "focusedEdge": "#8E8BCE", "litEdge": "#A2A1F3" },
+    "worn": { "accent": "#4F46E5", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#E5EBFF", "focusedEdge": "#8E8BCE", "litEdge": "#A2A1F3", "menu": "#FFFFFF", "menuEdge": "#D8D6F9", "menuAccent": "#4F46E5" },
     "onPanel": { "text": "#1B1D27", "muted": "#5C5F6E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#4F46E5", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#4F46E5", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -614,7 +614,7 @@
     "accent": "blue",
     "mode": "light",
     "own": {},
-    "worn": { "accent": "#1D4ED8", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#E2EBFF", "focusedEdge": "#798EC9", "litEdge": "#89A4ED" },
+    "worn": { "accent": "#1D4ED8", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#E2EBFF", "focusedEdge": "#798EC9", "litEdge": "#89A4ED", "menu": "#FFFFFF", "menuEdge": "#CDD8F6", "menuAccent": "#1D4ED8" },
     "onPanel": { "text": "#1B1D27", "muted": "#5C5F6E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#1D4ED8", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#1D4ED8", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -624,7 +624,7 @@
     "accent": "teal",
     "mode": "light",
     "own": {},
-    "worn": { "accent": "#0F766E", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#D1F4EF", "focusedEdge": "#6C9692", "litEdge": "#7ABBB5" },
+    "worn": { "accent": "#0F766E", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#D1F4EF", "focusedEdge": "#6C9692", "litEdge": "#7ABBB5", "menu": "#FFFFFF", "menuEdge": "#CAE1DF", "menuAccent": "#0F766E" },
     "onPanel": { "text": "#1B1D27", "muted": "#5C5F6E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#0F766E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#0F766E", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -634,7 +634,7 @@
     "accent": "green",
     "mode": "light",
     "own": {},
-    "worn": { "accent": "#166534", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#D9F1DD", "focusedEdge": "#769783", "litEdge": "#81B291" },
+    "worn": { "accent": "#166534", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#D9F1DD", "focusedEdge": "#769783", "litEdge": "#81B291", "menu": "#FFFFFF", "menuEdge": "#CCDDD2", "menuAccent": "#166534" },
     "onPanel": { "text": "#1B1D27", "muted": "#5C5F6E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#166534", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#166534", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -644,7 +644,7 @@
     "accent": "amber",
     "mode": "light",
     "own": {},
-    "worn": { "accent": "#9A4A08", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#FFE7D8", "focusedEdge": "#AE8C70", "litEdge": "#D2A07A" },
+    "worn": { "accent": "#9A4A08", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#FFE7D8", "focusedEdge": "#AE8C70", "litEdge": "#D2A07A", "menu": "#FFFFFF", "menuEdge": "#E9D7C9", "menuAccent": "#9A4A08" },
     "onPanel": { "text": "#1B1D27", "muted": "#5C5F6E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#9A4A08", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#9A4A08", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -654,7 +654,7 @@
     "accent": "rose",
     "mode": "light",
     "own": {},
-    "worn": { "accent": "#BE123C", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#FEE1E8", "focusedEdge": "#C97B8E", "litEdge": "#E1849B" },
+    "worn": { "accent": "#BE123C", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#FEE1E8", "focusedEdge": "#C97B8E", "litEdge": "#E1849B", "menu": "#FFFFFF", "menuEdge": "#F1CBD4", "menuAccent": "#BE123C" },
     "onPanel": { "text": "#1B1D27", "muted": "#5C5F6E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#BE123C", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#BE123C", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -664,7 +664,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": {},
-    "worn": { "accent": "#A5B4FC", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#272C4E", "focusedEdge": "#606A97", "litEdge": "#60699C" },
+    "worn": { "accent": "#A5B4FC", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#272C4E", "focusedEdge": "#606A97", "litEdge": "#60699C", "menu": "#1A1E2E", "menuEdge": "#393F5B", "menuAccent": "#A5B4FC" },
     "onPanel": { "text": "#F1F2F6", "muted": "#9A9DB0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#A5B4FC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#A5B4FC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -674,7 +674,7 @@
     "accent": "blue",
     "mode": "dark",
     "own": {},
-    "worn": { "accent": "#93C5FD", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#233050", "focusedEdge": "#577397", "litEdge": "#55739E" },
+    "worn": { "accent": "#93C5FD", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#233050", "focusedEdge": "#577397", "litEdge": "#55739E", "menu": "#1A1E2E", "menuEdge": "#35435C", "menuAccent": "#93C5FD" },
     "onPanel": { "text": "#F1F2F6", "muted": "#9A9DB0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#93C5FD", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#93C5FD", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -684,7 +684,7 @@
     "accent": "teal",
     "mode": "dark",
     "own": {},
-    "worn": { "accent": "#5EEAD4", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#1C393B", "focusedEdge": "#3D8583", "litEdge": "#3A8980" },
+    "worn": { "accent": "#5EEAD4", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#1C393B", "focusedEdge": "#3D8583", "litEdge": "#3A8980", "menu": "#1A1E2E", "menuEdge": "#294B53", "menuAccent": "#5EEAD4" },
     "onPanel": { "text": "#F1F2F6", "muted": "#9A9DB0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#5EEAD4", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#5EEAD4", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -694,7 +694,7 @@
     "accent": "green",
     "mode": "dark",
     "own": {},
-    "worn": { "accent": "#86EFAC", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#243933", "focusedEdge": "#51886F", "litEdge": "#508B69" },
+    "worn": { "accent": "#86EFAC", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#243933", "focusedEdge": "#51886F", "litEdge": "#508B69", "menu": "#1A1E2E", "menuEdge": "#324C4A", "menuAccent": "#86EFAC" },
     "onPanel": { "text": "#F1F2F6", "muted": "#9A9DB0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#86EFAC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#86EFAC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -704,7 +704,7 @@
     "accent": "amber",
     "mode": "dark",
     "own": {},
-    "worn": { "accent": "#FCD34D", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#3C3426", "focusedEdge": "#8C7A3F", "litEdge": "#927C38" },
+    "worn": { "accent": "#FCD34D", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#3C3426", "focusedEdge": "#8C7A3F", "litEdge": "#927C38", "menu": "#1A1E2E", "menuEdge": "#4C4635", "menuAccent": "#FCD34D" },
     "onPanel": { "text": "#F1F2F6", "muted": "#9A9DB0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#FCD34D", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#FCD34D", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -714,7 +714,7 @@
     "accent": "rose",
     "mode": "dark",
     "own": {},
-    "worn": { "accent": "#FDA4AF", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#452A34", "focusedEdge": "#8C6270", "litEdge": "#98616B" },
+    "worn": { "accent": "#FDA4AF", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#452A34", "focusedEdge": "#8C6270", "litEdge": "#98616B", "menu": "#1A1E2E", "menuEdge": "#4C3B4A", "menuAccent": "#FDA4AF" },
     "onPanel": { "text": "#F1F2F6", "muted": "#9A9DB0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#FDA4AF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#FDA4AF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -724,7 +724,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "accent": "#FF8800" },
-    "worn": { "accent": "#FF8800", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#FFF1E0", "focusedEdge": "#B2895A", "litEdge": "#FFC27B" },
+    "worn": { "accent": "#FF8800", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#FFF1E0", "focusedEdge": "#B2895A", "litEdge": "#FFC27B", "menu": "#FFFFFF", "menuEdge": "#FFE5C7", "menuAccent": "#B25F00" },
     "onPanel": { "text": "#1B1D27", "muted": "#5C5F6E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#FF8800", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#A65800", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -734,7 +734,7 @@
     "accent": "teal",
     "mode": "light",
     "own": { "background": "#FF8800" },
-    "worn": { "accent": "#0F766E", "panel": "#FF8800", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D17308", "fieldBorder": "#CDCDCF", "placeholder": "#5C5F6E", "selected": "#D1F4EF", "focusedEdge": "#6C9692", "litEdge": "#7ABBB5" },
+    "worn": { "accent": "#0F766E", "panel": "#FF8800", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D17308", "fieldBorder": "#CDCDCF", "placeholder": "#5C5F6E", "selected": "#D1F4EF", "focusedEdge": "#6C9692", "litEdge": "#7ABBB5", "menu": "#FFFFFF", "menuEdge": "#CAE1DF", "menuAccent": "#0F766E" },
     "onPanel": { "text": "#1B1D27", "muted": "#50351C", "hueText": "#2F2A89", "hueCode": "#023F61" },
     "onCard": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#0F766E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#0F766E", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -744,7 +744,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "text": "#FF8800" },
-    "worn": { "accent": "#4F46E5", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#8C5B23", "selected": "#E5EBFF", "focusedEdge": "#8E8BCE", "litEdge": "#A2A1F3" },
+    "worn": { "accent": "#4F46E5", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#8C5B23", "selected": "#E5EBFF", "focusedEdge": "#8E8BCE", "litEdge": "#A2A1F3", "menu": "#FFFFFF", "menuEdge": "#D8D6F9", "menuAccent": "#4F46E5" },
     "onPanel": { "text": "#A65800", "muted": "#8A5E2E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#FF8800", "muted": "#8C5B23", "accent": "#4F46E5", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#995200", "muted": "#8C5B23", "accent": "#4F46E5", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -754,7 +754,7 @@
     "accent": "rose",
     "mode": "light",
     "own": { "card": "#FF8800" },
-    "worn": { "accent": "#BE123C", "panel": "#EEEFF4", "card": "#FF8800", "tile": "#EF8103", "panelBorder": "#D5D8E5", "fieldBorder": "#CD7009", "placeholder": "#473019", "selected": "#F77A07", "focusedEdge": "#913213", "litEdge": "#DD4B1F" },
+    "worn": { "accent": "#BE123C", "panel": "#EEEFF4", "card": "#FF8800", "tile": "#EF8103", "panelBorder": "#D5D8E5", "fieldBorder": "#CD7009", "placeholder": "#473019", "selected": "#F77A07", "focusedEdge": "#913213", "litEdge": "#DD4B1F", "menu": "#FF8800", "menuEdge": "#F16E0D", "menuAccent": "#7B0C27" },
     "onPanel": { "text": "#1B1D27", "muted": "#5C5F6E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1B1D27", "muted": "#473019", "accent": "#680A21", "hueText": "#2B267E", "hueCode": "#013450" },
     "onLit": { "text": "#1B1D27", "muted": "#473019", "accent": "#680A21", "hueText": "#2B267E", "hueCode": "#013450" }
@@ -764,7 +764,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "highlight": "#FF8800" },
-    "worn": { "accent": "#4F46E5", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#FF8800", "focusedEdge": "#8E8BCE", "litEdge": "#B06A67" },
+    "worn": { "accent": "#4F46E5", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#FF8800", "focusedEdge": "#8E8BCE", "litEdge": "#B06A67", "menu": "#FFFFFF", "menuEdge": "#D8D6F9", "menuAccent": "#4F46E5" },
     "onPanel": { "text": "#1B1D27", "muted": "#5C5F6E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#4F46E5", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1B1D27", "muted": "#373942", "accent": "#2F2A89", "hueText": "#2F2A89", "hueCode": "#023F61" }
@@ -774,7 +774,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "accent": "#123456" },
-    "worn": { "accent": "#123456", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#E3E7EB", "focusedEdge": "#8292A2", "litEdge": "#8596A8" },
+    "worn": { "accent": "#123456", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#E3E7EB", "focusedEdge": "#8292A2", "litEdge": "#8596A8", "menu": "#FFFFFF", "menuEdge": "#CBD2DA", "menuAccent": "#123456" },
     "onPanel": { "text": "#1B1D27", "muted": "#5C5F6E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#123456", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#123456", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -784,7 +784,7 @@
     "accent": "teal",
     "mode": "light",
     "own": { "background": "#123456" },
-    "worn": { "accent": "#0F766E", "panel": "#123456", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#2F4B67", "fieldBorder": "#CDCDCF", "placeholder": "#5C5F6E", "selected": "#D1F4EF", "focusedEdge": "#6C9692", "litEdge": "#7ABBB5" },
+    "worn": { "accent": "#0F766E", "panel": "#123456", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#2F4B67", "fieldBorder": "#CDCDCF", "placeholder": "#5C5F6E", "selected": "#D1F4EF", "focusedEdge": "#6C9692", "litEdge": "#7ABBB5", "menu": "#FFFFFF", "menuEdge": "#CAE1DF", "menuAccent": "#0F766E" },
     "onPanel": { "text": "#A4A5A9", "muted": "#939BA4", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#0F766E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#0F766E", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -794,7 +794,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "text": "#123456" },
-    "worn": { "accent": "#4F46E5", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#4D6780", "selected": "#E5EBFF", "focusedEdge": "#8E8BCE", "litEdge": "#A2A1F3" },
+    "worn": { "accent": "#4F46E5", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#4D6780", "selected": "#E5EBFF", "focusedEdge": "#8E8BCE", "litEdge": "#A2A1F3", "menu": "#FFFFFF", "menuEdge": "#D8D6F9", "menuAccent": "#4F46E5" },
     "onPanel": { "text": "#123456", "muted": "#49637E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#123456", "muted": "#4D6780", "accent": "#4F46E5", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#123456", "muted": "#4D6780", "accent": "#4F46E5", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -804,7 +804,7 @@
     "accent": "rose",
     "mode": "light",
     "own": { "card": "#123456" },
-    "worn": { "accent": "#BE123C", "panel": "#EEEFF4", "card": "#123456", "tile": "#1C3C5C", "panelBorder": "#D5D8E5", "fieldBorder": "#324D68", "placeholder": "#A0A7AF", "selected": "#2E2F52", "focusedEdge": "#9D7089", "litEdge": "#6F2248" },
+    "worn": { "accent": "#BE123C", "panel": "#EEEFF4", "card": "#123456", "tile": "#1C3C5C", "panelBorder": "#D5D8E5", "fieldBorder": "#324D68", "placeholder": "#A0A7AF", "selected": "#2E2F52", "focusedEdge": "#9D7089", "litEdge": "#6F2248", "menu": "#123456", "menuEdge": "#382D50", "menuAccent": "#DF899E" },
     "onPanel": { "text": "#1B1D27", "muted": "#5C5F6E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#A4A5A9", "muted": "#A0A7AF", "accent": "#E294A7", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#A4A5A9", "muted": "#939BA4", "accent": "#DF899E", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -814,7 +814,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "highlight": "#123456" },
-    "worn": { "accent": "#4F46E5", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#123456", "focusedEdge": "#8E8BCE", "litEdge": "#2D3C96" },
+    "worn": { "accent": "#4F46E5", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#123456", "focusedEdge": "#8E8BCE", "litEdge": "#2D3C96", "menu": "#FFFFFF", "menuEdge": "#D8D6F9", "menuAccent": "#4F46E5" },
     "onPanel": { "text": "#1B1D27", "muted": "#5C5F6E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#4F46E5", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#A4A5A9", "muted": "#9D9FA8", "accent": "#9590EF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -824,7 +824,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "accent": "#F3EEDF" },
-    "worn": { "accent": "#F3EEDF", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#FEFDFB", "focusedEdge": "#95948F", "litEdge": "#F9F6EE" },
+    "worn": { "accent": "#F3EEDF", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#FEFDFB", "focusedEdge": "#95948F", "litEdge": "#F9F6EE", "menu": "#FFFFFF", "menuEdge": "#FCFBF8", "menuAccent": "#6D6B64" },
     "onPanel": { "text": "#1B1D27", "muted": "#5C5F6E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#F3EEDF", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#6D6B64", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -834,7 +834,7 @@
     "accent": "teal",
     "mode": "light",
     "own": { "background": "#F3EEDF" },
-    "worn": { "accent": "#0F766E", "panel": "#F3EEDF", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#C8C4BA", "fieldBorder": "#CDCDCF", "placeholder": "#5C5F6E", "selected": "#D1F4EF", "focusedEdge": "#6C9692", "litEdge": "#7ABBB5" },
+    "worn": { "accent": "#0F766E", "panel": "#F3EEDF", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#C8C4BA", "fieldBorder": "#CDCDCF", "placeholder": "#5C5F6E", "selected": "#D1F4EF", "focusedEdge": "#6C9692", "litEdge": "#7ABBB5", "menu": "#FFFFFF", "menuEdge": "#CAE1DF", "menuAccent": "#0F766E" },
     "onPanel": { "text": "#1B1D27", "muted": "#515155", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#0F766E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#0F766E", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -844,7 +844,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "text": "#F3EEDF" },
-    "worn": { "accent": "#4F46E5", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#6F6D68", "selected": "#E5EBFF", "focusedEdge": "#8E8BCE", "litEdge": "#A2A1F3" },
+    "worn": { "accent": "#4F46E5", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#6F6D68", "selected": "#E5EBFF", "focusedEdge": "#8E8BCE", "litEdge": "#A2A1F3", "menu": "#FFFFFF", "menuEdge": "#D8D6F9", "menuAccent": "#4F46E5" },
     "onPanel": { "text": "#6D6B64", "muted": "#6A6966", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#F3EEDF", "muted": "#6F6D68", "accent": "#4F46E5", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#615F59", "muted": "#62615C", "accent": "#4F46E5", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -854,7 +854,7 @@
     "accent": "rose",
     "mode": "light",
     "own": { "card": "#F3EEDF" },
-    "worn": { "accent": "#BE123C", "panel": "#EEEFF4", "card": "#F3EEDF", "tile": "#E4DFD2", "panelBorder": "#D5D8E5", "fieldBorder": "#C3C0B7", "placeholder": "#515155", "selected": "#EDD4CB", "focusedEdge": "#B86D79", "litEdge": "#D87D8B" },
+    "worn": { "accent": "#BE123C", "panel": "#EEEFF4", "card": "#F3EEDF", "tile": "#E4DFD2", "panelBorder": "#D5D8E5", "fieldBorder": "#C3C0B7", "placeholder": "#515155", "selected": "#EDD4CB", "focusedEdge": "#B86D79", "litEdge": "#D87D8B", "menu": "#F3EEDF", "menuEdge": "#E7BEBB", "menuAccent": "#BE123C" },
     "onPanel": { "text": "#1B1D27", "muted": "#5C5F6E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1B1D27", "muted": "#515155", "accent": "#BE123C", "hueText": "#4F46E5", "hueCode": "#036499" },
     "onLit": { "text": "#1B1D27", "muted": "#515155", "accent": "#B51139", "hueText": "#4B43DA", "hueCode": "#036499" }
@@ -864,7 +864,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "highlight": "#F3EEDF" },
-    "worn": { "accent": "#4F46E5", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#F3EEDF", "focusedEdge": "#8E8BCE", "litEdge": "#A9A2E2" },
+    "worn": { "accent": "#4F46E5", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#F3EEDF", "focusedEdge": "#8E8BCE", "litEdge": "#A9A2E2", "menu": "#FFFFFF", "menuEdge": "#D8D6F9", "menuAccent": "#4F46E5" },
     "onPanel": { "text": "#1B1D27", "muted": "#5C5F6E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#4F46E5", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#4F46E5", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -874,7 +874,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "accent": "#757575" },
-    "worn": { "accent": "#757575", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#EEEEEE", "focusedEdge": "#8B8B8B", "litEdge": "#B8B8B8" },
+    "worn": { "accent": "#757575", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#EEEEEE", "focusedEdge": "#8B8B8B", "litEdge": "#B8B8B8", "menu": "#FFFFFF", "menuEdge": "#E1E1E1", "menuAccent": "#757575" },
     "onPanel": { "text": "#1B1D27", "muted": "#5C5F6E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#757575", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#696969", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -884,7 +884,7 @@
     "accent": "teal",
     "mode": "light",
     "own": { "background": "#757575" },
-    "worn": { "accent": "#0F766E", "panel": "#757575", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#919191", "fieldBorder": "#CDCDCF", "placeholder": "#5C5F6E", "selected": "#D1F4EF", "focusedEdge": "#6C9692", "litEdge": "#7ABBB5" },
+    "worn": { "accent": "#0F766E", "panel": "#757575", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#919191", "fieldBorder": "#CDCDCF", "placeholder": "#5C5F6E", "selected": "#D1F4EF", "focusedEdge": "#6C9692", "litEdge": "#7ABBB5", "menu": "#FFFFFF", "menuEdge": "#CAE1DF", "menuAccent": "#0F766E" },
     "onPanel": { "text": "#FFFFFF", "muted": "#FDFDFD", "hueText": "#FFFFFF", "hueCode": "#F9FDFF" },
     "onCard": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#0F766E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#0F766E", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -894,7 +894,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "text": "#757575" },
-    "worn": { "accent": "#4F46E5", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#6A6A6A", "selected": "#E5EBFF", "focusedEdge": "#8E8BCE", "litEdge": "#A2A1F3" },
+    "worn": { "accent": "#4F46E5", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#6A6A6A", "selected": "#E5EBFF", "focusedEdge": "#8E8BCE", "litEdge": "#A2A1F3", "menu": "#FFFFFF", "menuEdge": "#D8D6F9", "menuAccent": "#4F46E5" },
     "onPanel": { "text": "#696969", "muted": "#676869", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#757575", "muted": "#6A6A6A", "accent": "#4F46E5", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#696969", "muted": "#6A6A6A", "accent": "#4F46E5", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -904,7 +904,7 @@
     "accent": "rose",
     "mode": "light",
     "own": { "card": "#757575" },
-    "worn": { "accent": "#BE123C", "panel": "#EEEFF4", "card": "#757575", "tile": "#6D6D6D", "panelBorder": "#D5D8E5", "fieldBorder": "#939393", "placeholder": "#FDFDFD", "selected": "#81656C", "focusedEdge": "#E6D0D6", "litEdge": "#9C4056" },
+    "worn": { "accent": "#BE123C", "panel": "#EEEFF4", "card": "#757575", "tile": "#6D6D6D", "panelBorder": "#D5D8E5", "fieldBorder": "#939393", "placeholder": "#FDFDFD", "selected": "#81656C", "focusedEdge": "#E6D0D6", "litEdge": "#9C4056", "menu": "#757575", "menuEdge": "#855F68", "menuAccent": "#FFFFFF" },
     "onPanel": { "text": "#1B1D27", "muted": "#5C5F6E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#FFFFFF", "muted": "#FDFDFD", "accent": "#FFFFFF", "hueText": "#FFFFFF", "hueCode": "#F9FDFF" },
     "onLit": { "text": "#FFFFFF", "muted": "#EEEEEE", "accent": "#FCF3F5", "hueText": "#EDF0FE", "hueCode": "#D8F2FE" }
@@ -914,7 +914,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "highlight": "#757575" },
-    "worn": { "accent": "#4F46E5", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#757575", "focusedEdge": "#8E8BCE", "litEdge": "#6460A7" },
+    "worn": { "accent": "#4F46E5", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#757575", "focusedEdge": "#8E8BCE", "litEdge": "#6460A7", "menu": "#FFFFFF", "menuEdge": "#D8D6F9", "menuAccent": "#4F46E5" },
     "onPanel": { "text": "#1B1D27", "muted": "#5C5F6E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#4F46E5", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#FFFFFF", "muted": "#FFFFFF", "accent": "#FFFFFF", "hueText": "#FFFFFF", "hueCode": "#F9FDFF" }
@@ -924,7 +924,7 @@
     "accent": "indigo",
     "mode": "light",
     "own": { "border": "#654321" },
-    "worn": { "accent": "#4F46E5", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#654321", "fieldBorder": "#654321", "placeholder": "#5C5F6E", "selected": "#E5EBFF", "focusedEdge": "#8E8BCE", "litEdge": "#654321" },
+    "worn": { "accent": "#4F46E5", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#654321", "fieldBorder": "#654321", "placeholder": "#5C5F6E", "selected": "#E5EBFF", "focusedEdge": "#8E8BCE", "litEdge": "#654321", "menu": "#FFFFFF", "menuEdge": "#654321", "menuAccent": "#4F46E5" },
     "onPanel": { "text": "#1B1D27", "muted": "#5C5F6E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#4F46E5", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#4F46E5", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -934,7 +934,7 @@
     "accent": "amber",
     "mode": "light",
     "own": { "accent": "#FFE08A", "highlight": "#FFF4D0" },
-    "worn": { "accent": "#FFE08A", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#FFF4D0", "focusedEdge": "#999076", "litEdge": "#FFEBB1" },
+    "worn": { "accent": "#FFE08A", "panel": "#EEEFF4", "card": "#FFFFFF", "tile": "#F1F2F7", "panelBorder": "#D5D8E5", "fieldBorder": "#C9CCDB", "placeholder": "#5C5F6E", "selected": "#FFF4D0", "focusedEdge": "#999076", "litEdge": "#FFEBB1", "menu": "#FFFFFF", "menuEdge": "#FFF8E5", "menuAccent": "#7F7045" },
     "onPanel": { "text": "#1B1D27", "muted": "#5C5F6E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#FFE08A", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1B1D27", "muted": "#5C5F6E", "accent": "#FFE08A", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -944,7 +944,7 @@
     "accent": "blue",
     "mode": "light",
     "own": { "background": "#101010", "text": "#303030", "card": "#383838" },
-    "worn": { "accent": "#1D4ED8", "panel": "#101010", "card": "#383838", "tile": "#373737", "panelBorder": "#272727", "fieldBorder": "#363636", "placeholder": "#A3A3A3", "selected": "#343C52", "focusedEdge": "#7585B2", "litEdge": "#2A448E" },
+    "worn": { "accent": "#1D4ED8", "panel": "#101010", "card": "#383838", "tile": "#373737", "panelBorder": "#272727", "fieldBorder": "#363636", "placeholder": "#A3A3A3", "selected": "#343C52", "focusedEdge": "#7585B2", "litEdge": "#2A448E", "menu": "#383838", "menuEdge": "#323D5B", "menuAccent": "#8EA7EC" },
     "onPanel": { "text": "#838383", "muted": "#7D7D7D", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#303030", "muted": "#A3A3A3", "accent": "#8EA7EC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#ACACAC", "muted": "#ADADAD", "accent": "#8EA7EC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -954,7 +954,7 @@
     "accent": "green",
     "mode": "light",
     "own": { "accent": "#A21CAF", "background": "#1F3A5F", "text": "#123456", "card": "#FAF3E0", "border": "#654321", "highlight": "#FFE08A" },
-    "worn": { "accent": "#A21CAF", "panel": "#1F3A5F", "card": "#FAF3E0", "tile": "#EAE6D6", "panelBorder": "#654321", "fieldBorder": "#654321", "placeholder": "#4C6479", "selected": "#FFE08A", "focusedEdge": "#AF74AA", "litEdge": "#654321" },
+    "worn": { "accent": "#A21CAF", "panel": "#1F3A5F", "card": "#FAF3E0", "tile": "#EAE6D6", "panelBorder": "#654321", "fieldBorder": "#654321", "placeholder": "#4C6479", "selected": "#FFE08A", "focusedEdge": "#AF74AA", "litEdge": "#654321", "menu": "#FAF3E0", "menuEdge": "#654321", "menuAccent": "#A21CAF" },
     "onPanel": { "text": "#A0AEBB", "muted": "#99A7B6", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#123456", "muted": "#4C6479", "accent": "#A21CAF", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#123456", "muted": "#4C6479", "accent": "#A21CAF", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -964,7 +964,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "accent": "#FF8800" },
-    "worn": { "accent": "#FF8800", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#3F3129", "focusedEdge": "#986530", "litEdge": "#955817" },
+    "worn": { "accent": "#FF8800", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#3F3129", "focusedEdge": "#986530", "litEdge": "#955817", "menu": "#1A1E2E", "menuEdge": "#4C3524", "menuAccent": "#FF8800" },
     "onPanel": { "text": "#F1F2F6", "muted": "#9A9DB0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#FF8800", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#FF8800", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -974,7 +974,7 @@
     "accent": "teal",
     "mode": "dark",
     "own": { "background": "#FF8800" },
-    "worn": { "accent": "#5EEAD4", "panel": "#FF8800", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#D8790C", "fieldBorder": "#4A4E5C", "placeholder": "#9A9DB0", "selected": "#1C393B", "focusedEdge": "#3D8583", "litEdge": "#3A8980" },
+    "worn": { "accent": "#5EEAD4", "panel": "#FF8800", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#D8790C", "fieldBorder": "#4A4E5C", "placeholder": "#9A9DB0", "selected": "#1C393B", "focusedEdge": "#3D8583", "litEdge": "#3A8980", "menu": "#1A1E2E", "menuEdge": "#294B53", "menuAccent": "#5EEAD4" },
     "onPanel": { "text": "#3C3C3D", "muted": "#4C3720", "hueText": "#2F2A89", "hueCode": "#023F61" },
     "onCard": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#5EEAD4", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#5EEAD4", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -984,7 +984,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "text": "#FF8800" },
-    "worn": { "accent": "#A5B4FC", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#C97518", "selected": "#272C4E", "focusedEdge": "#606A97", "litEdge": "#60699C" },
+    "worn": { "accent": "#A5B4FC", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#C97518", "selected": "#272C4E", "focusedEdge": "#606A97", "litEdge": "#60699C", "menu": "#1A1E2E", "menuEdge": "#393F5B", "menuAccent": "#A5B4FC" },
     "onPanel": { "text": "#FF8800", "muted": "#C46C09", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#FF8800", "muted": "#CC7D24", "accent": "#A5B4FC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#FF8800", "muted": "#D18B3D", "accent": "#A5B4FC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -994,7 +994,7 @@
     "accent": "rose",
     "mode": "dark",
     "own": { "card": "#FF8800" },
-    "worn": { "accent": "#FDA4AF", "panel": "#131622", "card": "#FF8800", "tile": "#F18304", "panelBorder": "#2B3047", "fieldBorder": "#D3760C", "placeholder": "#44311B", "selected": "#FF8B15", "focusedEdge": "#724328", "litEdge": "#FE965A" },
+    "worn": { "accent": "#FDA4AF", "panel": "#131622", "card": "#FF8800", "tile": "#F18304", "panelBorder": "#2B3047", "fieldBorder": "#D3760C", "placeholder": "#44311B", "selected": "#FF8B15", "focusedEdge": "#724328", "litEdge": "#FE965A", "menu": "#FF8800", "menuEdge": "#FF8E27", "menuAccent": "#4C3134" },
     "onPanel": { "text": "#F1F2F6", "muted": "#9A9DB0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#363637", "muted": "#44311B", "accent": "#3F292C", "hueText": "#2B267E", "hueCode": "#023A59" },
     "onLit": { "text": "#363637", "muted": "#4E381F", "accent": "#4C3134", "hueText": "#332D95", "hueCode": "#023F61" }
@@ -1004,7 +1004,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "highlight": "#FF8800" },
-    "worn": { "accent": "#A5B4FC", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#FF8800", "focusedEdge": "#606A97", "litEdge": "#D79C71" },
+    "worn": { "accent": "#A5B4FC", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#FF8800", "focusedEdge": "#606A97", "litEdge": "#D79C71", "menu": "#1A1E2E", "menuEdge": "#393F5B", "menuAccent": "#A5B4FC" },
     "onPanel": { "text": "#F1F2F6", "muted": "#9A9DB0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#A5B4FC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#3C3C3D", "muted": "#36373E", "accent": "#31364C", "hueText": "#2F2A89", "hueCode": "#023F61" }
@@ -1014,7 +1014,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "accent": "#123456" },
-    "worn": { "accent": "#123456", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#1A2337", "focusedEdge": "#687585", "litEdge": "#162B45" },
+    "worn": { "accent": "#123456", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#1A2337", "focusedEdge": "#687585", "litEdge": "#162B45", "menu": "#1A1E2E", "menuEdge": "#182337", "menuAccent": "#7D8FA2" },
     "onPanel": { "text": "#F1F2F6", "muted": "#9A9DB0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#123456", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#7D8FA2", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -1024,7 +1024,7 @@
     "accent": "teal",
     "mode": "dark",
     "own": { "background": "#123456" },
-    "worn": { "accent": "#5EEAD4", "panel": "#123456", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#3F5A76", "fieldBorder": "#4A4E5C", "placeholder": "#9A9DB0", "selected": "#1C393B", "focusedEdge": "#3D8583", "litEdge": "#3A8980" },
+    "worn": { "accent": "#5EEAD4", "panel": "#123456", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#3F5A76", "fieldBorder": "#4A4E5C", "placeholder": "#9A9DB0", "selected": "#1C393B", "focusedEdge": "#3D8583", "litEdge": "#3A8980", "menu": "#1A1E2E", "menuEdge": "#294B53", "menuAccent": "#5EEAD4" },
     "onPanel": { "text": "#F1F2F6", "muted": "#B9C3CE", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#5EEAD4", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#5EEAD4", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -1034,7 +1034,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "text": "#123456" },
-    "worn": { "accent": "#A5B4FC", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#7E8D9D", "selected": "#272C4E", "focusedEdge": "#606A97", "litEdge": "#60699C" },
+    "worn": { "accent": "#A5B4FC", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#7E8D9D", "selected": "#272C4E", "focusedEdge": "#606A97", "litEdge": "#60699C", "menu": "#1A1E2E", "menuEdge": "#393F5B", "menuAccent": "#A5B4FC" },
     "onPanel": { "text": "#71859A", "muted": "#7B8796", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#123456", "muted": "#8A97A6", "accent": "#A5B4FC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#899AAB", "muted": "#8A97A6", "accent": "#A5B4FC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -1044,7 +1044,7 @@
     "accent": "rose",
     "mode": "dark",
     "own": { "card": "#123456" },
-    "worn": { "accent": "#FDA4AF", "panel": "#131622", "card": "#123456", "tile": "#224161", "panelBorder": "#2B3047", "fieldBorder": "#435E79", "placeholder": "#B9C3CE", "selected": "#384664", "focusedEdge": "#8E7389", "litEdge": "#917086" },
+    "worn": { "accent": "#FDA4AF", "panel": "#131622", "card": "#123456", "tile": "#224161", "panelBorder": "#2B3047", "fieldBorder": "#435E79", "placeholder": "#B9C3CE", "selected": "#384664", "focusedEdge": "#8E7389", "litEdge": "#917086", "menu": "#123456", "menuEdge": "#464D6A", "menuAccent": "#FDA4AF" },
     "onPanel": { "text": "#F1F2F6", "muted": "#9A9DB0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#F1F2F6", "muted": "#B9C3CE", "accent": "#FDA4AF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#F1F2F6", "muted": "#B9C3CE", "accent": "#FDA4AF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -1054,7 +1054,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "highlight": "#123456" },
-    "worn": { "accent": "#A5B4FC", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#123456", "focusedEdge": "#606A97", "litEdge": "#546EA1" },
+    "worn": { "accent": "#A5B4FC", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#123456", "focusedEdge": "#606A97", "litEdge": "#546EA1", "menu": "#1A1E2E", "menuEdge": "#393F5B", "menuAccent": "#A5B4FC" },
     "onPanel": { "text": "#F1F2F6", "muted": "#9A9DB0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#A5B4FC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#A5B4FC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -1064,7 +1064,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "accent": "#F3EEDF" },
-    "worn": { "accent": "#F3EEDF", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#3E414D", "focusedEdge": "#878788", "litEdge": "#8F8F8F" },
+    "worn": { "accent": "#F3EEDF", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#3E414D", "focusedEdge": "#878788", "litEdge": "#8F8F8F", "menu": "#1A1E2E", "menuEdge": "#4A4C55", "menuAccent": "#F3EEDF" },
     "onPanel": { "text": "#F1F2F6", "muted": "#9A9DB0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#F3EEDF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#F1F2F6", "muted": "#A9ACBC", "accent": "#F3EEDF", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -1074,7 +1074,7 @@
     "accent": "teal",
     "mode": "dark",
     "own": { "background": "#F3EEDF" },
-    "worn": { "accent": "#5EEAD4", "panel": "#F3EEDF", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#D6D2C6", "fieldBorder": "#4A4E5C", "placeholder": "#9A9DB0", "selected": "#1C393B", "focusedEdge": "#3D8583", "litEdge": "#3A8980" },
+    "worn": { "accent": "#5EEAD4", "panel": "#F3EEDF", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#D6D2C6", "fieldBorder": "#4A4E5C", "placeholder": "#9A9DB0", "selected": "#1C393B", "focusedEdge": "#3D8583", "litEdge": "#3A8980", "menu": "#1A1E2E", "menuEdge": "#294B53", "menuAccent": "#5EEAD4" },
     "onPanel": { "text": "#606162", "muted": "#6A6A67", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#5EEAD4", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#5EEAD4", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -1084,7 +1084,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "text": "#F3EEDF" },
-    "worn": { "accent": "#A5B4FC", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#BDBBB4", "selected": "#272C4E", "focusedEdge": "#606A97", "litEdge": "#60699C" },
+    "worn": { "accent": "#A5B4FC", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#BDBBB4", "selected": "#272C4E", "focusedEdge": "#606A97", "litEdge": "#60699C", "menu": "#1A1E2E", "menuEdge": "#393F5B", "menuAccent": "#A5B4FC" },
     "onPanel": { "text": "#F3EEDF", "muted": "#BBB8B0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#F3EEDF", "muted": "#BDBBB4", "accent": "#A5B4FC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#F3EEDF", "muted": "#BDBBB4", "accent": "#A5B4FC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -1094,7 +1094,7 @@
     "accent": "rose",
     "mode": "dark",
     "own": { "card": "#F3EEDF" },
-    "worn": { "accent": "#FDA4AF", "panel": "#131622", "card": "#F3EEDF", "tile": "#E9E4D6", "panelBorder": "#2B3047", "fieldBorder": "#D3CFC3", "placeholder": "#646361", "selected": "#F4E5D9", "focusedEdge": "#957977", "litEdge": "#F8C8C6" },
+    "worn": { "accent": "#FDA4AF", "panel": "#131622", "card": "#F3EEDF", "tile": "#E9E4D6", "panelBorder": "#2B3047", "fieldBorder": "#D3CFC3", "placeholder": "#646361", "selected": "#F4E5D9", "focusedEdge": "#957977", "litEdge": "#F8C8C6", "menu": "#F3EEDF", "menuEdge": "#F5DED4", "menuAccent": "#8B5A60" },
     "onPanel": { "text": "#F1F2F6", "muted": "#9A9DB0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#606162", "muted": "#646361", "accent": "#7E5257", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#606162", "muted": "#646361", "accent": "#8B5A60", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -1104,7 +1104,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "highlight": "#F3EEDF" },
-    "worn": { "accent": "#A5B4FC", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#F3EEDF", "focusedEdge": "#606A97", "litEdge": "#D0D4EC" },
+    "worn": { "accent": "#A5B4FC", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#F3EEDF", "focusedEdge": "#606A97", "litEdge": "#D0D4EC", "menu": "#1A1E2E", "menuEdge": "#393F5B", "menuAccent": "#A5B4FC" },
     "onPanel": { "text": "#F1F2F6", "muted": "#9A9DB0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#A5B4FC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#606162", "muted": "#646672", "accent": "#5B638B", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -1114,7 +1114,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "accent": "#757575" },
-    "worn": { "accent": "#757575", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#292E3C", "focusedEdge": "#6D6F75", "litEdge": "#4B4E56" },
+    "worn": { "accent": "#757575", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#292E3C", "focusedEdge": "#6D6F75", "litEdge": "#4B4E56", "menu": "#1A1E2E", "menuEdge": "#2E313E", "menuAccent": "#8A8A8A" },
     "onPanel": { "text": "#F1F2F6", "muted": "#9A9DB0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#757575", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#989898", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -1124,7 +1124,7 @@
     "accent": "teal",
     "mode": "dark",
     "own": { "background": "#757575" },
-    "worn": { "accent": "#5EEAD4", "panel": "#757575", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#909090", "fieldBorder": "#4A4E5C", "placeholder": "#9A9DB0", "selected": "#1C393B", "focusedEdge": "#3D8583", "litEdge": "#3A8980" },
+    "worn": { "accent": "#5EEAD4", "panel": "#757575", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#909090", "fieldBorder": "#4A4E5C", "placeholder": "#9A9DB0", "selected": "#1C393B", "focusedEdge": "#3D8583", "litEdge": "#3A8980", "menu": "#1A1E2E", "menuEdge": "#294B53", "menuAccent": "#5EEAD4" },
     "onPanel": { "text": "#FDFDFE", "muted": "#FDFDFD", "hueText": "#FFFFFF", "hueCode": "#F9FDFF" },
     "onCard": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#5EEAD4", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#5EEAD4", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -1134,7 +1134,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "text": "#757575" },
-    "worn": { "accent": "#A5B4FC", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#87888B", "selected": "#272C4E", "focusedEdge": "#606A97", "litEdge": "#60699C" },
+    "worn": { "accent": "#A5B4FC", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#87888B", "selected": "#272C4E", "focusedEdge": "#606A97", "litEdge": "#60699C", "menu": "#1A1E2E", "menuEdge": "#393F5B", "menuAccent": "#A5B4FC" },
     "onPanel": { "text": "#838383", "muted": "#858689", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#757575", "muted": "#8F9093", "accent": "#A5B4FC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#989898", "muted": "#97989A", "accent": "#A5B4FC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -1144,7 +1144,7 @@
     "accent": "rose",
     "mode": "dark",
     "own": { "card": "#757575" },
-    "worn": { "accent": "#FDA4AF", "panel": "#131622", "card": "#757575", "tile": "#6D6D6D", "panelBorder": "#2B3047", "fieldBorder": "#939393", "placeholder": "#FDFDFD", "selected": "#8B7D7E", "focusedEdge": "#E0CCCE", "litEdge": "#BE8F94" },
+    "worn": { "accent": "#FDA4AF", "panel": "#131622", "card": "#757575", "tile": "#6D6D6D", "panelBorder": "#2B3047", "fieldBorder": "#939393", "placeholder": "#FDFDFD", "selected": "#8B7D7E", "focusedEdge": "#E0CCCE", "litEdge": "#BE8F94", "menu": "#757575", "menuEdge": "#937F82", "menuAccent": "#FFFFFF" },
     "onPanel": { "text": "#F1F2F6", "muted": "#9A9DB0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#FDFDFE", "muted": "#FDFDFD", "accent": "#FFFFFF", "hueText": "#FFFFFF", "hueCode": "#F9FDFF" },
     "onLit": { "text": "#0D0D0D", "muted": "#161616", "accent": "#191011", "hueText": "#141139", "hueCode": "#011A28" }
@@ -1154,7 +1154,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "highlight": "#757575" },
-    "worn": { "accent": "#A5B4FC", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#757575", "focusedEdge": "#606A97", "litEdge": "#8B91B2" },
+    "worn": { "accent": "#A5B4FC", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#757575", "focusedEdge": "#606A97", "litEdge": "#8B91B2", "menu": "#1A1E2E", "menuEdge": "#393F5B", "menuAccent": "#A5B4FC" },
     "onPanel": { "text": "#F1F2F6", "muted": "#9A9DB0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#A5B4FC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#FDFDFE", "muted": "#FFFFFF", "accent": "#FFFFFF", "hueText": "#FFFFFF", "hueCode": "#F9FDFF" }
@@ -1164,7 +1164,7 @@
     "accent": "indigo",
     "mode": "dark",
     "own": { "border": "#654321" },
-    "worn": { "accent": "#A5B4FC", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#654321", "fieldBorder": "#654321", "placeholder": "#9A9DB0", "selected": "#272C4E", "focusedEdge": "#606A97", "litEdge": "#654321" },
+    "worn": { "accent": "#A5B4FC", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#654321", "fieldBorder": "#654321", "placeholder": "#9A9DB0", "selected": "#272C4E", "focusedEdge": "#606A97", "litEdge": "#654321", "menu": "#1A1E2E", "menuEdge": "#654321", "menuAccent": "#A5B4FC" },
     "onPanel": { "text": "#F1F2F6", "muted": "#9A9DB0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#A5B4FC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#A5B4FC", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" }
@@ -1174,7 +1174,7 @@
     "accent": "amber",
     "mode": "dark",
     "own": { "accent": "#FFE08A", "highlight": "#FFF4D0" },
-    "worn": { "accent": "#FFE08A", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#FFF4D0", "focusedEdge": "#8D805E", "litEdge": "#FFEBB1" },
+    "worn": { "accent": "#FFE08A", "panel": "#131622", "card": "#1B2031", "tile": "#191D2C", "panelBorder": "#2B3047", "fieldBorder": "#3A4058", "placeholder": "#9A9DB0", "selected": "#FFF4D0", "focusedEdge": "#8D805E", "litEdge": "#FFEBB1", "menu": "#1A1E2E", "menuEdge": "#4C4942", "menuAccent": "#FFE08A" },
     "onPanel": { "text": "#F1F2F6", "muted": "#9A9DB0", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#F1F2F6", "muted": "#9A9DB0", "accent": "#FFE08A", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#6C6D6F", "muted": "#6C6E7B", "accent": "#FFE08A", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -1184,7 +1184,7 @@
     "accent": "blue",
     "mode": "dark",
     "own": { "background": "#101010", "text": "#303030", "card": "#383838" },
-    "worn": { "accent": "#93C5FD", "panel": "#101010", "card": "#383838", "tile": "#373737", "panelBorder": "#272727", "fieldBorder": "#363636", "placeholder": "#A3A3A3", "selected": "#474F58", "focusedEdge": "#6E85A0", "litEdge": "#6984A2" },
+    "worn": { "accent": "#93C5FD", "panel": "#101010", "card": "#383838", "tile": "#373737", "panelBorder": "#272727", "fieldBorder": "#363636", "placeholder": "#A3A3A3", "selected": "#474F58", "focusedEdge": "#6E85A0", "litEdge": "#6984A2", "menu": "#383838", "menuEdge": "#4C5763", "menuAccent": "#93C5FD" },
     "onPanel": { "text": "#838383", "muted": "#7D7D7D", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#303030", "muted": "#A3A3A3", "accent": "#93C5FD", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onLit": { "text": "#C1C1C1", "muted": "#C2C2C2", "accent": "#93C5FD", "hueText": "#AEBCFC", "hueCode": "#7DD3FC" }
@@ -1194,7 +1194,7 @@
     "accent": "green",
     "mode": "dark",
     "own": { "accent": "#A21CAF", "background": "#1F3A5F", "text": "#123456", "card": "#FAF3E0", "border": "#654321", "highlight": "#FFE08A" },
-    "worn": { "accent": "#A21CAF", "panel": "#1F3A5F", "card": "#FAF3E0", "tile": "#EAE6D6", "panelBorder": "#654321", "fieldBorder": "#654321", "placeholder": "#4C6479", "selected": "#FFE08A", "focusedEdge": "#AF74AA", "litEdge": "#654321" },
+    "worn": { "accent": "#A21CAF", "panel": "#1F3A5F", "card": "#FAF3E0", "tile": "#EAE6D6", "panelBorder": "#654321", "fieldBorder": "#654321", "placeholder": "#4C6479", "selected": "#FFE08A", "focusedEdge": "#AF74AA", "litEdge": "#654321", "menu": "#FAF3E0", "menuEdge": "#654321", "menuAccent": "#A21CAF" },
     "onPanel": { "text": "#A0AEBB", "muted": "#99A7B6", "hueText": "#A5B4FC", "hueCode": "#7DD3FC" },
     "onCard": { "text": "#123456", "muted": "#4C6479", "accent": "#A21CAF", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#123456", "muted": "#4C6479", "accent": "#A21CAF", "hueText": "#4F46E5", "hueCode": "#0369A1" }

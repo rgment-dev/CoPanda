@@ -29,6 +29,9 @@ export type Painted = Inks & {
   cardAccent: string;
   focusedEdge: string;
   litEdge: string;
+  menu: string;
+  menuEdge: string;
+  menuAccent: string;
   rim: string | null;
   panel: Inks;
   lit: Inks & { accent: string };
@@ -318,6 +321,9 @@ export function wornOf(kept: Kept, choices: Choices | null, mode: Mode): Painted
     cardAccent: own.accent ?? legible(accent, grounds),
     focusedEdge: strong ? accent : legible(mix(accent, card, 0.5), [card], SEEN),
     litEdge: own.border ?? (strong ? accent : mix(accent, highlight, 0.45)),
+    menu,
+    menuEdge: own.border ?? (strong ? accent : mix(accent, menu, 0.22)),
+    menuAccent: legible(accent, [menu]),
     rim: own.border ?? (strong ? STRONG_RIM[mode] : null),
     panel: inksOn([background], title, panelMuted),
     lit: {

@@ -221,18 +221,14 @@ export const DENSITIES: Density[] = ["compact", "normal", "comfortable", "list"]
 
 export const PANEL_SIZES: PanelSize[] = ["normal", "large", "tall"];
 
-export const BUBBLE_COLORS: { id: BubbleColor; light: string; dark: string }[] = [
-  { id: "panel", light: "#242840", dark: "#242840" },
-  { id: "note", light: "#FDE9B5", dark: "#FDE9B5" },
-  { id: "indigo", light: "#E9E9FB", dark: "#E9E9FB" },
-  { id: "mint", light: "#DDF5E8", dark: "#DDF5E8" },
-];
+export const BUBBLE_COLORS: BubbleColor[] = ["panel", "note", "indigo", "mint"];
 
-export const BUBBLE_INKS: Record<BubbleColor, { body: string; hue: string; edge: string }> = {
-  panel: { body: "#E6E7EB", hue: "#A5B4FC", edge: "#4A5085" },
-  note: { body: "#3A2A06", hue: "#7A4E07", edge: "#F5D07A" },
-  indigo: { body: "#1B1D25", hue: "#4F46E5", edge: "#B4B1EC" },
-  mint: { body: "#12301F", hue: "#1D7A4A", edge: "#9FDDBC" },
+export type BubbleInks = { paper: string; body: string; hue: string; edge: string };
+
+export const BUBBLE_INKS: Record<Exclude<BubbleColor, "panel">, BubbleInks> = {
+  note: { paper: "#FDE9B5", body: "#3A2A06", hue: "#7A4E07", edge: "#F5D07A" },
+  indigo: { paper: "#E9E9FB", body: "#1B1D25", hue: "#4F46E5", edge: "#B4B1EC" },
+  mint: { paper: "#DDF5E8", body: "#12301F", hue: "#1D7A4A", edge: "#9FDDBC" },
 };
 
 export const BUBBLE_CORNERS: Record<BubbleShape, number> = {

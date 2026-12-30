@@ -141,13 +141,9 @@
       "HUES.video.{at}": "hue.video"
     },
     "app/src/core.ts": {
-      "BUBBLE_COLORS.0.{mode}": "bubble.panel",
-      "BUBBLE_COLORS.1.{mode}": "bubble.note",
-      "BUBBLE_COLORS.2.{mode}": "bubble.indigo",
-      "BUBBLE_COLORS.3.{mode}": "bubble.mint",
-      "BUBBLE_INKS.panel.body": "bubble.panel.body",
-      "BUBBLE_INKS.panel.hue": "bubble.panel.hue",
-      "BUBBLE_INKS.panel.edge": "bubble.panel.edge",
+      "BUBBLE_INKS.note.paper": "bubble.note",
+      "BUBBLE_INKS.indigo.paper": "bubble.indigo",
+      "BUBBLE_INKS.mint.paper": "bubble.mint",
       "BUBBLE_INKS.note.body": "bubble.note.body",
       "BUBBLE_INKS.note.hue": "bubble.note.hue",
       "BUBBLE_INKS.note.edge": "bubble.note.edge",

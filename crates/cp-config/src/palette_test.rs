@@ -49,6 +49,7 @@ fn hard_to_read_but(said: &Palette, chosen: &[u32]) -> Vec<String> {
         check(what, said.placeholder, back, READABLE);
     }
     check("grip", said.grip, said.panel, SEEN);
+    check("accent of a menu", said.menu_accent, said.menu, READABLE);
     low
 }
 
@@ -543,6 +544,9 @@ fn the_colours_shared_with_the_settings_window_are_these() {
             ("selected", said.selected),
             ("focusedEdge", said.focused_edge),
             ("litEdge", said.lit_edge),
+            ("menu", said.menu),
+            ("menuEdge", said.menu_edge),
+            ("menuAccent", said.menu_accent),
         ]);
         assert_eq!(worn, one.worn, "{what}");
         let mut on_panel = inks_told(&said.on_panel);
@@ -658,4 +662,270 @@ fn high_contrast_and_an_edge_of_ones_own_draw_a_whole_outline() {
             assert!(strong.outlined);
         }
     }
+}
+
+const FORMER: &str = r#"theme = "system"
+shortcut = "Ctrl+Alt+V"
+plain-shortcut = "Alt+Shift+V"
+forms-shortcut = "Ctrl+Alt+P"
+hides-when-left = true
+paste-with = "single-click"
+opens-at = "newest"
+keeps-days = 30
+images-quota-mb = 5120
+thumb-quality = "medium"
+text-size = "normal"
+density = "normal"
+accent = "indigo"
+panel-size = "normal"
+high-contrast = false
+bubble = true
+bubble-color = "panel"
+bubble-shape = "pointed"
+bubble-size = "medium"
+keeps-private-windows = false
+keeps-screenshots = false
+chips-order = "by-use"
+chips = []
+hidden-chips = []
+own-tags = []
+rules = []
+tag-rules = []
+revised = 2
+"#;
+
+fn former(changed: &[(&str, &str)], tables: &str) -> String {
+    let mut said = FORMER.to_owned();
+    for (key, value) in changed {
+        let start = format!("{key} = ");
+        let kept: Vec<&str> = said
+            .lines()
+            .filter(|line| !line.starts_with(&start))
+            .collect();
+        said = format!("{start}{value}\n{}\n", kept.join("\n"));
+    }
+    said + tables
+}
+
+fn upgraded(said: &str) -> crate::Config {
+    let dir = tempfile::tempdir().expect("a folder");
+    let path = crate::at(dir.path());
+    std::fs::write(&path, said).expect("written as the former version did");
+    let read = crate::read(&path).expect("reads");
+    assert_eq!(read.tone, Tone::Violet);
+    crate::write(&path, &read).expect("written back");
+    let written = std::fs::read_to_string(&path).expect("there");
+    assert!(written.contains("tone = \"violet\""), "{written}");
+    assert_eq!(crate::read(&path).expect("reads again"), read);
+    read
+}
+
+fn shown(config: &crate::Config, light: bool) -> Palette {
+    palette(
+        config.tone,
+        config.accent,
+        &config.colors,
+        light,
+        config.high_contrast,
+    )
+}
+
+fn grounds_of(said: &Palette) -> (u32, u32, u32, u32) {
+    (said.panel, said.card, said.menu, said.accent)
+}
+
+const VIOLET_OF_THE_LIGHT: (u32, u32, u32, u32) = (0xF0EEF8, 0xFFFFFF, 0xFFFFFF, 0x5B4BDB);
+const VIOLET_OF_THE_DARK: (u32, u32, u32, u32) = (0x181628, 0x211E37, 0x1D1A31, 0xA5A1FF);
+
+#[test]
+fn a_file_of_the_former_version_left_as_it_came_is_painted_violet() {
+    let config = upgraded(&former(&[], ""));
+    assert_eq!(config.accent, Accent::Indigo);
+    assert!(config.colors.is_plain());
+    assert_eq!(grounds_of(&shown(&config, true)), VIOLET_OF_THE_LIGHT);
+    assert_eq!(grounds_of(&shown(&config, false)), VIOLET_OF_THE_DARK);
+}
+
+#[test]
+fn another_accent_of_the_former_version_is_kept() {
+    for (name, accent, light, dark) in [
+        ("blue", Accent::Blue, 0x1D4ED8, 0x93C5FD),
+        ("teal", Accent::Teal, 0x0F766E, 0x5EEAD4),
+        ("green", Accent::Green, 0x166534, 0x86EFAC),
+        ("amber", Accent::Amber, 0x9A4A08, 0xFCD34D),
+        ("rose", Accent::Rose, 0xBE123C, 0xFDA4AF),
+    ] {
+        let config = upgraded(&former(&[("accent", &format!("\"{name}\""))], ""));
+        assert_eq!(config.accent, accent);
+        assert_eq!(shown(&config, true).accent, light, "{name}");
+        assert_eq!(shown(&config, false).accent, dark, "{name}");
+    }
+}
+
+#[test]
+fn some_colours_of_ones_own_from_the_former_version_leave_the_rest_violet_and_legible() {
+    for (token, one) in [
+        "card",
+        "background",
+        "accent",
+        "border",
+        "highlight",
+        "text",
+    ]
+    .into_iter()
+    .flat_map(|token| [0x101010, 0x777777, 0xF3EEDF].map(|one| (token, one)))
+    {
+        let side = |mode: &str| format!("[colors.{mode}]\n{token} = \"#{one:06X}\"\n");
+        let config = upgraded(&former(&[], &(side("light") + &side("dark"))));
+        for (light, violet) in [(true, VIOLET_OF_THE_LIGHT), (false, VIOLET_OF_THE_DARK)] {
+            let what = format!("{token} {one:06X} light={light}");
+            let said = shown(&config, light);
+            let (panel, card, menu, accent) = violet;
+            let wanted = match token {
+                "card" => (panel, one, one, accent),
+                "background" => (one, card, menu, accent),
+                "accent" => (panel, card, menu, one),
+                _ => violet,
+            };
+            assert_eq!(grounds_of(&said), wanted, "{what}");
+            let stays = match token {
+                "border" => said.card_edge,
+                "highlight" => said.selected,
+                "text" => said.on_card.body,
+                _ => one,
+            };
+            assert_eq!(stays, one, "{what}");
+            let low = hard_to_read_but(&said, &[one]);
+            assert!(low.is_empty(), "{what}: {low:?}");
+            if token != "text" {
+                for ground in [said.card, said.tile, said.hover, said.menu] {
+                    let ratio = contrast(said.on_card.body, ground);
+                    assert!(ratio >= READABLE, "{what}: body on {ground:06X} {ratio:.2}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn every_colour_of_ones_own_from_the_former_version_is_painted_as_chosen() {
+    let tables = r##"[colors.light]
+accent = "#0A84FF"
+background = "#FAF3E0"
+text = "#202020"
+card = "#FFFDF5"
+border = "#C8B68C"
+highlight = "#FFE08A"
+
+[colors.dark]
+accent = "#FF8800"
+background = "#101010"
+text = "#F0F0F0"
+card = "#202020"
+border = "#654321"
+highlight = "#303050"
+"##;
+    let config = upgraded(&former(&[], tables));
+    for (light, chosen) in [
+        (
+            true,
+            [0x0A84FF, 0xFAF3E0, 0x202020, 0xFFFDF5, 0xC8B68C, 0xFFE08A],
+        ),
+        (
+            false,
+            [0xFF8800, 0x101010, 0xF0F0F0, 0x202020, 0x654321, 0x303050],
+        ),
+    ] {
+        let said = shown(&config, light);
+        assert_eq!(
+            [
+                said.accent,
+                said.panel,
+                said.on_card.body,
+                said.card,
+                said.card_edge,
+                said.selected,
+            ],
+            chosen,
+            "light={light}"
+        );
+    }
+}
+
+#[test]
+fn high_contrast_from_the_former_version_keeps_its_colours() {
+    let config = upgraded(&former(&[("high-contrast", "true")], ""));
+    assert!(config.high_contrast);
+    for (light, kept) in [
+        (
+            true,
+            [
+                0x4F46E5, 0xEEEFF4, 0xB7BACB, 0xE5E7EE, 0xFFFFFF, 0xC6C9D8, 0xF5F6FA, 0xA7ABBE,
+                0xF1F2F7, 0x7C7E98, 0xE9E9FB, 0xB4B1EC, 0x1B1D25, 0x15171E, 0x464955, 0x5E6170,
+            ],
+        ),
+        (
+            false,
+            [
+                0xA5B4FC, 0x131622, 0x3B405A, 0x0D101A, 0x1F2437, 0x3C4161, 0x272C42, 0x484D6D,
+                0x191D2C, 0x6E7391, 0x282C46, 0x4A5085, 0xF4F5F7, 0xF4F5F7, 0xBABCC9, 0xAEB0BE,
+            ],
+        ),
+    ] {
+        let said = shown(&config, light);
+        assert_eq!(
+            [
+                said.accent,
+                said.panel,
+                said.panel_border,
+                said.footer,
+                said.card,
+                said.card_edge,
+                said.hover,
+                said.field_border,
+                said.tile,
+                said.grip,
+                said.selected,
+                said.selected_edge,
+                said.on_panel.body,
+                said.on_card.body,
+                said.on_card.muted,
+                said.placeholder,
+            ],
+            kept,
+            "light={light}"
+        );
+    }
+}
+
+#[test]
+fn every_choice_of_appearance_made_in_the_former_version_is_kept() {
+    let changed = [
+        ("accent", "\"rose\""),
+        ("high-contrast", "true"),
+        ("font", "\"calibri\""),
+        ("code-font", "\"cascadia-mono\""),
+        ("text-size", "\"large\""),
+        ("density", "\"compact\""),
+        ("panel-size", "\"tall\""),
+        ("bubble", "false"),
+        ("bubble-color", "\"mint\""),
+        ("bubble-shape", "\"straight\""),
+        ("bubble-size", "\"large\""),
+    ];
+    let tables = "[colors.dark]\ncard = \"#202020\"\n";
+    let config = upgraded(&former(&changed, tables));
+    assert_eq!(config.accent, Accent::Rose);
+    assert!(config.high_contrast);
+    assert_eq!(config.font.as_deref(), Some("calibri"));
+    assert_eq!(config.code_font.as_deref(), Some("cascadia-mono"));
+    assert_eq!(config.text_size, crate::TextSize::Large);
+    assert_eq!(config.density, crate::Density::Compact);
+    assert_eq!(config.panel_size, crate::PanelSize::Tall);
+    assert!(!config.bubble);
+    assert_eq!(config.bubble_color, crate::BubbleColor::Mint);
+    assert_eq!(config.bubble_shape, crate::BubbleShape::Straight);
+    assert_eq!(config.bubble_size, crate::BubbleSize::Large);
+    assert_eq!(config.colors.dark.card, Some(0x202020));
+    assert!(config.colors.light.is_plain());
 }

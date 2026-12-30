@@ -2229,6 +2229,10 @@ button[aria-disabled="true"] {
   --m-lit-muted: var(--light-lit-muted);
   --m-lit-hue-text: var(--light-lit-hue-text);
   --m-lit-hue-code: var(--light-lit-hue-code);
+  --m-menu: var(--light-menu);
+  --m-menu-text: var(--light-menu-text);
+  --m-menu-accent: var(--light-menu-accent);
+  --m-menu-edge: var(--light-menu-edge);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -2256,6 +2260,10 @@ button[aria-disabled="true"] {
     --m-lit-muted: var(--dark-lit-muted);
     --m-lit-hue-text: var(--dark-lit-hue-text);
     --m-lit-hue-code: var(--dark-lit-hue-code);
+    --m-menu: var(--dark-menu);
+    --m-menu-text: var(--dark-menu-text);
+    --m-menu-accent: var(--dark-menu-accent);
+    --m-menu-edge: var(--dark-menu-edge);
   }
 }
 
@@ -2283,6 +2291,10 @@ button[aria-disabled="true"] {
   --m-lit-muted: var(--dark-lit-muted);
   --m-lit-hue-text: var(--dark-lit-hue-text);
   --m-lit-hue-code: var(--dark-lit-hue-code);
+  --m-menu: var(--dark-menu);
+  --m-menu-text: var(--dark-menu-text);
+  --m-menu-accent: var(--dark-menu-accent);
+  --m-menu-edge: var(--dark-menu-edge);
 }
 
 .swatches {
@@ -2391,6 +2403,10 @@ button[aria-disabled="true"] {
 
 .mock-bubble {
   --tail: 10px;
+  --b-paper: var(--m-menu);
+  --b-body: var(--m-menu-text);
+  --b-hue: var(--m-menu-accent);
+  --b-edge: var(--m-menu-edge);
   position: relative;
   margin-top: var(--tail);
   width: calc(100% * var(--b-share));

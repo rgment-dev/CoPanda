@@ -40,6 +40,7 @@ export global Theme {
     in-out property <color> card-edge;
     in-out property <color> menu;
     in-out property <color> menu-edge;
+    in-out property <color> menu-accent;
     in-out property <color> lit-edge;
     out property <color> pill: contrast ? card : transparent;
     out property <color> pill-edge: contrast ? field-border : panel-border;
@@ -166,19 +167,19 @@ export global Hue {
 
 export global Balloon {
     in-out property <string> dye: "panel";
-    out property <color> paper: root.dye == "panel" ? #242840
+    out property <color> paper: root.dye == "panel" ? Theme.menu
         : root.dye == "indigo" ? #E9E9FB
         : root.dye == "mint" ? #DDF5E8
         : #FDE9B5;
-    out property <color> body: root.dye == "panel" ? #E6E7EB
+    out property <color> body: root.dye == "panel" ? Theme.body
         : root.dye == "indigo" ? #1B1D25
         : root.dye == "mint" ? #12301F
         : #3A2A06;
-    out property <color> hue: root.dye == "panel" ? #A5B4FC
+    out property <color> hue: root.dye == "panel" ? Theme.menu-accent
         : root.dye == "indigo" ? #4F46E5
         : root.dye == "mint" ? #1D7A4A
         : #7A4E07;
-    out property <color> edge: root.dye == "panel" ? #4A5085
+    out property <color> edge: root.dye == "panel" ? (Theme.contrast ? Theme.lit-edge : Theme.menu-edge)
         : root.dye == "indigo" ? #B4B1EC
         : root.dye == "mint" ? #9FDDBC
         : #F5D07A;

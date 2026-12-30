@@ -51,7 +51,7 @@ La **vista previa** queda siempre a la vista, junto a los controles, y cambia mi
 
 **Burbuja**
 
-- **Burbuja de texto completo**: muestra entero el texto largo de la tarjeta elegida, junto al panel. Puedes cambiar su color, su forma y su tamaño.
+- **Burbuja de texto completo**: muestra entero el texto largo de la tarjeta elegida, junto al panel. Puedes cambiar su color, su forma y su tamaño. El color *Panel*, el predeterminado, sigue el tema y los colores que elijas.
 
 **Restablecer la apariencia** devuelve el tema Violeta, el tamaño, las fuentes, los colores, la densidad y el tamaño del panel a como venían.
 

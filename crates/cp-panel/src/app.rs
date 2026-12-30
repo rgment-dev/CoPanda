@@ -1411,6 +1411,7 @@ fn watch_leaving(ui: &Panel, state: &Rc<RefCell<State>>) {
     crate::contrast::watch(ui, kept, move |ui, kept| {
         dress(ui, &backdrop, kept.light(here::system_is_light()));
         crate::dress::dress(ui.global::<crate::Theme>(), kept);
+        ui.invoke_settled();
     });
 }
 
