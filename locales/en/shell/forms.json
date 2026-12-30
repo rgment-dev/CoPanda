@@ -26,5 +26,6 @@
   "textUpper": "ALL CAPS",
   "textLower": "all lowercase",
   "asFile": "As file .{{extension}}",
+  "asFileSoon": "As file",
   "shorthandName": "name"
 }

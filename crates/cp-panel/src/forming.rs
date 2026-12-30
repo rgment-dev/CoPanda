@@ -234,7 +234,8 @@ pub fn prepared_as(
         }
         let guessed =
             cp_core::paste_as::previews_ms(&content, &cp_core::paste_as::likely_forms(&content));
-        if !asked && !worth_keeping(guessed + read_ms(item_bytes(&item))) {
+        let finding = cp_core::as_file::finding_ms(&content);
+        if !asked && !worth_keeping(guessed + finding + read_ms(item_bytes(&item))) {
             return false;
         }
         let began = Instant::now();

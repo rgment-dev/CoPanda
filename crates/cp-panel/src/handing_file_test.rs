@@ -178,6 +178,62 @@ fn a_second_save_window_is_not_asked_for_while_one_is_open() {
 }
 
 #[test]
+fn a_heavy_rich_card_shows_the_row_at_once_and_its_extension_once_it_is_worked_out() {
+    let html = "<b>x</b>".repeat(256 * 1024);
+    let content = Content {
+        kind: Some(Kind::Text),
+        text: Some("x".into()),
+        html: Some(html.as_str().into()),
+        rich: true,
+        ..Default::default()
+    };
+    let soon = with_file_soon(vec![as_is(&content)], &content);
+    let rows = rows_of(content.kind, &soon, Undetected::Txt);
+    assert_eq!(file_label(&rows), label_of_form(Form::AsFile));
+    assert!(matches!(soon[1].glimpse, Glimpse::Later { .. }));
+    assert_eq!(rows[1].preview.as_str(), promise(glimpsed_ms(&soon[1])));
+
+    let settled = with_file(vec![as_is(&content)], &content);
+    assert!(matches!(settled[1].glimpse, Glimpse::File(_)));
+    assert_eq!(settled.len(), soon.len());
+}
+
+fn glimpsed_ms(shown: &Shown) -> f64 {
+    match shown.glimpse {
+        Glimpse::Later { ms } => ms,
+        _ => panic!("not later: {shown:?}"),
+    }
+}
+
+#[test]
+fn a_light_card_or_one_with_nothing_to_work_out_says_its_extension_at_once() {
+    let huge = "[1]".repeat(1024 * 1024);
+    for content in [
+        Content {
+            kind: Some(Kind::Json),
+            text: Some(huge.as_str().into()),
+            ..Default::default()
+        },
+        Content {
+            kind: Some(Kind::Text),
+            text: Some("x".into()),
+            html: Some("<p>x</p>".into()),
+            ..Default::default()
+        },
+    ] {
+        let shown = with_file_soon(Vec::new(), &content);
+        assert!(matches!(shown[0].glimpse, Glimpse::File(_)), "{shown:?}");
+    }
+    let link = Content {
+        kind: Some(Kind::Link),
+        text: Some("https://www.copanda.app/".into()),
+        html: Some(huge.as_str().into()),
+        ..Default::default()
+    };
+    assert!(with_file_soon(Vec::new(), &link).is_empty());
+}
+
+#[test]
 fn a_card_that_cannot_be_a_file_is_refused_as_unfiled() {
     let (store, id) = stored(&worded(Kind::Link, "https://www.copanda.app/"));
     let asked = paste_as_soon(

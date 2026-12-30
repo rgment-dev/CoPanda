@@ -247,6 +247,21 @@ pub fn with_file(mut shown: Vec<Shown>, content: &Content) -> Vec<Shown> {
     shown
 }
 
+fn with_file_soon(mut shown: Vec<Shown>, content: &Content) -> Vec<Shown> {
+    if forming::paced(cp_core::as_file::finding_ms(content)) <= QUICK_ROW_MS {
+        return with_file(shown, content);
+    }
+    if cp_core::as_file::offered(content) {
+        shown.push(Shown {
+            form: Some(Form::AsFile),
+            glimpse: Glimpse::Later {
+                ms: forming::paced(cp_core::paste_as::render_ms(Form::AsFile, content)),
+            },
+        });
+    }
+    shown
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Menu {
     Opening,
@@ -284,6 +299,7 @@ pub fn shown_if(
     let content = here::content_of(&item, ocr.as_deref());
     let likely = cp_core::paste_as::likely_forms(&content);
     let menu_ms = cp_core::paste_as::previews_ms(&content, &likely)
+        + cp_core::as_file::finding_ms(&content)
         + forming::read_ms(forming::item_bytes(&item));
     let promised = whole
         && menu == Menu::Opening
@@ -291,11 +307,11 @@ pub fn shown_if(
         && !store.is_private(id).unwrap_or(true)
         && taken(id);
     let shown = if promised {
-        hasty(&content)
+        with_file_soon(hasty(&content), &content)
     } else {
-        made(&content)
+        with_file(made(&content), &content)
     };
-    Some((item.kind, with_file(shown, &content)))
+    Some((item.kind, shown))
 }
 
 pub fn promise(ms: f64) -> String {

@@ -46,27 +46,29 @@ pub struct File {
     pub extension: &'static str,
 }
 
+pub fn offered(content: &Content) -> bool {
+    content.paths.is_empty()
+        && match content.kind {
+            Some(Kind::Image) => content
+                .image
+                .is_some_and(|bytes| picture_of(bytes).is_some()),
+            Some(Kind::Json | Kind::Code | Kind::Text) | None => written(content).is_some(),
+            _ => false,
+        }
+}
+
 pub fn found(content: &Content) -> Option<Found> {
-    if !content.paths.is_empty() {
+    if !offered(content) {
         return None;
     }
     match content.kind {
         Some(Kind::Image) => content.image.and_then(picture_of),
-        Some(Kind::Json) => written(content).map(|_| Found::Written("json")),
+        Some(Kind::Json) => Some(Found::Written("json")),
         Some(Kind::Code) => {
-            let text = written(content)?;
-            Some(language_of(text).map_or(Found::Unsure, Found::Written))
+            Some(language_of(written(content)?).map_or(Found::Unsure, Found::Written))
         }
-        Some(Kind::Text) | None => {
-            written(content)?;
-            let formatted = is_formatted(content.html.as_deref(), content.rtf);
-            Some(if formatted {
-                Found::Formatted
-            } else {
-                Found::Unsure
-            })
-        }
-        _ => None,
+        _ if is_formatted(content.html.as_deref(), content.rtf) => Some(Found::Formatted),
+        _ => Some(Found::Unsure),
     }
 }
 
@@ -75,7 +77,9 @@ pub fn made(content: &Content, undetected: Undetected) -> Option<File> {
     let bytes = match found {
         Found::Picture(_) => content.image?.to_vec(),
         Found::Formatted => docx_of(content.html.as_deref(), content.rtf)?,
-        Found::Unsure if undetected == Undetected::Docx => docx_of_text(written(content)?),
+        Found::Unsure if undetected == Undetected::Docx => {
+            Some(docx_of_text(written(content)?)).filter(|bytes| !bytes.is_empty())?
+        }
         Found::Written(_) | Found::Unsure => written(content)?.as_bytes().to_vec(),
     };
     Some(File {
@@ -83,6 +87,40 @@ pub fn made(content: &Content, undetected: Undetected) -> Option<File> {
         bytes,
         extension: found.extension(undetected),
     })
+}
+
+const MB: f64 = 1024.0 * 1024.0;
+const PEEKED_MB: f64 = 1.0;
+const PEEK_MS_PER_MB: f64 = 19.0;
+const LANGUAGE_MS: f64 = 1.0;
+const WORD_MS_PER_MB: f64 = 60.0;
+const COPY_MS_PER_MB: f64 = 1.0;
+
+fn styled_mb(content: &Content) -> f64 {
+    let html = content.html.as_deref().map_or(0, str::len);
+    html.max(content.rtf.map_or(0, <[u8]>::len)) as f64 / MB
+}
+
+pub fn finding_ms(content: &Content) -> f64 {
+    match content.kind {
+        Some(Kind::Code) => LANGUAGE_MS,
+        Some(Kind::Text) | None => PEEK_MS_PER_MB * styled_mb(content).min(PEEKED_MB),
+        _ => 0.0,
+    }
+}
+
+pub fn making_ms(content: &Content) -> f64 {
+    let copied = content
+        .text
+        .as_deref()
+        .map_or(0, str::len)
+        .max(content.image.map_or(0, <[u8]>::len)) as f64
+        / MB;
+    let styled = match content.kind {
+        Some(Kind::Text) | None => styled_mb(content),
+        _ => 0.0,
+    };
+    COPY_MS_PER_MB * copied + WORD_MS_PER_MB * styled
 }
 
 fn written<'a>(content: &'a Content) -> Option<&'a str> {

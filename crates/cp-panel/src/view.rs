@@ -902,7 +902,7 @@ fn form_text(form: Form) -> Text {
         Form::TextQuote => forms::TEXT_QUOTE,
         Form::TextUpper => forms::TEXT_UPPER,
         Form::TextLower => forms::TEXT_LOWER,
-        Form::AsFile => forms::AS_FILE,
+        Form::AsFile => forms::AS_FILE_SOON,
     }
 }
 

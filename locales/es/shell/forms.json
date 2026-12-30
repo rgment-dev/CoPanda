@@ -26,5 +26,6 @@
   "textUpper": "TODO EN MAYÚSCULAS",
   "textLower": "todo en minúsculas",
   "asFile": "Como archivo .{{extension}}",
+  "asFileSoon": "Como archivo",
   "shorthandName": "nombre"
 }
