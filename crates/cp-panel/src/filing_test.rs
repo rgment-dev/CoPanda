@@ -194,3 +194,26 @@ fn a_file_url_escapes_what_a_url_cannot_hold() {
     let url = url_of(Path::new("/tmp/a b/año #1 100%?.txt"));
     assert_eq!(url, "file:///tmp/a%20b/a%C3%B1o%20%231%20100%25%3F.txt");
 }
+
+#[test]
+fn a_label_that_hides_a_reserved_name_behind_the_extension_falls_back_to_the_date() {
+    let name = named(Some("con.txt"), Some(Kind::Text), 0, "txt");
+    assert!(name.ends_with("1970-01-01 00.00.txt"), "{name}");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_folder_that_takes_no_new_file_still_lets_the_chosen_one_be_replaced() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempfile::tempdir().expect("a folder");
+    let at = dir.path().join("nota.txt");
+    std::fs::write(&at, "before").expect("written");
+    let allow = |mode| {
+        std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(mode)).expect("set");
+    };
+    allow(0o500);
+    let done = saved(&at, b"after");
+    allow(0o700);
+    done.expect("replaced in place");
+    assert_eq!(std::fs::read(&at).expect("read"), b"after");
+}

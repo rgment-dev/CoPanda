@@ -27,7 +27,7 @@ impl Loose {
 pub fn named(label: Option<&str>, kind: Option<Kind>, local_secs: i64, extension: &str) -> String {
     let name = label
         .and_then(crate::dragging::fit_for_a_file)
-        .map(|name| bare(&name, extension).to_owned())
+        .and_then(|name| crate::dragging::fit_for_a_file(bare(&name, extension)))
         .unwrap_or_else(|| {
             let said = cp_core::stamp::said_of(local_secs).replace(':', ".");
             let to_the_minute = said.get(..16).unwrap_or(&said);
@@ -54,8 +54,21 @@ pub fn spilled(dir: &Path, loose: &Loose, now: SystemTime) -> Option<PathBuf> {
     written
 }
 
-// written beside it first, so a full disk never costs the file that was already there
 pub fn saved(at: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    if !at.exists() {
+        return std::fs::write(at, bytes).inspect_err(|_| {
+            let _ = std::fs::remove_file(at);
+        });
+    }
+    match replaced(at, bytes) {
+        // macOS lets us write the file that was chosen, and not one beside it
+        Err(why) if why.kind() == std::io::ErrorKind::PermissionDenied => std::fs::write(at, bytes),
+        done => done,
+    }
+}
+
+// written beside it first, so a full disk never costs the file that was already there
+fn replaced(at: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let drafted = at.with_file_name(format!(
         "{:016x}.{}.part",
         cp_core::hash::content_hash(bytes),
