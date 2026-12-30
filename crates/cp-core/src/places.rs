@@ -67,8 +67,7 @@ const CHATS: [&str; 34] = [
     "zulip",
 ];
 
-const MAIL: [&str; 13] = [
-    "betterbird",
+const MAIL: [&str; 11] = [
     "emclientstore",
     "foxmail",
     "mailbird",
@@ -79,7 +78,6 @@ const MAIL: [&str; 13] = [
     "proton mail",
     "spark desktop",
     "superhuman",
-    "thunderbird",
     "tuta",
 ];
 
@@ -152,7 +150,7 @@ const MAC_CHATS: [&str; 34] = [
     "ru.keepcoder.Telegram",
 ];
 
-const MAC_MAIL: [&str; 19] = [
+const MAC_MAIL: [&str; 18] = [
     "ch.protonmail.desktop",
     "com.apple.mail",
     "com.electron.shortwave",
@@ -171,7 +169,6 @@ const MAC_MAIL: [&str; 19] = [
     "de.tutao.tutanota",
     "io.canarymail.mac",
     "it.bloop.airmail2",
-    "org.mozilla.thunderbird",
 ];
 
 const MAC_BROWSERS: [&str; 34] = [
