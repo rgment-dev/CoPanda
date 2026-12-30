@@ -1,0 +1,80 @@
+%%% csv,- | Expenses
+fecha,categoria,monto,nota
+2025-03-01,comida,12.50,menú del día
+2025-03-02,transporte,2.40,bus
+2025-03-04,ocio,18.00,"cine, dos entradas"
+%%% csv,- | Sensor log no header
+1714000000,A1,21.4,0.55
+1714000060,A1,21.6,0.54
+1714000120,A1,21.9,0.53
+%%% csv,- | Semicolon separated
+producto;precio;stock
+Tornillo M4;0,05;1200
+Arandela;0,02;3400
+%%% csv,- | Quoted fields
+"id","name","comment"
+"1","Alex","said ""fine"" and left"
+"2","Robin",""
+%%% csv,- | Game scores
+player,level,score,time_s
+kestrel,3,4500,181
+marlin,3,3900,202
+ibis,4,6100,240
+%%% csv,- | Language poll
+language,extension,votes
+Rust,rs,14
+Kotlin,kt,9
+PHP,php,7
+%%% csv,- | header and rows
+id,producto,precio,stock
+1,Maceta barro,4.50,32
+2,Regadera,9.90,7
+3,Guantes,3.20,0
+%%% csv,- | semicolon separated
+fecha;estacion;lluvia_mm
+01/10/2026;Norte;12,4
+02/10/2026;Norte;0,0
+02/10/2026;Sur;3,1
+%%% csv,- | quoted fields
+name,city,note
+"Example, Ana",Valdivia,"Prefers ""morning"" slots"
+"Demo, Luis",Osorno,
+%%% csv,- | rows without header
+2026-11-03T10:00:00Z,sensor-04,21.7,ok
+2026-11-03T10:05:00Z,sensor-04,21.9,ok
+2026-11-03T10:10:00Z,sensor-04,,timeout
+%%% csv,- | survey export
+timestamp,q1,q2,comment
+2026-09-14 08:31,5,yes,"Great workshop"
+2026-09-14 09:02,3,no,"Too short, more time please"
+%%% csv,- | numeric matrix
+x,y,z
+0.12,1.44,-3.0
+0.15,1.39,-2.8
+0.19,1.31,-2.5
+%%% csv,- | Grades with header
+alumno,curso,nota
+Ana,Biologia,6.2
+Beto,Biologia,5.1
+Caro,Fisica,6.8
+%%% csv,- | Ledger rows
+date,account,debit,credit
+2026-03-01,cash,1200.00,
+2026-03-01,sales,,1200.00
+2026-03-04,rent,450.00,
+%%% csv,- | Quoted fields
+id,title,notes
+1,"Ruta norte","incluye puente, sin peaje"
+2,"Ruta ""vieja""","cerrada en invierno"
+%%% csv,- | Semicolon separated
+producto;stock;precio
+tornillo M4;1200;0,05
+tuerca M4;950;0,03
+%%% csv,- | Sensor readings no header
+1700000000,lidar,2.41,ok
+1700000001,lidar,2.39,ok
+1700000002,lidar,0.00,err
+%%% csv,- | Gene coordinates
+gene,chrom,start,end,strand
+abc1,chr2,1021,2210,+
+xyz7,chr5,3300,4810,-

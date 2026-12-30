@@ -1,0 +1,180 @@
+%%% ts | Interface for invoice
+export interface Invoice {
+  id: string;
+  lines: ReadonlyArray<InvoiceLine>;
+  paidAt?: Date | null;
+}
+%%% ts | Generic group by
+function groupBy<T, K extends string>(items: T[], key: (item: T) => K): Record<K, T[]> {
+  return items.reduce((acc, item) => {
+    (acc[key(item)] ||= []).push(item);
+    return acc;
+  }, {} as Record<K, T[]>);
+}
+%%% ts | Discriminated union type
+type Action =
+  | { type: 'add'; item: Todo }
+  | { type: 'remove'; id: number };
+%%% ts | Service method
+  async findByEmail(email: string): Promise<User | undefined> {
+    const rows = await this.db.query<User>(
+      'SELECT * FROM users WHERE email = $1',
+      [email],
+    );
+    return rows[0];
+  }
+%%% ts | Enum and lookup
+enum Weekday { Mon = 1, Tue, Wed, Thu, Fri }
+
+const labels: Record<Weekday, string> = {
+	[Weekday.Mon]: 'lunes',
+	[Weekday.Tue]: 'martes',
+	[Weekday.Wed]: 'miércoles',
+	[Weekday.Thu]: 'jueves',
+	[Weekday.Fri]: 'viernes',
+};
+%%% ts | Private constructor class
+export class Settings {
+  private static instance?: Settings;
+  private constructor(private readonly path: string) {}
+
+  static get(path = './settings.json'): Settings {
+    return (this.instance ??= new Settings(path));
+  }
+}
+%%% ts | Type guard
+const isError = (value: unknown): value is Error =>
+  value instanceof Error;
+
+const messageOf = (e: unknown): string => (isError(e) ? e.message : String(e));
+%%% ts | Mapped type
+type Editable<T> = {
+  -readonly [P in keyof T]?: T[P] extends object ? Editable<T[P]> : T[P];
+};
+%%% ts | interface and type
+export interface Parcel {
+  readonly id: string;
+  weightKg: number;
+  status: 'queued' | 'shipped' | 'lost';
+  notes?: string[];
+}
+
+export type ParcelPatch = Partial<Omit<Parcel, 'id'>>;
+%%% ts | generic function
+export function groupBy<T, K extends keyof T>(items: T[], key: K): Map<T[K], T[]> {
+  const out = new Map<T[K], T[]>();
+  for (const item of items) {
+    (out.get(item[key]) ?? out.set(item[key], []).get(item[key])!).push(item);
+  }
+  return out;
+}
+%%% ts | class members half selected
+  private listeners: Set<(e: AlarmEvent) => void> = new Set();
+
+  constructor(private readonly clock: Clock, private tz = 'UTC') {}
+
+  public subscribe(fn: (e: AlarmEvent) => void): () => void {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+%%% ts | async error handling
+try {
+  const res = await api.post<InvoiceDto>('/invoices', draft);
+  return res.data;
+} catch (err: unknown) {
+  if (err instanceof HttpError && err.status === 409) return null;
+  throw err;
+}
+%%% ts | angular-like service
+@Injectable({ providedIn: 'root' })
+export class TideService {
+  constructor(private http: HttpClient) {}
+
+  forecast(port: string): Observable<Tide[]> {
+    return this.http.get<Tide[]>(`/tides/${port}`);
+  }
+}
+%%% ts | enum and exhaustive switch
+enum Level { Low, Mid, High }
+
+function colour(level: Level): string {
+  switch (level) {
+    case Level.Low: return 'green';
+    case Level.Mid: return 'amber';
+    case Level.High: return 'red';
+  }
+}
+%%% ts | typed assignments
+const retries: number = opts.retries ?? 3;
+const headers: Record<string, string> = { accept: 'application/json' };
+let timer: ReturnType<typeof setTimeout> | undefined;
+const el = document.querySelector<HTMLInputElement>('#search')!;
+%%% ts | zod schema
+import { z } from 'zod';
+
+export const SignupSchema = z.object({
+  email: z.string().email(),
+  age: z.number().int().min(16),
+});
+
+export type Signup = z.infer<typeof SignupSchema>;
+%%% ts | Interface and formatter
+interface LineItem {
+  sku: string;
+  qty: number;
+  unitPrice: number;
+}
+
+export function subtotal(items: readonly LineItem[]): number {
+  return items.reduce((s, i) => s + i.qty * i.unitPrice, 0);
+}
+%%% ts | Generic cache class
+/** Memoises values that are expensive to build. */
+export class Cache<K, V> {
+  private readonly store = new Map<K, V>();
+
+  getOr(key: K, make: () => V): V {
+    let hit = this.store.get(key);
+    if (hit === undefined) {
+      hit = make();
+      this.store.set(key, hit);
+    }
+    return hit;
+  }
+}
+%%% ts | Discriminated union
+type Command =
+  | { kind: 'move'; dx: number; dy: number }
+  | { kind: 'grip'; force: number }
+  | { kind: 'halt' };
+%%% ts | Narrowing inside switch
+    // el compilador avisa si falta un caso
+    switch (cmd.kind) {
+      case 'move':
+        return this.arm.translate(cmd.dx, cmd.dy);
+      case 'grip':
+        return this.arm.close(cmd.force as Newtons);
+      default: {
+        const never: never = cmd;
+        throw new Error(`comando ${never}`);
+      }
+    }
+%%% ts | Async with typed result
+    const res = await client.get<Deployment[]>('/deployments', { params: { env } });
+    const failed = res.data.filter((d): d is FailedDeployment => d.state === 'failed');
+    const names: string[] = failed.map((d) => d.name);
+%%% ts | Enum of levels
+export enum Difficulty {
+  Easy = 1,
+  Normal,
+  Hard,
+}
+%%% js,ts | Untyped chain in ts file
+    return tracks
+      .filter((t) => t.bpm >= min && t.bpm <= max)
+      .sort((a, b) => a.bpm - b.bpm)
+      .map((t) => t.title);
+%%% ts | Half block optional assertion
+  const node = document.getElementById('mapa')!;
+  const zoom: number = Number(node.dataset.zoom ?? 12);
+  }
+}

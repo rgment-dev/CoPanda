@@ -1,0 +1,151 @@
+%%% css,scss | Card style
+.card {
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 15%);
+  padding: 1rem 1.5rem;
+}
+%%% css,scss | Media query
+@media (max-width: 600px) {
+  .sidebar { display: none; }
+  main { grid-column: 1 / -1; }
+}
+%%% css,scss | Custom properties
+:root {
+  --accent: #e4572e;
+  --gap: clamp(0.5rem, 2vw, 1.25rem);
+}
+a:hover { color: var(--accent); }
+%%% css,scss | Keyframes
+@keyframes pulse {
+  from { transform: scale(1); }
+  50%  { transform: scale(1.08); }
+  to   { transform: scale(1); }
+}
+%%% css,scss | Declarations only
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	border-bottom: 1px solid #ddd;
+%%% css,scss | Font face
+@font-face {
+    font-family: "Cuaderno";
+    src: url("/fonts/cuaderno.woff2") format("woff2");
+    font-display: swap;
+}
+%%% css,scss | Attribute selectors
+input[type="checkbox"]:checked + label::after {
+  content: "✓";
+  margin-left: .4em;
+}
+%%% css,scss | Grid layout
+/* tablero 8x8 */
+.board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  aspect-ratio: 1;
+}
+.board > :nth-child(odd) { background: #769656; }
+%%% css,scss | card rule
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+}
+%%% css,scss | custom properties and dark mode
+:root { --bg: #fff; --fg: #1a1a1a; }
+
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111; --fg: #eee; }
+}
+%%% css,scss | declarations only
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
+  border-bottom: 1px solid #ddd;
+%%% css,scss | keyframes
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .4; }
+}
+.dot { animation: pulse 1.4s ease-in-out infinite; }
+%%% css,scss | grid layout
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-gap: 16px;
+}
+.gallery > img:hover { transform: scale(1.03); }
+%%% css,scss | native nesting with has
+.field:has(input:invalid) {
+  color: crimson;
+  & label::after { content: " *"; }
+}
+%%% css,scss | font face
+@font-face {
+  font-family: "Huerto";
+  src: url("/fonts/huerto.woff2") format("woff2");
+  font-display: swap;
+}
+%%% css,scss | legacy hacks
+/* botón para navegadores viejos */
+a.btn, a.btn:visited {
+  display: inline-block;
+  *zoom: 1;
+  padding: 6px 14px !important;
+  -webkit-border-radius: 3px;
+}
+%%% css,scss | Card style
+/* One card per sensor */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 8px;
+}
+%%% css,scss | Media query grid
+@media (max-width: 640px) {
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+}
+%%% css,scss | Custom properties
+:root {
+  --bg: #0f1115;
+  --accent: hsl(32 100% 55%);
+}
+body { background: var(--bg); }
+%%% css,scss | Keyframes pulse
+@keyframes pulso {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+%%% css,scss | Half selected declarations
+  font-size: clamp(1rem, 2.5vw, 1.4rem);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+%%% css,scss | Attribute selectors
+input[type="range"]::-webkit-slider-thumb,
+a[href^="https://"]:not(.btn):hover > span {
+  outline: 2px solid var(--accent);
+}
+%%% css,scss | Grid areas with comment
+/* diseño del mapa y la barra lateral */
+.layout {
+  display: grid;
+  grid-template-areas: "side map";
+  grid-template-columns: 280px 1fr;
+}
+%%% css,scss | Native nesting with layer
+@layer componentes {
+  .tooltip {
+    position-anchor: --ref;
+    & .flecha { inset-block-start: calc(100% - 4px); }
+  }
+}

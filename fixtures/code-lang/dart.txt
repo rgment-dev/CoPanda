@@ -1,0 +1,165 @@
+%%% dart | Stateless widget
+class Badge extends StatelessWidget {
+  const Badge({super.key, required this.count});
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => Chip(label: Text('$count'));
+}
+%%% dart | Future fetch
+Future<List<Note>> loadNotes() async {
+  final res = await http.get(Uri.parse('https://example.com/notes'));
+  final list = jsonDecode(res.body) as List<dynamic>;
+  return list.map((e) => Note.fromJson(e)).toList();
+}
+%%% dart | setState handler
+  void _toggle(int index) {
+    setState(() {
+      _items[index].done = !_items[index].done;
+    });
+  }
+%%% dart | Factory constructor
+factory Point.fromJson(Map<String, dynamic> json) {
+  return Point(
+    x: (json['x'] as num).toDouble(),
+    y: (json['y'] as num).toDouble(),
+  );
+}
+%%% dart | Widget tree fragment
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          const SizedBox(height: 16),
+          Text('Bienvenido', style: Theme.of(context).textTheme.titleLarge),
+        ],
+      ),
+%%% dart | Test group
+test('cart applies discount', () {
+  final cart = Cart()..add(Item('té', 400))..add(Item('pan', 600));
+  expect(cart.total(discount: 0.1), equals(900));
+});
+%%% dart | Main entry
+import 'dart:io';
+
+void main() {
+  stdout.write('Edad: ');
+  final age = int.tryParse(stdin.readLineSync() ?? '') ?? 0;
+  print(age >= 18 ? 'adulto' : 'menor');
+}
+%%% dart | Null aware and late
+  late final AnimationController _controller;
+  String? nickname;
+
+  String get display => nickname ??= 'anon_${DateTime.now().millisecond}';
+%%% dart | stateless widget
+class PriceTag extends StatelessWidget {
+  const PriceTag({super.key, required this.amount});
+  final double amount;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text('\$${amount.toStringAsFixed(2)}');
+  }
+}
+%%% dart | widget tree fragment
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(height: 12),
+          Text(title, style: Theme.of(context).textTheme.titleMedium),
+        ],
+      ),
+%%% dart | async fetch
+Future<List<Trail>> fetchTrails(http.Client client) async {
+  final res = await client.get(Uri.https('example.com', '/trails'));
+  if (res.statusCode != 200) {
+    throw Exception('Error ${res.statusCode}');
+  }
+  return (jsonDecode(res.body) as List).map((e) => Trail.fromJson(e)).toList();
+}
+%%% dart | test
+void main() {
+  test('total ignora líneas anuladas', () {
+    final order = Order([Line(3), Line(4, voided: true)]);
+    expect(order.total, equals(3));
+  });
+}
+%%% dart | factory constructor
+  factory Trail.fromJson(Map<String, dynamic> json) => Trail(
+        name: json['name'] as String,
+        km: (json['km'] as num).toDouble(),
+      );
+%%% dart | setState handler
+  void _toggle(int index) {
+    setState(() {
+      _selected.contains(index) ? _selected.remove(index) : _selected.add(index);
+    });
+  }
+%%% dart | stream listener
+late final StreamSubscription<int> _sub;
+_sub = ticker.stream.where((n) => n.isEven).listen((n) {
+  debugPrint('tick $n');
+}, onError: (Object e) => debugPrint('$e'));
+%%% dart | switch expression
+String describe(Object? value) => switch (value) {
+      null => 'nada',
+      int n when n < 0 => 'negativo',
+      int() => 'entero',
+      _ => value.runtimeType.toString(),
+    };
+%%% dart | Flutter stateless widget
+/// Small badge shown next to the student name.
+class LevelBadge extends StatelessWidget {
+  const LevelBadge({super.key, required this.level});
+  final int level;
+
+  @override
+  Widget build(BuildContext context) {
+    return Chip(label: Text('Nivel $level'));
+  }
+}
+%%% dart | Model with factory
+class Parada {
+  final String nombre;
+  final double lat, lng;
+  Parada(this.nombre, this.lat, this.lng);
+
+  factory Parada.fromJson(Map<String, dynamic> j) =>
+      Parada(j['nombre'] as String, j['lat'], j['lng']);
+}
+%%% dart | Future with await
+Future<List<Invoice>> fetchPending(http.Client client) async {
+  // TLS is handled by the client
+  final res = await client.get(Uri.parse('https://api.example.com/invoices'));
+  final list = jsonDecode(res.body) as List;
+  return list.map((e) => Invoice.fromJson(e)).toList();
+}
+%%% dart | Widget tree fragment
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Slider(value: _gain, onChanged: (v) => setState(() => _gain = v)),
+          ],
+        ),
+      ),
+%%% dart | Null aware statements
+    final name = player?.name ?? 'anónimo';
+    _cache[name] ??= <Score>[];
+    _cache[name]!.add(score);
+%%% dart | Stream listen
+    // ignore frames the sensor marks as bad
+    _sub = sensor.readings
+        .where((Reading r) => r.isValid)
+        .listen((Reading r) => debugPrint('dist: ${r.distance}'));
+%%% dart | Cascade half block
+      final paint = Paint()
+        ..color = Colors.teal
+        ..strokeWidth = 2.5;
+      canvas.drawLine(from, to, paint);
+    }
+  }
+%%% java,cs,dart,js,ts,- | Simple loop
+    for (var i = 0; i < items.length; i++) {
+      total += items[i].price;
+    }

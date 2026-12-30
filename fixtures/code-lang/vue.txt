@@ -1,0 +1,223 @@
+%%% vue | Water tracker component
+<template>
+  <button class="water" @click="drink(250)">{{ glasses }} vasos hoy</button>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue'
+const ml = ref(0)
+const glasses = computed(() => Math.floor(ml.value / 250))
+const drink = (n) => { ml.value += n }
+</script>
+%%% vue | Options API list
+<template>
+  <ul>
+    <li v-for="item in items" :key="item.id">{{ item.label }}</li>
+  </ul>
+</template>
+
+<script>
+export default {
+  data() {
+    return { items: [] }
+  },
+}
+</script>
+%%% vue | Typed props setup
+<script setup lang="ts">
+const props = defineProps<{ price: number; currency?: string }>()
+</script>
+
+<template>
+  <span class="price">{{ props.price.toFixed(2) }} {{ currency }}</span>
+</template>
+%%% vue | Scoped style
+<template>
+  <p :class="{ warn: temp > 40 }">{{ temp }} °C</p>
+</template>
+
+<style scoped>
+.warn { color: crimson; }
+</style>
+%%% vue | Template only with directives
+<template>
+  <div v-if="loading" class="spinner" />
+  <input v-else v-model.trim="query" @keyup.enter="search" placeholder="Buscar…">
+</template>
+%%% vue | Script with computed and emit
+<script setup>
+import { computed } from 'vue'
+
+const emit = defineEmits(['remove'])
+const props = defineProps({ lines: Array })
+const total = computed(() => props.lines.reduce((s, l) => s + l.qty, 0))
+</script>
+%%% vue | Slot wrapper with scss
+<template>
+  <section class="panel">
+    <header><slot name="title">Sin título</slot></header>
+    <slot />
+  </section>
+</template>
+
+<style lang="scss" scoped>
+.panel { header { font-weight: bold; } }
+</style>
+%%% vue | Watcher options
+<script>
+export default {
+  props: ['userId'],
+  watch: {
+    userId: {
+      immediate: true,
+      handler(id) { this.$store.dispatch('loadUser', id) },
+    },
+  },
+}
+</script>
+
+<template><router-view /></template>
+%%% vue | script setup component
+<script setup>
+import { ref } from 'vue'
+const count = ref(0)
+</script>
+
+<template>
+  <button @click="count++">Pulsado {{ count }} veces</button>
+</template>
+%%% vue | typed props
+<script setup lang="ts">
+defineProps<{ title: string; done?: boolean }>()
+const emit = defineEmits<{ (e: 'toggle'): void }>()
+</script>
+
+<template>
+  <li :class="{ done }" @click="emit('toggle')">{{ title }}</li>
+</template>
+%%% vue | template only
+<template>
+  <ul v-if="plants.length">
+    <li v-for="p in plants" :key="p.id">{{ p.name }}</li>
+  </ul>
+  <p v-else>Aún no hay plantas.</p>
+</template>
+%%% vue | options API
+<script>
+export default {
+  name: 'CityPicker',
+  data() {
+    return { city: '', options: [] }
+  },
+  watch: {
+    city(value) { this.$emit('change', value) },
+  },
+}
+</script>
+%%% vue | with scoped style
+<template>
+  <div class="toast" role="status"><slot /></div>
+</template>
+
+<style scoped lang="scss">
+.toast { position: fixed; bottom: 1rem; }
+</style>
+%%% vue | v-model form
+<template>
+  <form @submit.prevent="save">
+    <input v-model.trim="draft.email" type="email">
+    <button :disabled="busy">Guardar</button>
+  </form>
+</template>
+%%% vue | computed
+<script setup>
+const props = defineProps({ items: Array })
+const total = computed(() => props.items.reduce((a, i) => a + i.price, 0))
+</script>
+
+<template><strong>{{ total.toFixed(2) }} €</strong></template>
+%%% vue | router view layout
+<template>
+  <AppHeader />
+  <RouterView v-slot="{ Component }">
+    <Transition name="fade">
+      <component :is="Component" />
+    </Transition>
+  </RouterView>
+</template>
+%%% vue | Script setup counter
+<script setup>
+import { ref } from 'vue'
+const vidas = ref(3)
+</script>
+
+<template>
+  <button @click="vidas--">Vidas: {{ vidas }}</button>
+</template>
+%%% vue | Typed props component
+<script setup lang="ts">
+defineProps<{ title: string; total: number }>()
+</script>
+
+<template>
+  <h2>{{ title }}</h2>
+  <p class="total">{{ total.toFixed(2) }}</p>
+</template>
+
+<style scoped>
+.total { font-weight: 700; }
+</style>
+%%% vue | Options API
+<template>
+  <ul>
+    <li v-for="s in servers" :key="s.id">{{ s.host }}</li>
+  </ul>
+</template>
+
+<script>
+export default {
+  data: () => ({ servers: [] }),
+  async mounted() {
+    this.servers = await (await fetch('/api/servers')).json()
+  },
+  // loaded once, no polling
+}
+</script>
+%%% vue | Form template only
+<template>
+  <!-- el error viene del servidor -->
+  <form @submit.prevent="guardar">
+    <input v-model.trim="nombre" placeholder="Nombre">
+    <span v-if="error" class="error">{{ error }}</span>
+  </form>
+</template>
+%%% vue | Slot wrapper
+<template>
+  <section :class="['panel', { open }]">
+    <slot name="header" />
+    <slot />
+  </section>
+</template>
+%%% vue | Script and scss style
+<script setup>
+const props = defineProps(['level'])
+</script>
+
+<style lang="scss" scoped>
+.meter { &__fill { height: 8px; } }
+</style>
+%%% vue | Half selected template
+      <RouteCard
+        v-for="(ruta, i) in rutas"
+        :key="ruta.id"
+        :index="i"
+        @select="abrir"
+      />
+    </div>
+  </template>
+%%% vue | Transition block
+<template>
+  <Transition name="fade">
+    <p v-show="visible">{{ $t('audio.muted') }}</p>
+  </Transition>
+</template>

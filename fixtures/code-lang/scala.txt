@@ -1,0 +1,137 @@
+%%% scala | Case class and match
+sealed trait Shape
+case class Circle(r: Double) extends Shape
+case class Square(side: Double) extends Shape
+
+def area(s: Shape): Double = s match {
+  case Circle(r) => math.Pi * r * r
+  case Square(a) => a * a
+}
+%%% scala | For comprehension
+val result = for {
+  user <- findUser(id)
+  account <- findAccount(user.accountId)
+  if account.active
+} yield (user.name, account.balance)
+%%% scala | Collection pipeline
+val totals = trades
+  .groupBy(_.symbol)
+  .map { case (sym, ts) => sym -> ts.map(_.qty).sum }
+%%% scala | Object with main
+object TideReport extends App {
+  val heights = Vector(1.2, 2.8, 3.1, 0.9, 0.4)
+  lazy val rising: Vector[Boolean] =
+    heights.sliding(2).map { case Seq(a, b) => b > a }.toVector
+  println(rising.mkString(", "))
+}
+%%% scala | ScalaTest spec
+class ParserSpec extends AnyFlatSpec with Matchers {
+  "The parser" should "reject blanks" in {
+    Parser.parse("   ") shouldBe None
+  }
+}
+%%% scala | Trait with implicit
+trait Show[A] {
+  def show(a: A): String
+}
+
+implicit val intShow: Show[Int] = (a: Int) => s"Int($a)"
+%%% scala | Spark job fragment
+    val daily = spark.read.parquet(path)
+      .filter($"status" === "ok")
+      .groupBy($"day")
+      .agg(sum($"bytes").as("total"))
+%%% scala | Scala 3 given and enum
+enum Color:
+  case Red, Green, Blue
+
+given Ordering[Color] = Ordering.by(_.ordinal)
+%%% scala | case classes and trait
+sealed trait Shape
+final case class Circle(r: Double) extends Shape
+final case class Square(side: Double) extends Shape
+%%% scala | pattern match
+def area(s: Shape): Double = s match {
+  case Circle(r) => math.Pi * r * r
+  case Square(a) => a * a
+}
+%%% scala | for comprehension with futures
+    for {
+      user  <- users.find(id)
+      cart  <- carts.forUser(user.id)
+      total <- pricing.total(cart)
+    } yield Receipt(user.name, total)
+%%% scala | collection chain
+val ranking = scores
+  .groupMapReduce(_.team)(_.points)(_ + _)
+  .toSeq
+  .sortBy { case (_, pts) => -pts }
+%%% scala | ScalaTest spec
+class QueueSpec extends AnyFlatSpec with Matchers {
+  "An empty queue" should "return None on pop" in {
+    Queue.empty[Int].pop shouldBe None
+  }
+}
+%%% scala | object with implicit
+object Temperature {
+  opaque type Celsius = Double
+  def apply(d: Double): Celsius = d
+  extension (c: Celsius) def toFahrenheit: Double = c * 9 / 5 + 32
+}
+%%% scala | spark job fragment
+    val daily = spark.read.option("header", "true").csv(input)
+      .withColumn("day", to_date($"ts"))
+      .groupBy($"day", $"sensor")
+      .agg(avg($"value").as("mean"))
+%%% scala | error handling
+val parsed: Either[String, Int] =
+  Try(raw.trim.toInt)
+    .toEither
+    .left.map(e => s"no es un número: ${e.getMessage}")
+%%% scala | Case class and object
+case class Entry(account: String, amount: BigDecimal)
+
+object Ledger {
+  def balance(entries: List[Entry], account: String): BigDecimal =
+    entries.filter(_.account == account).map(_.amount).sum
+}
+%%% scala | Trait with implementations
+/** Anything that can be billed at the end of the month. */
+sealed trait Billable {
+  def cents: Long
+}
+final case class Hours(n: Int, rate: Long) extends Billable {
+  def cents: Long = n * rate // sin impuestos
+}
+%%% scala | Pattern match
+    message match {
+      // zero moves fall through to the last case
+      case Move(dx, dy) if dx != 0 || dy != 0 => robot.translate(dx, dy)
+      case Stop                               => robot.halt()
+      case other                              => log.warn(s"ignorado: $other")
+    }
+%%% scala | For comprehension
+    for {
+      student <- repo.find(id)
+      grades  <- repo.gradesOf(student)
+      if grades.nonEmpty
+    } yield grades.sum / grades.size
+%%% scala | Spark aggregation
+    val byTile = events
+      .filter($"zoom" === 12)
+      .groupBy("tileX", "tileY")
+      .agg(count("*").as("hits"))
+      .orderBy(desc("hits"))
+%%% scala | Implicit given
+given Ordering[Version] with
+  def compare(a: Version, b: Version): Int =
+    Ordering[(Int, Int)].compare((a.major, a.minor), (b.major, b.minor))
+%%% scala | Fold half block
+      .foldLeft(Map.empty[Char, Int]) { (acc, base) =>
+        acc.updated(base, acc.getOrElse(base, 0) + 1)
+      }
+  }
+%%% scala | Lazy val statements
+  lazy val sampleRate: Int = conf.getInt("audio.rate")
+  val frames = (0 until n).map(i => i.toDouble / sampleRate)
+  val tone = frames.map(t => math.sin(2 * math.Pi * 440 * t))

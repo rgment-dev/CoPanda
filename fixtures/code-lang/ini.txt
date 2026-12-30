@@ -1,0 +1,112 @@
+%%% ini,- | Database section
+[database]
+host=localhost
+port=5432
+; cambiar en producción
+pool_size=10
+%%% ini,- | Desktop entry
+[Desktop Entry]
+Type=Application
+Name=Cuaderno
+Exec=/usr/bin/cuaderno %U
+Terminal=false
+%%% ini,- | Git style config
+[core]
+	autocrlf = input
+	editor = nano
+[alias]
+	st = status -sb
+%%% - | Env file
+APP_ENV=development
+APP_PORT=3000
+DATABASE_URL=postgres://demo:demo@localhost:5432/demo
+FEATURE_EXPORT=true
+%%% - | Java properties
+server.port=8081
+spring.datasource.url=jdbc:h2:mem:testdb
+logging.level.root=WARN
+app.title=Biblioteca Municipal
+%%% ini,- | Systemd unit
+[Unit]
+Description=Sensor collector
+After=network.target
+
+[Service]
+ExecStart=/opt/collector/run --interval 30
+Restart=on-failure
+%%% ini,- | desktop settings
+[window]
+width=1280
+height=720
+maximized=false
+
+[recent]
+file1=C:\docs\plan.txt
+%%% ini,- | git-like config
+[core]
+	autocrlf = input
+	editor = vim
+[alias]
+	st = status -sb
+%%% - | dotenv file
+# entorno local
+APP_PORT=3000
+DATABASE_URL=postgres://app:changeme@localhost:5432/app
+FEATURE_SEARCH=true
+%%% - | java properties
+server.port=8081
+spring.application.name=catalogue
+logging.level.root=WARN
+spring.jpa.hibernate.ddl-auto=validate
+%%% ini,- | systemd unit
+[Unit]
+Description=Nightly report
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/report --quiet
+%%% ini,- | php ini excerpt
+; límites de subida
+upload_max_filesize = 32M
+post_max_size = 40M
+memory_limit = 256M
+%%% ini,- | Database section
+[database]
+host=db.example.com
+port=5432
+; conexiones máximas
+pool_size=10
+%%% ini,- | Systemd unit
+[Unit]
+Description=Recolector de telemetria
+After=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/collector --config /etc/collector.conf
+Restart=on-failure
+%%% ini,- | Editor config
+root = true
+
+[*]
+indent_style = space
+indent_size = 4
+end_of_line = lf
+%%% - | Dotenv file
+APP_ENV=local
+APP_DEBUG=true
+DB_URL=postgres://app:changeme@localhost:5432/escuela
+MAIL_FROM=avisos@example.com
+%%% - | Java properties
+server.port=8081
+spring.datasource.url=jdbc:postgresql://localhost/inventario
+logging.level.com.example=DEBUG
+# mensajes
+app.greeting=Bienvenido
+%%% ini,- | Game settings
+[video]
+resolution=1920x1080
+fullscreen=1
+[audio]
+master=0.8
+music=0.55

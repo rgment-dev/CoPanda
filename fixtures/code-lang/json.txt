@@ -1,0 +1,120 @@
+%%% json,- | API response
+{
+  "id": 4821,
+  "status": "shipped",
+  "items": [{ "sku": "TZ-09", "qty": 2 }],
+  "notes": null
+}
+%%% json,- | Package scripts
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "lint": "eslint src"
+  },
+%%% json,- | Editor settings with comments
+{
+  // formato al guardar
+  "editor.formatOnSave": true,
+  "files.eol": "\n",
+  /* Python usa 4 espacios */
+  "[python]": { "editor.tabSize": 4 },
+}
+%%% json,- | Truncated payload
+{
+  "users": [
+    { "name": "demo1", "email": "demo1@example.com", "roles": ["admin"] },
+    { "name": "demo2", "email": "demo2@exam
+%%% json,- | Array of readings
+[
+  {"t": 0, "temp": 19.4, "ok": true},
+  {"t": 60, "temp": 19.9, "ok": true},
+  {"t": 120, "temp": -1, "ok": false}
+]
+%%% json,- | Locale strings
+{
+	"menu.open": "Abrir",
+	"menu.quit": "Salir",
+	"about.text": "Hecho con Rust y TypeScript"
+}
+%%% json,- | package manifest
+{
+  "name": "tide-board",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "test": "vitest run"
+  }
+}
+%%% json,- | API response
+{
+"ok":true,"page":1,
+"items":[{"id":7,"title":"Taller de poda","seats":12},{"id":8,"title":"Compost","seats":0}]}
+%%% json,- | with comments
+{
+  // ajustes del editor
+  "editor.tabSize": 2,
+  "files.eol": "\n",
+  /* formatear al guardar */
+  "editor.formatOnSave": true,
+}
+%%% json,- | truncated response
+{
+  "user": {
+    "id": 301,
+    "roles": ["editor", "viewer"],
+    "preferences": {
+      "theme": "dark",
+      "locale": "es-C
+%%% json,- | array of records
+[
+  { "city": "Norte", "temp": 11.5, "rain": false },
+  { "city": "Sur", "temp": 4.0, "rain": true }
+]
+%%% json,- | fragment of an object
+    "compilerOptions": {
+      "target": "ES2022",
+      "strict": true,
+      "noEmit": true
+    },
+%%% json,- | Invoice object
+{
+  "id": "INV-0042",
+  "paid": false,
+  "lines": [
+    { "sku": "A-1", "qty": 3, "price": 12.5 }
+  ]
+}
+%%% json,- | Package manifest
+{
+  "name": "mapa-demo",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build"
+  }
+}
+%%% json,- | Config with comments
+{
+  // formateo al guardar
+  "editor.formatOnSave": true,
+  "files.eol": "\n",
+  /* no subir */
+  "telemetry.level": "off",
+}
+%%% json,- | Truncated response
+{
+  "results": [
+    { "gene": "abc1", "start": 1021, "end": 2210 },
+    { "gene": "xyz7", "start": 3300, "en
+%%% json,- | Array of strings
+[
+  "norte", "sur", "este", "oeste",
+  "drone", "tank", "turret"
+]
+%%% json,- | Nested fragment
+    "limits": {
+      "cpu": "500m",
+      "memory": "256Mi"
+    },
+    "retries": 3
+  }

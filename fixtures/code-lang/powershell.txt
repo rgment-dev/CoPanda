@@ -1,0 +1,136 @@
+%%% ps1 | Process filter
+Get-Process |
+    Where-Object { $_.WorkingSet64 -gt 200MB } |
+    Sort-Object WorkingSet64 -Descending |
+    Select-Object -First 10 Name, Id
+%%% ps1 | Function with param
+function Get-FolderSize {
+    param(
+        [Parameter(Mandatory)][string]$Path
+    )
+    (Get-ChildItem -LiteralPath $Path -Recurse -File | Measure-Object Length -Sum).Sum
+}
+%%% ps1 | Try catch download
+try {
+    Invoke-RestMethod -Uri 'https://api.example.com/status' -TimeoutSec 5
+} catch {
+    Write-Warning "sin respuesta: $($_.Exception.Message)"
+}
+%%% ps1 | Bulk rename
+$i = 1
+Get-ChildItem *.jpg | ForEach-Object {
+    Rename-Item $_ -NewName ('viaje_{0:D3}.jpg' -f $i++)
+}
+%%% ps1 | Environment setup
+$env:RUST_LOG = 'debug'
+if (-not (Test-Path .\out)) { New-Item -ItemType Directory -Path .\out | Out-Null }
+Write-Host "salida en $(Resolve-Path .\out)"
+%%% ps1 | Pester test
+Describe 'ConvertTo-Slug' {
+    It 'lowercases' {
+        ConvertTo-Slug 'Hola Mundo' | Should -Be 'hola-mundo'
+    }
+}
+%%% ps1 | Service restart
+$svc = Get-Service -Name 'Spooler'
+if ($svc.Status -ne 'Running') {
+    Start-Service -InputObject $svc -Verbose
+}
+%%% ps1 | Hashtable to CSV
+$rows = foreach ($k in $totals.Keys) {
+    [pscustomobject]@{ Cuenta = $k; Saldo = $totals[$k] }
+}
+$rows | Export-Csv -NoTypeInformation -Path saldos.csv
+%%% ps1 | pipeline of files
+Get-ChildItem -Path $env:TEMP -Recurse -File |
+    Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-7) } |
+    Remove-Item -Force -ErrorAction SilentlyContinue
+%%% ps1 | param function
+function Get-DiskFree {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$Drive)
+
+    $d = Get-PSDrive -Name $Drive
+    [math]::Round($d.Free / 1GB, 2)
+}
+%%% ps1 | try catch
+try {
+    $resp = Invoke-RestMethod -Uri "https://example.com/api/status" -TimeoutSec 10
+} catch {
+    Write-Warning "Sin respuesta: $($_.Exception.Message)"
+    exit 1
+}
+%%% ps1 | loop over services
+foreach ($name in 'Spooler', 'W32Time') {
+    $svc = Get-Service $name
+    if ($svc.Status -ne 'Running') { Start-Service $svc }
+}
+%%% ps1 | hashtable assignments
+$config = @{
+    Name    = 'demo'
+    Retries = 3
+    Paths   = @("$PSScriptRoot\data", 'C:\logs')
+}
+%%% ps1 | Pester test
+Describe 'ConvertTo-Slug' {
+    It 'replaces spaces' {
+        ConvertTo-Slug 'hola mundo' | Should -Be 'hola-mundo'
+    }
+}
+%%% ps1 | here-string with HTML
+$body = @"
+<h2>Informe de $env:COMPUTERNAME</h2>
+<p>Generado el $(Get-Date -Format 'dd/MM/yyyy')</p>
+"@
+$body | Set-Content -Path .\informe.html -Encoding utf8
+%%% ps1 | one-liners
+$env:NODE_ENV = 'production'
+npm ci; if ($LASTEXITCODE -ne 0) { throw "npm falló" }
+npm run build
+%%% ps1 | Function with params
+# Lists files bigger than a threshold
+function Get-LargeFile {
+    param(
+        [string]$Path = '.',
+        [int]$MinMB = 100
+    )
+    Get-ChildItem $Path -Recurse -File |
+        Where-Object { $_.Length -gt $MinMB * 1MB }
+}
+%%% ps1 | Service restart loop
+foreach ($svc in 'W3SVC', 'Spooler') {
+    Restart-Service -Name $svc -Force
+    Write-Host "reiniciado $svc" -ForegroundColor Green
+}
+%%% ps1 | CSV totals pipeline
+Import-Csv .\gastos.csv |
+    Group-Object Categoria |
+    ForEach-Object { [pscustomobject]@{ Cat = $_.Name; Total = ($_.Group | Measure-Object Monto -Sum).Sum } }
+%%% ps1 | Try catch web request
+# la sonda no debe colgar el script
+try {
+    $r = Invoke-RestMethod -Uri 'https://api.example.com/health' -TimeoutSec 5
+} catch {
+    Write-Warning "sin respuesta: $($_.Exception.Message)"
+}
+%%% ps1 | Environment variables
+$env:ASPNETCORE_ENVIRONMENT = 'Staging'
+$ruta = Join-Path $env:LOCALAPPDATA 'lab\logs'
+New-Item -ItemType Directory -Force -Path $ruta | Out-Null
+%%% ps1 | Hashtable splat
+$opts = @{
+    ComputerName = 'srv01.example.com'
+    Port         = 5985
+    Quiet        = $true
+}
+Test-NetConnection @opts
+%%% ps1 | Half block condition
+    elseif ($items.Count -eq 0) {
+        return $null
+    }
+    $items[-1]
+}
+%%% ps1 | Git commands with filtering
+git branch --merged main | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne 'main' -and $_ -notmatch '^\*' }
+git fetch --prune
+if ($LASTEXITCODE -ne 0) { throw 'fetch falló' }

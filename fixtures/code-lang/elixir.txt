@@ -1,0 +1,138 @@
+%%% ex | Module with pipeline
+defmodule Shop.Cart do
+  def total(items) do
+    items
+    |> Enum.map(&(&1.price * &1.qty))
+    |> Enum.sum()
+  end
+end
+%%% ex | Pattern matching clauses
+def fizz(n) when rem(n, 15) == 0, do: "FizzBuzz"
+def fizz(n) when rem(n, 3) == 0, do: "Fizz"
+def fizz(n), do: Integer.to_string(n)
+%%% ex | GenServer callback
+  @impl true
+  def handle_call({:pop, key}, _from, state) do
+    {value, rest} = Map.pop(state, key)
+    {:reply, value, rest}
+  end
+%%% ex | ExUnit test
+test "rejects empty names" do
+  assert {:error, :blank} = User.create(%{name: ""})
+end
+%%% ex | With and else
+with {:ok, body} <- File.read(path),
+     {:ok, data} <- Jason.decode(body) do
+  data
+else
+  {:error, reason} -> Logger.warning("no se pudo: #{inspect(reason)}")
+end
+%%% ex | Ecto schema
+schema "readings" do
+  field :celsius, :float
+  field :sensor, :string
+  timestamps()
+end
+%%% ex | Phoenix controller
+def show(conn, %{"id" => id}) do
+  render(conn, :show, post: Blog.get_post!(id))
+end
+%%% ex | Task stream
+urls
+|> Task.async_stream(&fetch/1, max_concurrency: 4, timeout: 10_000)
+|> Enum.reduce(%{}, fn {:ok, {url, status}}, acc -> Map.put(acc, url, status) end)
+%%% ex | module and pattern clauses
+defmodule Greeter do
+  def hello(%{name: name}), do: "Hola, #{name}"
+  def hello(_), do: "Hola"
+end
+%%% ex | pipe chain
+    orders
+    |> Enum.filter(&(&1.paid?))
+    |> Enum.group_by(& &1.customer_id)
+    |> Enum.map(fn {id, list} -> {id, length(list)} end)
+    |> Map.new()
+%%% ex | with expression
+with {:ok, body} <- File.read(path),
+     {:ok, data} <- Jason.decode(body) do
+  {:ok, data["items"]}
+else
+  {:error, reason} -> {:error, reason}
+end
+%%% ex | GenServer callbacks
+  @impl true
+  def handle_call(:pop, _from, [head | tail]) do
+    {:reply, head, tail}
+  end
+
+  def handle_cast({:push, item}, state), do: {:noreply, [item | state]}
+%%% ex | ExUnit test
+  test "rejects blank titles" do
+    changeset = Note.changeset(%Note{}, %{title: ""})
+    refute changeset.valid?
+    assert %{title: ["can't be blank"]} = errors_on(changeset)
+  end
+%%% ex | Ecto query
+query =
+  from p in Plot,
+    join: g in assoc(p, :gardener),
+    where: p.area > ^min_area,
+    order_by: [desc: p.area],
+    select: {g.name, p.area}
+%%% ex | schema
+  schema "trips" do
+    field :origin, :string
+    field :seats, :integer, default: 4
+    belongs_to :driver, App.User
+    timestamps()
+  end
+%%% ex | case statement
+case System.get_env("POOL_SIZE") do
+  nil -> 10
+  value -> String.to_integer(value)
+end
+%%% ex | Module with pattern clauses
+defmodule Cart do
+  @moduledoc "Totales del carrito."
+  def total([]), do: 0
+
+  def total([%{price: p, qty: q} | rest]) do
+    p * q + total(rest)
+  end
+end
+%%% ex | GenServer callbacks
+  @impl true
+  def handle_call(:read, _from, state) do
+    {:reply, state.last_reading, state}
+  end
+%%% ex | Pipe chain
+    # only published lessons count
+    lessons
+    |> Enum.filter(& &1.published)
+    |> Enum.group_by(& &1.course_id)
+    |> Map.new(fn {id, ls} -> {id, length(ls)} end)
+%%% ex | With expression
+    with {:ok, body} <- File.read(path),
+         {:ok, data} <- Jason.decode(body) do
+      {:ok, data["stops"]}
+    end
+%%% ex | Ecto query
+    query =
+      from r in Run,
+        where: r.level == ^level,
+        order_by: [desc: r.score],
+        limit: 10
+%%% ex | Case on result
+  case Repo.insert(changeset) do
+    {:ok, player} -> {:noreply, assign(socket, player: player)}
+    {:error, cs} -> {:noreply, assign(socket, form: to_form(cs))}
+  end
+%%% ex | Half block cond
+      length > 180 -> :long
+      true -> :short
+    end
+  end
+%%% ex | Map literal and atoms
+config = %{env: :staging, replicas: 2, hosts: ~w(a.example.com b.example.com)}
+%{replicas: n} = config
+IO.puts("réplicas: #{n}")

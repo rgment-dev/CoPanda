@@ -1,0 +1,184 @@
+%%% c,cpp | Clamp function
+static int clamp(int v, int lo, int hi)
+{
+    if (v < lo)
+        return lo;
+    return v > hi ? hi : v;
+}
+%%% c | Linked list push
+Node *push(Node *head, int value) {
+    Node *n = malloc(sizeof *n);
+    if (!n) return head;
+    n->value = value;
+    n->next = head;
+    return n;
+}
+%%% c,cpp | UART transmit
+void uart_putc(char c)
+{
+    while (!(UCSR0A & (1 << UDRE0)))
+        ;   /* esperar buffer libre */
+    UDR0 = c;
+}
+%%% c | Designated initializer table
+static const struct command table[] = {
+	[CMD_HELP] = { .name = "help", .run = do_help },
+	[CMD_QUIT] = { .name = "quit", .run = do_quit },
+};
+%%% c,cpp | Sensor main with includes
+#include <stdio.h>
+
+int main(void) {
+    float t = 21.5f;
+    printf("temp=%.1f\n", t);
+    return 0;
+}
+%%% c,cpp | Header guard and prototypes
+#ifndef RING_BUFFER_H
+#define RING_BUFFER_H
+
+typedef struct {
+    unsigned char data[64];
+    volatile unsigned head, tail;
+} ring_t;
+
+int ring_put(ring_t *r, unsigned char b);
+
+#endif
+%%% c,cpp | Bit manipulation fragment
+    reg &= ~(0x7u << 4);
+    reg |= (mode & 0x7u) << 4;
+    *CTRL_REG = reg;
+%%% c | Realloc growth
+    if (vec->len == vec->cap) {
+        size_t cap = vec->cap ? vec->cap * 2 : 8;
+        int *tmp = realloc(vec->items, cap * sizeof(int));
+        if (tmp == NULL)
+            return -1;
+        vec->items = tmp;
+        vec->cap = cap;
+    }
+%%% c | malloc and cleanup
+    char *buf = malloc(len + 1);
+    if (!buf)
+        return -ENOMEM;
+    if (fread(buf, 1, len, fp) != len) {
+        free(buf);
+        return -EIO;
+    }
+    buf[len] = '\0';
+%%% c,cpp | plain function
+int clamp(int v, int lo, int hi)
+{
+    if (v < lo) return lo;
+    if (v > hi) return hi;
+    return v;
+}
+%%% c,cpp | typedef struct with function pointer
+typedef struct node {
+    void *data;
+    struct node *next;
+} node_t;
+
+typedef int (*cmp_fn)(const void *a, const void *b);
+%%% c,cpp | header with includes
+#include <stdio.h>
+#include <string.h>
+
+int main(void)
+{
+    char name[32] = {0};
+    if (scanf("%31s", name) == 1)
+        printf("hola %s (%zu)\n", name, strlen(name));
+    return 0;
+}
+%%% c,cpp | register poking
+#define LED_PIN  (1u << 5)
+#define GPIO_ODR (*(volatile uint32_t *)0x40020014u)
+
+void led_toggle(void)
+{
+    GPIO_ODR ^= LED_PIN;
+}
+%%% c,cpp | linked list removal
+static void list_remove(node_t **head, const void *key, cmp_fn cmp)
+{
+    for (node_t **pp = head; *pp; pp = &(*pp)->next) {
+        if (cmp((*pp)->data, key) == 0) {
+            node_t *dead = *pp;
+            *pp = dead->next;
+            free(dead);
+            return;
+%%% c,cpp | checksum loop
+    uint8_t sum = 0;
+    for (size_t i = 0; i < n; ++i) {
+        sum += frame[i];
+    }
+    /* complemento a dos para que el total dé cero */
+    frame[n] = (uint8_t)(-sum);
+%%% c,cpp | designated initialiser and errno
+    struct addrinfo hints = { .ai_family = AF_UNSPEC, .ai_socktype = SOCK_STREAM };
+    struct addrinfo *res = NULL;
+    int rc = getaddrinfo(host, "80", &hints, &res);
+    if (rc != 0) {
+        fprintf(stderr, "resolve: %s\n", gai_strerror(rc));
+        exit(EXIT_FAILURE);
+    }
+%%% c,cpp | Ring buffer push with includes
+#include <stdint.h>
+#include <stdbool.h>
+
+bool rb_push(struct ring *r, uint8_t byte) {
+    size_t next = (r->head + 1) % RB_SIZE;
+    if (next == r->tail) return false;
+    r->data[r->head] = byte;
+    r->head = next;
+    return true;
+}
+%%% c,cpp | PID step function
+float pid_step(pid_t_ *p, float target, float measured, float dt)
+{
+    /* integral term is not clamped here */
+    float err = target - measured;
+    p->integral += err * dt;
+    float deriv = (err - p->prev) / dt;
+    p->prev = err;
+    return p->kp * err + p->ki * p->integral + p->kd * deriv;
+}
+%%% c | Malloc without cast
+    int *scores = malloc(n * sizeof *scores);
+    if (!scores) {
+        perror("malloc");
+        return -1;
+    }
+    memset(scores, 0, n * sizeof *scores);
+%%% c,cpp,java,js,ts,dart,- | Count bases switch
+        switch (seq[i]) {
+        case 'A': counts[0]++; break;
+        case 'C': counts[1]++; break;
+        case 'G': counts[2]++; break;
+        case 'T': counts[3]++; break;
+        default:  unknown++;
+        }
+%%% c,cpp | Register bit twiddling
+    // parpadeo del LED de estado
+    GPIOB->ODR ^= (1u << 5);
+    TIM2->ARR = (SystemCoreClock / (PRESCALER + 1u)) / freq_hz - 1u;
+    while (!(USART1->SR & USART_SR_TXE)) { }
+%%% c | Designated initializer table
+static const struct note scale[] = {
+    [0] = { .name = "do", .hz = 261.63f },
+    [1] = { .name = "re", .hz = 293.66f },
+    [2] = { .name = "mi", .hz = 329.63f },
+};
+%%% c,cpp | Half block printf
+            printf("cuenta %04d: %8.2f\n", acc[i].id, acc[i].saldo);
+        }
+    }
+    fclose(fp);
+    return 0;
+}
+%%% c,cpp,java,cs,js,ts,dart,- | Swap arithmetic
+    tmp = a[i];
+    a[i] = a[j];
+    a[j] = tmp;

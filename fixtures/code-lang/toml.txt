@@ -1,0 +1,127 @@
+%%% toml | Package manifest
+[package]
+name = "tidepool"
+version = "0.3.1"
+edition = "2021"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+%%% toml | Python project
+[project]
+name = "gastos"
+requires-python = ">=3.11"
+dependencies = [
+  "rich>=13",
+  "httpx",
+]
+%%% toml | Array of tables
+[[sensor]]
+id = "cocina"
+pin = 4
+
+[[sensor]]
+id = "patio"
+pin = 17
+%%% toml | Tool settings
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+%%% toml | Release profile
+[profile.release]
+lto = true
+codegen-units = 1
+strip = "symbols"
+%%% toml | Server with datetime
+# configuración del servidor
+title = "Panel"
+started = 2025-04-02T08:30:00Z
+
+[server.limits]
+max_conn = 1_000
+timeouts = [ 5, 30, 120 ]
+%%% toml | cargo manifest
+[package]
+name = "orchard"
+version = "0.3.1"
+edition = "2021"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+%%% toml | python project
+[project]
+name = "tidewatch"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.27",
+    "rich",
+]
+%%% toml | array of tables
+[[bin]]
+name = "import"
+path = "src/bin/import.rs"
+
+[[bin]]
+name = "export"
+path = "src/bin/export.rs"
+%%% toml | tool config
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+%%% toml | app settings
+title = "Sala de lectura"
+opened = 2024-03-11T09:00:00Z
+
+[server]
+ports = [ 8000, 8001 ]
+debug = false
+%%% toml | release profile
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true
+%%% toml | Package manifest
+[package]
+name = "ledger-cli"
+version = "0.3.0"
+edition = "2021"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+%%% toml | Python project
+[project]
+name = "secuencias"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "rich",
+]
+%%% toml | Array of tables
+[[sensor]]
+id = "lidar-front"
+rate_hz = 20
+
+[[sensor]]
+id = "imu"
+rate_hz = 200
+%%% toml | Tool settings
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+%%% toml | Dates and nested
+title = "Curso de acústica"
+start = 2027-03-01T09:00:00Z
+[room.audio]
+channels = 2
+enabled = true
+%%% toml,ini,- | Small section
+[server]
+host = "0.0.0.0"
+port = 9000

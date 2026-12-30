@@ -1,0 +1,163 @@
+%%% swift | SwiftUI view
+struct ScoreView: View {
+    @State private var score = 0
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Text("Puntos: \(score)")
+            Button("Sumar") { score += 1 }
+        }
+    }
+}
+%%% swift | Guard let
+guard let url = URL(string: address), url.scheme == "https" else {
+    print("invalid address")
+    return
+}
+%%% swift | Codable struct
+struct Recipe: Codable, Identifiable {
+    let id: UUID
+    var title: String
+    var minutes: Int?
+}
+%%% swift | Async fetch
+func loadQuotes() async throws -> [Quote] {
+    let (data, _) = try await URLSession.shared.data(from: endpoint)
+    return try JSONDecoder().decode([Quote].self, from: data)
+}
+%%% swift | XCTest case
+func testEmptyQueueReturnsNil() {
+    var queue = Queue<Int>()
+    XCTAssertNil(queue.dequeue())
+}
+%%% swift | Extension on collection
+extension Array where Element == Double {
+    var mean: Double {
+        isEmpty ? 0 : reduce(0, +) / Double(count)
+    }
+}
+%%% swift | Enum with switch
+  enum Door { case open, closed, locked(code: Int) }
+
+  switch door {
+  case .open: enter()
+  case .closed: knock()
+  case .locked(let code) where code > 0: unlock(with: code)
+  default: break
+  }
+%%% swift | Table view delegate
+override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+    return tasks.filter { !$0.done }.count
+}
+%%% swift | SwiftUI view
+struct StreakView: View {
+    @State private var days = 0
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Text("\(days) días").font(.largeTitle)
+            Button("Sumar") { days += 1 }
+        }
+    }
+}
+%%% swift | guard unwrapping
+        guard let url = URL(string: endpoint), url.scheme == "https" else {
+            completion(.failure(FeedError.badURL))
+            return
+        }
+%%% swift | async throwing function
+func loadForecast(for city: String) async throws -> Forecast {
+    let (data, response) = try await URLSession.shared.data(from: endpoint(city))
+    guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+        throw ForecastError.unavailable
+    }
+    return try JSONDecoder().decode(Forecast.self, from: data)
+}
+%%% swift | codable struct
+struct Recipe: Codable, Identifiable {
+    let id: UUID
+    var title: String
+    var servings: Int = 2
+    var steps: [String]
+}
+%%% swift | XCTest
+    func testDiscountNeverGoesBelowZero() {
+        let cart = Cart(items: [.init(price: 5)])
+        XCTAssertEqual(cart.total(discount: 10), 0, accuracy: 0.001)
+    }
+%%% swift | enum with associated values
+enum Download {
+    case idle
+    case running(progress: Double)
+    case done(URL)
+}
+
+if case let .running(progress) = state, progress > 0.5 {
+    print("Más de la mitad")
+}
+%%% swift | closure chain
+let labels = tasks
+    .filter { !$0.isDone }
+    .sorted { $0.due < $1.due }
+    .compactMap { $0.title.isEmpty ? nil : $0.title.capitalized }
+%%% swift | delegate extension half
+extension LibraryViewController: UITableViewDataSource {
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        books.count
+    }
+
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let cell = tableView.dequeueReusableCell(withIdentifier: "book", for: indexPath)
+%%% swift | SwiftUI score view
+struct ScoreView: View {
+    @State private var score = 0
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Text("Puntos: \(score)")
+            Button("Sumar") { score += 10 }
+        }
+    }
+}
+%%% swift | Protocol and extension
+protocol Drivable {
+    var speed: Double { get set }
+    mutating func accelerate(by delta: Double)
+}
+
+extension Drivable {
+    mutating func accelerate(by delta: Double) { speed = max(0, speed + delta) }
+}
+%%% swift | Guard let parsing
+        // sin red no hay nada que mostrar
+        guard let url = URL(string: endpoint),
+              let data = try? Data(contentsOf: url) else {
+            return nil
+        }
+%%% swift | Async fetch
+    /// Downloads and decodes the current route.
+    func loadRoute() async throws -> [Point] {
+        let (data, _) = try await URLSession.shared.data(from: routeURL)
+        return try JSONDecoder().decode([Point].self, from: data)
+    }
+%%% swift | Enum associated values
+enum Payment {
+    case cash
+    case card(last4: String)
+    case transfer(bank: String, ref: Int)
+}
+%%% swift | Chain with closures
+    let names = tracks
+        .filter { $0.duration > 180 }
+        .sorted { $0.title < $1.title }
+        .map(\.title)
+%%% swift | Half block if let
+            if let peak = samples.max(), peak > 1.0 {
+                gain = 1.0 / peak
+            }
+        }
+        return samples.map { $0 * gain }
+%%% swift,js,ts,- | Variable declarations
+let width = 320.0
+let height = width * 9 / 16
+var offset = height / 2

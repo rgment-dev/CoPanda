@@ -1,0 +1,177 @@
+%%% py | Moving average
+def moving_average(values, window=5):
+    out = []
+    for i in range(len(values) - window + 1):
+        out.append(sum(values[i:i + window]) / window)
+    return out
+%%% py | Method inside a class
+        if self.health <= 0:
+            self.state = "dead"
+            return
+        for effect in list(self.effects):
+            effect.tick(dt)
+            if effect.expired:
+                self.effects.remove(effect)
+%%% py | Pytest parametrized
+@pytest.mark.parametrize("raw, cents", [
+    ("$1.00", 100),
+    ("$0.07", 7),
+])
+def test_parse_money(raw, cents):
+    assert parse_money(raw) == cents
+%%% py | Dataclass
+@dataclass(frozen=True)
+class Reading:
+    sensor_id: str
+    celsius: float
+    taken_at: datetime = field(default_factory=datetime.utcnow)
+%%% py | Rename files script
+for path in Path("fotos").glob("*.JPG"):
+    nuevo = path.with_suffix(".jpg")
+    # no sobrescribir si ya existe
+    if not nuevo.exists():
+        path.rename(nuevo)
+        print(f"{path.name} -> {nuevo.name}")
+%%% py | Async fetch with gather
+async def fetch_all(session, ids):
+    async def one(i):
+        async with session.get(f"https://api.example.com/items/{i}") as r:
+            return await r.json()
+
+    return await asyncio.gather(*(one(i) for i in ids))
+%%% py | Dataframe grouping
+monthly = (
+    df.assign(month=df["date"].dt.to_period("M"))
+      .groupby(["month", "category"])["amount"]
+      .sum()
+      .unstack(fill_value=0)
+)
+%%% py | Language lookup dict
+LANGS = {
+    "rs": "Rust",
+    "js": "JavaScript",
+    "rb": "Ruby on the side",
+}
+label = LANGS.get(ext, "unknown")
+%%% py | method middle with indentation
+        for row in reader:
+            key = (row["station"], row["date"][:7])
+            buckets[key].append(float(row["rain_mm"] or 0))
+        return {k: round(sum(v), 1) for k, v in buckets.items()}
+%%% py | dataclass
+@dataclass(frozen=True)
+class Ticket:
+    id: int
+    title: str
+    labels: list[str] = field(default_factory=list)
+    closed_at: datetime | None = None
+%%% py | pytest parametrize
+@pytest.mark.parametrize("raw,expected", [
+    ("  Hola ", "hola"),
+    ("ADIÓS", "adiós"),
+])
+def test_clean(raw, expected):
+    assert clean(raw) == expected
+%%% py | error handling
+try:
+    with open(path, encoding="utf-8") as fh:
+        settings = json.load(fh)
+except FileNotFoundError:
+    log.warning("sin ajustes en %s, uso los de fábrica", path)
+    settings = dict(DEFAULTS)
+%%% py | async gather
+async def refresh_all(feeds):
+    async with httpx.AsyncClient(timeout=10) as client:
+        results = await asyncio.gather(
+            *(client.get(f.url) for f in feeds), return_exceptions=True
+        )
+    return [r for r in results if not isinstance(r, Exception)]
+%%% py | pandas chain
+summary = (
+    df.dropna(subset=["price"])
+      .assign(month=lambda d: d.sold_at.dt.to_period("M"))
+      .groupby(["month", "category"], as_index=False)
+      .price.median()
+)
+%%% py | few assignments
+host = os.environ.get("APP_HOST", "127.0.0.1")
+port = int(os.environ.get("APP_PORT", 8000))
+debug = host == "127.0.0.1"
+workers = 1 if debug else os.cpu_count() * 2
+%%% py | SQL in a triple-quoted string
+    cur.execute(
+        """
+        UPDATE loans SET returned = 1
+        WHERE book_id = ? AND returned = 0
+        """,
+        (book_id,),
+    )
+    if cur.rowcount == 0:
+        raise LookupError(f"book {book_id} was not on loan")
+%%% py | Running total for invoices
+def running_total(invoices):
+    """Yield each invoice id with the balance so far."""
+    total = 0
+    for inv in invoices:
+        total += inv["amount"]
+        yield inv["id"], round(total, 2)
+%%% py | Robot state dataclass
+@dataclass(frozen=True)
+class Pose:
+    x: float = 0.0
+    y: float = 0.0
+    heading: float = 0.0
+
+    def moved(self, d):
+        return Pose(self.x + d * cos(self.heading), self.y + d * sin(self.heading), self.heading)
+
+    def turned(self, angle):
+        # keep the heading inside one turn
+        return Pose(self.x, self.y, (self.heading + angle) % (2 * pi))
+
+    def distance_to(self, other):
+        return hypot(other.x - self.x, other.y - self.y)
+
+    def __str__(self):
+        return "Pose(%.2f, %.2f, %.1f°)" % (self.x, self.y, degrees(self.heading))
+%%% py | Reverse complement lines
+    # FASTA headers are skipped
+    print("procesando %s" % fasta)
+    table = str.maketrans("ACGT", "TGCA")
+    with open(fasta) as fh:
+        seqs = [l.strip() for l in fh if not l.startswith(">")]
+    return [s.translate(table)[::-1] for s in seqs]
+%%% py | Retry loop for deploy
+        # backoff exponencial: 2, 4 y 8 segundos
+        for attempt in range(1, 4):
+            try:
+                subprocess.run(["kubectl", "rollout", "status", name], check=True)
+                break
+            except subprocess.CalledProcessError as exc:
+                print(f"intento {attempt} falló: {exc.returncode}")
+                time.sleep(2 ** attempt)
+%%% py | Pandas chain
+    (df.dropna(subset=["score"])
+       .groupby("course")["score"]
+       .agg(["mean", "count"])
+       .sort_values("mean", ascending=False)
+       .head(5))
+%%% py,- | Decibel arithmetic
+    rms = (acc / n) ** 0.5
+    db = 20 * log10(rms / ref) if rms > 0 else -120.0
+    peaks[n % len(peaks)] = max(db, floor_db)
+%%% py,- | Coordinate literal
+CITIES = {
+    "lima": (-12.05, -77.04),
+    "quito": (-0.18, -78.47),
+    "bogota": (4.71, -74.07),
+}
+%%% py | Half block with SQL
+        cur.execute(
+            """
+            SELECT player, SUM(points) FROM scores
+            WHERE season = %s GROUP BY player
+            """,
+            (season,),
+        )
+        return cur.fetchall()

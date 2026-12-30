@@ -1,0 +1,154 @@
+%%% sql | Monthly revenue
+SELECT date_trunc('month', paid_at) AS mes,
+       SUM(amount) AS total
+FROM payments
+WHERE status = 'ok'
+GROUP BY 1
+ORDER BY 1 DESC;
+%%% sql | Create table
+CREATE TABLE sensor_reading (
+    id          BIGSERIAL PRIMARY KEY,
+    device_id   INTEGER NOT NULL REFERENCES device(id),
+    value       NUMERIC(8,3),
+    taken_at    TIMESTAMPTZ DEFAULT now()
+);
+%%% sql | Lowercase join
+select p.name, count(o.id) as orders
+from players p
+left join orders o on o.player_id = p.id
+group by p.name
+having count(o.id) = 0
+%%% sql | CTE with window
+WITH ranked AS (
+  SELECT dept, name, salary,
+         RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS r
+  FROM staff
+)
+SELECT * FROM ranked WHERE r <= 3;
+%%% sql | Update with subquery
+UPDATE accounts
+   SET flagged = TRUE
+ WHERE id IN (SELECT account_id FROM transfers WHERE amount > 10000);
+%%% sql | Insert rows
+INSERT INTO lenguajes (nombre, ext) VALUES
+  ('Python', 'py'),
+  ('Haskell', 'hs'),
+  ('Java', 'java');
+%%% sql | Trigger definition
+CREATE TRIGGER trg_touch
+BEFORE UPDATE ON notes
+FOR EACH ROW
+EXECUTE FUNCTION touch_updated_at();
+%%% sql | Index and delete
+-- limpiar sesiones viejas
+CREATE INDEX IF NOT EXISTS idx_sessions_seen ON sessions (last_seen);
+DELETE FROM sessions WHERE last_seen < CURRENT_DATE - INTERVAL '30 days';
+%%% sql | joins and aggregation
+SELECT m.name, COUNT(l.id) AS loans
+FROM members m
+LEFT JOIN loans l ON l.member_id = m.id AND l.returned_at IS NULL
+GROUP BY m.name
+HAVING COUNT(l.id) > 2
+ORDER BY loans DESC;
+%%% sql | create table
+CREATE TABLE IF NOT EXISTS reading (
+    id          BIGSERIAL PRIMARY KEY,
+    sensor_id   INT NOT NULL REFERENCES sensor(id) ON DELETE CASCADE,
+    taken_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    celsius     NUMERIC(5,2)
+);
+%%% sql | CTE with window
+with ranked as (
+  select store_id, sold_at, total,
+         row_number() over (partition by store_id order by total desc) as rn
+  from sales
+)
+select * from ranked where rn <= 3
+%%% sql | update with subquery
+-- marcar como inactivos los que no entran hace un año
+UPDATE accounts
+SET active = 0
+WHERE id NOT IN (
+    SELECT account_id FROM logins WHERE at > DATEADD(year, -1, GETDATE())
+);
+%%% sql | insert upsert
+INSERT INTO settings (user_id, key, value)
+VALUES (42, 'theme', 'dark'), (42, 'lang', 'es')
+ON CONFLICT (user_id, key) DO UPDATE SET value = EXCLUDED.value;
+%%% sql | half a where clause
+   AND o.created_at BETWEEN '2026-01-01' AND '2026-03-31'
+   AND (c.country = 'CL' OR c.country IS NULL)
+ GROUP BY 1, 2
+ LIMIT 100
+%%% sql | stored procedure
+CREATE PROCEDURE dbo.ArchiveOrders @Before DATE AS
+BEGIN
+    SET NOCOUNT ON;
+    INSERT INTO OrdersArchive SELECT * FROM Orders WHERE OrderDate < @Before;
+    DELETE FROM Orders WHERE OrderDate < @Before;
+END
+%%% sql | explain and index
+CREATE INDEX CONCURRENTLY idx_loans_open ON loans (due_at) WHERE returned_at IS NULL;
+EXPLAIN ANALYZE
+SELECT * FROM loans WHERE returned_at IS NULL AND due_at < now();
+%%% sql | Create table invoices
+-- one row per issued document
+CREATE TABLE invoices (
+    id          SERIAL PRIMARY KEY,
+    customer_id INTEGER NOT NULL REFERENCES customers(id),
+    total       NUMERIC(12,2) NOT NULL DEFAULT 0,
+    issued_on   DATE NOT NULL
+);
+%%% sql | Grades report
+SELECT c.name, AVG(g.score) AS promedio
+FROM courses c
+JOIN grades g ON g.course_id = c.id
+GROUP BY c.name
+HAVING COUNT(*) > 5
+ORDER BY promedio DESC;
+%%% sql | Window function CTE
+-- best three runs of every level
+with ranked as (
+  select
+    r.player_id,
+    r.level_id,
+    r.score,
+    r.finished_at,
+    row_number() over (
+      partition by r.level_id
+      order by r.score desc, r.finished_at
+    ) as pos
+  from runs r
+  where r.cheated = false
+)
+select
+  l.name,
+  p.nickname,
+  ranked.score
+from ranked
+join levels l on l.id = ranked.level_id
+join players p on p.id = ranked.player_id
+where ranked.pos <= 3
+order by l.name, ranked.pos;
+%%% sql | Upsert statement
+INSERT INTO sensors (id, last_seen, reading)
+VALUES (7, now(), 21.4)
+ON CONFLICT (id) DO UPDATE SET last_seen = excluded.last_seen;
+%%% sql | Where clause fragment
+   AND s.organism = 'E. coli'
+   AND s.coverage BETWEEN 20 AND 80
+   AND NOT EXISTS (SELECT 1 FROM rejected r WHERE r.sample_id = s.id)
+%%% sql | Update with comment
+-- corregir husos mal cargados
+UPDATE stops SET tz = 'America/Santiago'
+ WHERE region_id IN (5, 13) AND tz IS NULL;
+%%% sql | Stored procedure T-SQL
+CREATE PROCEDURE dbo.CerrarTurno @turno INT AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE dbo.Turnos SET Cerrado = GETDATE() WHERE Id = @turno;
+END
+%%% sql | Column list half select
+    t.title,
+    t.duration_ms / 1000.0 AS secs,
+    coalesce(a.name, 'desconocido') AS artist,

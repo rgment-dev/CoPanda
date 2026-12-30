@@ -1,0 +1,189 @@
+%%% jsx,js | Todo list component
+function TodoList({ todos, onToggle }) {
+  return (
+    <ul className="todos">
+      {todos.map((t) => (
+        <li key={t.id} onClick={() => onToggle(t.id)}>
+          {t.done ? <s>{t.title}</s> : t.title}
+        </li>
+      ))}
+    </ul>
+  );
+}
+%%% jsx,js | Counter with state
+export default function Contador() {
+  const [n, setN] = useState(0);
+  // reinicia al llegar a diez
+  useEffect(() => { if (n === 10) setN(0); }, [n]);
+  return <button onClick={() => setN(n + 1)}>Clics: {n}</button>;
+}
+%%% jsx,js | Markup fragment only
+      <div className="card">
+        <img src={product.image} alt={product.name} />
+        <h3>{product.name}</h3>
+        {product.stock === 0 && <span className="badge">Sold out</span>}
+      </div>
+%%% jsx,js | Router setup
+<BrowserRouter>
+  <Routes>
+    <Route path="/" element={<Home />} />
+    <Route path="/scores" element={<Scores limit={20} />} />
+    <Route path="*" element={<NotFound />} />
+  </Routes>
+</BrowserRouter>
+%%% tsx | Typed button props
+type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: 'primary' | 'ghost';
+};
+
+export const Button = ({ variant = 'primary', ...rest }: ButtonProps) => (
+  <button className={`btn btn-${variant}`} {...rest} />
+);
+%%% tsx | Price table row
+function Row({ symbol, price }: { symbol: string; price: number }) {
+  const ref = useRef<HTMLTableRowElement>(null);
+  return (
+    <tr ref={ref}>
+      <td>{symbol}</td>
+      <td align="right">{price.toFixed(2)}</td>
+    </tr>
+  );
+}
+%%% tsx | Context provider
+export const ThemeProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
+  const [dark, setDark] = useState<boolean>(false);
+  return (
+    <ThemeContext.Provider value={{ dark, toggle: () => setDark((d) => !d) }}>
+      {children}
+    </ThemeContext.Provider>
+  );
+};
+%%% tsx | Form submit handler and input
+  const submit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    onSearch(query.trim());
+  };
+
+  return (
+    <form onSubmit={submit}>
+      <input value={query} onChange={(e) => setQuery(e.target.value)} />
+    </form>
+  );
+%%% jsx,js | list component
+function Basket({ items, onRemove }) {
+  return (
+    <ul className="basket">
+      {items.map((it) => (
+        <li key={it.sku}>
+          {it.name} <button onClick={() => onRemove(it.sku)}>Quitar</button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+%%% jsx,js | markup fragment only
+      <div className="card-body">
+        {loading ? <Spinner size="sm" /> : <p>{summary}</p>}
+        <label htmlFor="note">Nota</label>
+        <textarea id="note" value={note} onChange={e => setNote(e.target.value)} />
+      </div>
+%%% jsx,js | effect hook
+  useEffect(() => {
+    const id = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  return <time dateTime={`PT${seconds}S`}>{format(seconds)}</time>;
+%%% jsx,js | app entry
+import { createRoot } from 'react-dom/client';
+import App from './App';
+import './index.css';
+
+createRoot(document.getElementById('root')).render(<App />);
+%%% tsx | typed props component
+type BadgeProps = {
+  count: number;
+  tone?: 'info' | 'warn';
+};
+
+export const Badge = ({ count, tone = 'info' }: BadgeProps) => (
+  <span className={`badge badge-${tone}`}>{count > 99 ? '99+' : count}</span>
+);
+%%% tsx | state with generics
+  const [rows, setRows] = useState<Reading[]>([]);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <>
+      <input ref={inputRef} placeholder="Buscar sensor" />
+      <SensorTable rows={rows} />
+    </>
+  );
+%%% tsx | form submit handler
+export default function Login(): JSX.Element {
+  const submit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+  };
+  return <form onSubmit={submit}><button type="submit">Entrar</button></form>;
+}
+%%% tsx | context provider
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const [dark, setDark] = useState<boolean>(false);
+  const value = useMemo(() => ({ dark, toggle: () => setDark((d) => !d) }), [dark]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+%%% jsx,js,tsx | Score board component
+export default function ScoreBoard({ players }) {
+  return (
+    // highest score is already first
+    <ul className="board">
+      {players.map((p) => (
+        <li key={p.id}>{p.name}: {p.score}</li>
+      ))}
+    </ul>
+  );
+}
+%%% jsx,js,tsx | Conditional spinner fragment
+      {loading ? (
+        <Spinner size="lg" />
+      ) : (
+        <LessonList items={lessons} onPick={setCurrent} />
+      )}
+%%% jsx,js,tsx | Volume slider with hook
+  // el elemento de audio no es un input controlado
+  const [volume, setVolume] = useState(0.8);
+  useEffect(() => {
+    audioRef.current.volume = volume;
+  }, [volume]);
+  return <input type="range" min={0} max={1} step={0.01} value={volume}
+                onChange={(e) => setVolume(+e.target.value)} />;
+%%% jsx,js,tsx | Half selected card markup
+        <h3 style={{ marginBottom: 4 }}>{title}</h3>
+        <p>Saldo: {formatMoney(balance)}</p>
+      </div>
+    </Card>
+%%% tsx | Typed button props
+type Props = {
+  label: string;
+  disabled?: boolean;
+  onPress: () => void;
+};
+
+export function ActionButton({ label, disabled, onPress }: Props) {
+  return <button disabled={disabled} onClick={onPress}>{label}</button>;
+}
+%%% tsx | State with generic
+  const [route, setRoute] = useState<LatLng[]>([]);
+  const mapRef = useRef<HTMLDivElement | null>(null);
+  return <div ref={mapRef} data-points={route.length} />;
+%%% tsx | Table row renderer
+  const renderRow = (gene: Gene, i: number): JSX.Element => (
+    <tr key={gene.id} className={i % 2 ? 'odd' : 'even'}>
+      <td>{gene.symbol}</td>
+      <td>{gene.lengthBp.toLocaleString('es-CL')}</td>
+    </tr>
+  );
+%%% tsx | Context provider half block
+    const value = useMemo(() => ({ robot, halt }) as RobotContextValue, [robot]);
+    return <RobotContext.Provider value={value}>{children}</RobotContext.Provider>;
+  };

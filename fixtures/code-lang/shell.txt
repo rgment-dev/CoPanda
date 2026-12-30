@@ -1,0 +1,129 @@
+%%% sh | Backup script
+#!/usr/bin/env bash
+set -euo pipefail
+dest="/srv/backup/$(date +%F)"
+mkdir -p "$dest"
+rsync -a --delete "$HOME/docs/" "$dest/"
+%%% sh | Loop converting files
+for f in *.wav; do
+  [ -e "$f" ] || continue
+  ffmpeg -i "$f" -q:a 2 "${f%.wav}.mp3"
+done
+%%% sh | Pipeline one-off
+grep -h 'ERROR' logs/*.log | awk '{print $4}' | sort | uniq -c | sort -rn | head -5
+find . -name '*.tmp' -mtime +7 -print0 | xargs -0 -r rm --
+echo "listo"
+%%% sh | Function with case
+start_service() {
+    case "$1" in
+        web) python3 -m http.server 8000 & ;;
+        db)  pg_ctl -D "$PGDATA" start ;;
+        *)   echo "unknown: $1" >&2; return 1 ;;
+    esac
+}
+%%% sh | Install commands
+sudo apt-get update
+sudo apt-get install -y build-essential curl git
+export PATH="$HOME/.local/bin:$PATH"
+%%% sh | Getopts
+while getopts ":o:v" opt; do
+  case $opt in
+    o) out=$OPTARG ;;
+    v) verbose=1 ;;
+  esac
+done
+shift $((OPTIND - 1))
+%%% sh | Wait for port
+until nc -z localhost 5432; do
+	echo "waiting for database..."
+	sleep 1
+done
+%%% sh | Git cleanup
+git fetch --prune
+git branch -vv | awk '/: gone]/{print $1}' | while read -r b; do
+  git branch -d "$b"
+done
+%%% sh | script with shebang
+#!/usr/bin/env bash
+set -euo pipefail
+src="${1:?falta el origen}"
+dest="/var/backups/$(date +%F).tar.gz"
+tar -czf "$dest" -C "$src" .
+%%% sh | loop over files
+for f in *.wav; do
+  [ -e "$f" ] || continue
+  ffmpeg -loglevel error -i "$f" "${f%.wav}.flac" && rm -- "$f"
+done
+%%% sh | one-off commands
+docker compose down -v
+docker compose up -d db
+until docker compose exec -T db pg_isready; do sleep 1; done
+%%% sh | pipeline
+grep -rhoE 'https?://[^ )"]+' docs/ \
+  | sort | uniq -c | sort -rn \
+  | head -n 20
+%%% sh | function with case
+usage() { echo "usage: $0 {start|stop}" >&2; exit 2; }
+
+case "${1-}" in
+  start) nohup ./server >server.log 2>&1 & echo $! > server.pid ;;
+  stop)  kill "$(cat server.pid)" && rm server.pid ;;
+  *)     usage ;;
+esac
+%%% sh | SQL heredoc
+psql "$DATABASE_URL" <<'SQL'
+DELETE FROM jobs
+WHERE finished_at < now() - interval '30 days';
+SQL
+%%% sh | exports and PATH
+export EDITOR=vim
+export PATH="$HOME/.local/bin:$PATH"
+alias gs='git status -sb'
+%%% sh | middle of if block
+  if [[ -z "$token_file" || ! -r "$token_file" ]]; then
+    printf 'no se puede leer %s\n' "$token_file" >&2
+    return 1
+  fi
+%%% sh | Backup script with shebang
+#!/usr/bin/env bash
+set -euo pipefail
+
+stamp=$(date +%Y%m%d)
+tar -czf "/var/backups/app-$stamp.tar.gz" -C /srv app
+find /var/backups -name 'app-*.tar.gz' -mtime +14 -delete
+%%% sh | Function with case
+deploy_env() {
+  case "$1" in
+  # first argument is the environment name
+    staging) echo "stg.example.com" ;;
+    prod)    echo "www.example.com" ;;
+    *)       echo "entorno desconocido: $1" >&2; return 1 ;;
+  esac
+}
+%%% sh,ps1,bat,- | Docker one liners
+docker compose pull
+docker compose up -d --build
+docker image prune -f
+%%% sh | For loop conversion
+# convierte las grabaciones del aula
+for f in recordings/*.wav; do
+  ffmpeg -i "$f" -b:a 192k "${f%.wav}.mp3"
+done
+%%% sh | Pipeline of log counts
+grep ' 500 ' access.log | awk '{print $7}' | sort | uniq -c | sort -rn | head -20
+zcat access.log.*.gz | wc -l
+du -sh /var/log/nginx
+%%% sh | Curl with JSON
+curl -sS -X POST https://api.example.com/v1/jobs \
+  -H 'Content-Type: application/json' \
+  -d '{"name": "reindex", "priority": 2}' | jq '.id'
+%%% sh | Half block test
+    if [ ! -s "$out" ]; then
+        echo "salida vacía" >&2
+        exit 2
+    fi
+fi
+%%% sh | Exports and ssh
+export PATH="$HOME/.local/bin:$PATH"
+export KUBECONFIG=~/.kube/lab
+ssh deploy@build.example.com 'systemctl --user restart worker && journalctl --user -u worker -n 50'

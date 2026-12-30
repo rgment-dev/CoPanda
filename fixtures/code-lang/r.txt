@@ -1,0 +1,137 @@
+%%% r | dplyr summary
+ventas %>%
+  filter(!is.na(monto)) %>%
+  group_by(region) %>%
+  summarise(total = sum(monto), n = n()) %>%
+  arrange(desc(total))
+%%% r | ggplot scatter
+ggplot(cosecha, aes(x = lluvia_mm, y = kg_por_ha, colour = variedad)) +
+  geom_point(alpha = 0.7) +
+  facet_wrap(~ campaña) +
+  labs(title = "Lluvia y rendimiento", x = NULL) +
+  theme_light()
+%%% r | Error metric function
+rmse <- function(obs, pred) {
+  stopifnot(length(obs) == length(pred))
+  sqrt(mean((obs - pred)^2))
+}
+%%% r | Linear model
+fit <- lm(price ~ area + rooms + factor(district), data = homes)
+summary(fit)
+par(mfrow = c(2, 2))
+plot(fit)
+%%% r | Simulation loop
+set.seed(42)
+wins <- numeric(1000)
+for (i in seq_len(1000)) {
+  wins[i] <- sum(sample(c(-1, 1), 100, replace = TRUE))
+}
+hist(wins, breaks = 30)
+%%% r | Data frame indexing
+df <- read.csv("lecturas.csv", stringsAsFactors = FALSE)
+df$temp_f <- df$temp_c * 9/5 + 32
+head(df[df$temp_c > 30, c("sensor", "temp_f")])
+%%% r | testthat
+test_that("normalise sums to one", {
+  expect_equal(sum(normalise(c(2, 3, 5))), 1)
+})
+%%% r | Shiny server
+server <- function(input, output, session) {
+  elegidos <- reactive(subset(turnos, sede == input$sede))
+  output$carga <- renderPlot({
+    barplot(table(elegidos()$dia), col = "darkseagreen", las = 2)
+  })
+  output$cuantos <- renderText(nrow(elegidos()))
+}
+%%% r | dplyr pipeline
+resumen <- ventas %>%
+  filter(!is.na(importe)) %>%
+  group_by(region, mes) %>%
+  summarise(total = sum(importe), .groups = "drop") %>%
+  arrange(desc(total))
+%%% r | ggplot
+ggplot(peces, aes(x = longitud, y = peso, colour = especie)) +
+  geom_point(alpha = 0.6) +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(x = "Longitud (cm)", y = "Peso (g)") +
+  theme_minimal()
+%%% r | function with validation
+normalizar <- function(x, na.rm = TRUE) {
+  stopifnot(is.numeric(x))
+  rango <- range(x, na.rm = na.rm)
+  (x - rango[1]) / diff(rango)
+}
+%%% r | model fit
+modelo <- glm(abandono ~ edad + antiguedad + factor(plan),
+              data = clientes, family = binomial())
+summary(modelo)
+coef(modelo)[["edad"]]
+%%% r | for loop over files
+files <- list.files("datos", pattern = "\\.csv$", full.names = TRUE)
+tablas <- vector("list", length(files))
+for (i in seq_along(files)) {
+  tablas[[i]] <- read.csv(files[i], stringsAsFactors = FALSE)
+}
+todo <- do.call(rbind, tablas)
+%%% r | testthat
+test_that("la mediana ignora huecos", {
+  expect_equal(mediana_segura(c(1, NA, 3)), 2)
+  expect_error(mediana_segura("a"))
+})
+%%% r | tryCatch
+res <- tryCatch(
+  jsonlite::fromJSON(url),
+  error = function(e) {
+    message("Fallo al descargar: ", conditionMessage(e))
+    NULL
+  }
+)
+%%% r | base assignments
+n <- nrow(df)
+idx <- sample(n, size = floor(0.8 * n))
+train <- df[idx, ]
+test <- df[-idx, ]
+%%% r | Summary function
+#' Media, desviación y tamaño de una muestra.
+resumen <- function(x, na.rm = TRUE) {
+  c(media = mean(x, na.rm = na.rm),
+    sd = sd(x, na.rm = na.rm),
+    n = sum(!is.na(x)))
+}
+%%% r | Dplyr pipeline
+ventas %>%
+  # only the closed year
+  filter(year == 2025) %>%
+  group_by(region) %>%
+  summarise(total = sum(monto), .groups = "drop") %>%
+  arrange(desc(total))
+%%% r | Ggplot scatter
+ggplot(df, aes(x = dose, y = response, colour = strain)) +
+  geom_point(alpha = 0.6) +
+  geom_smooth(method = "lm", se = FALSE) +
+  theme_minimal()
+%%% r | Loop with paste
+  for (i in seq_along(files)) {
+    datos[[i]] <- read.csv(files[i], stringsAsFactors = FALSE)
+    message(paste("leído:", files[i]))
+  }
+%%% r | Vector literals
+notas <- c(6.1, 4.8, 5.5, 3.9)
+alumnos <- c("Ana", "Beto", "Caro", "Dani")
+names(notas) <- alumnos
+%%% r | Native pipe lambda
+  counts |>
+    sapply(\(g) log2(g + 1)) |>
+    apply(1, var) |>
+    order(decreasing = TRUE) |>
+    head(50)
+%%% r | Half block model
+    fit <- glm(passed ~ hours + attendance, data = train, family = binomial)
+    preds[test_idx] <- predict(fit, test, type = "response")
+  }
+  mean((preds > 0.5) == df$passed)
+}
+%%% r | Indexing arithmetic
+idx <- which(temp[, "max"] > 30 & !is.na(temp$city))
+temp$delta[idx] <- temp$max[idx] - temp$min[idx]
+mean(temp$delta, na.rm = TRUE)

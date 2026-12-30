@@ -1,0 +1,167 @@
+%%% lua | Love2D update
+function love.update(dt)
+  if love.keyboard.isDown("left") then
+    player.x = player.x - 200 * dt
+  end
+end
+%%% lua | Inventory loop
+for name, count in pairs(inventory) do
+  if count > 0 then
+    print(name .. ": " .. count)
+  end
+end
+%%% lua | Module table
+local M = {}
+
+function M.setup(opts)
+  opts = opts or {}
+  M.width = opts.width or 80
+end
+
+return M
+%%% lua | Neovim keymaps
+vim.keymap.set("n", "<leader>w", "<cmd>write<cr>", { desc = "Guardar" })
+vim.opt.shiftwidth = 2
+vim.opt.relativenumber = true
+%%% lua | Metatable class
+local Turret = {}
+Turret.__index = Turret
+
+function Turret.new(ammo, range)
+  return setmetatable({ ammo = ammo, range = range or 96 }, Turret)
+end
+
+function Turret:fire(target)
+  if self.ammo == 0 or target.dist > self.range then return false end
+  self.ammo = self.ammo - 1
+  return true
+end
+%%% lua | NodeMCU timer
+-- leer el sensor cada 5 segundos
+tmr.create():alarm(5000, tmr.ALARM_AUTO, function()
+  local value = adc.read(0)
+  if value ~= last then
+    last = value
+  end
+end)
+%%% lua | Protected call
+local ok, err = pcall(function() load_level(current + 1) end)
+if not ok then
+  log.warn("level failed: " .. tostring(err))
+end
+%%% lua | String patterns
+	local key, val = line:match("^%s*([%w_]+)%s*=%s*(.-)%s*$")
+	if key then config[key:lower()] = val end
+	i = i + 1
+%%% lua | module table
+local M = {}
+
+function M.setup(opts)
+  M.opts = vim.tbl_deep_extend("force", { width = 40 }, opts or {})
+end
+
+return M
+%%% lua | game update loop
+function love.update(dt)
+  for i = #bullets, 1, -1 do
+    local b = bullets[i]
+    b.y = b.y - b.speed * dt
+    if b.y < 0 then table.remove(bullets, i) end
+  end
+end
+%%% lua | metatable class
+local Stack = {}
+Stack.__index = Stack
+
+function Stack.new()
+  return setmetatable({ items = {} }, Stack)
+end
+
+function Stack:push(v) self.items[#self.items + 1] = v end
+%%% lua | keymap config
+vim.keymap.set("n", "<leader>w", "<cmd>write<cr>", { desc = "Guardar" })
+vim.opt.relativenumber = true
+vim.opt.shiftwidth = 2
+%%% lua | pcall error handling
+local ok, data = pcall(json.decode, body)
+if not ok then
+  ngx.log(ngx.ERR, "cuerpo inválido: ", data)
+  return ngx.exit(400)
+end
+%%% lua | redis script
+-- límite de peticiones por ventana
+local n = redis.call('INCR', KEYS[1])
+if n == 1 then
+  redis.call('EXPIRE', KEYS[1], ARGV[1])
+end
+return n
+%%% lua | pairs loop middle
+    for name, count in pairs(inventory) do
+      if count > 0 then
+        msg = msg .. string.format("%s x%d, ", name, count)
+      end
+    end
+%%% lua | assignments
+local player = { x = 0, y = 0, hp = 100 }
+local speed = 120
+local alive = player.hp > 0
+%%% lua | Love2d update function
+function love.update(dt)
+  if love.keyboard.isDown("right") then
+    ship.x = ship.x + ship.speed * dt
+  end
+end
+%%% lua | Cooldown module with metatable
+-- Cooldown timer for abilities
+local Cooldown = {}
+Cooldown.__index = Cooldown
+
+function Cooldown.new(seconds)
+  return setmetatable({ length = seconds, left = 0 }, Cooldown)
+end
+
+function Cooldown:trigger()
+  if self.left > 0 then
+    return false
+  end
+  self.left = self.length
+  return true
+end
+
+--[[ se llama una vez por cuadro ]]
+function Cooldown:tick(dt)
+  self.left = math.max(0, self.left - dt)
+end
+
+return Cooldown
+%%% lua | Iterate inventory
+  -- borrar los objetos agotados
+  for name, item in pairs(inventory) do
+    if item.count <= 0 then
+      inventory[name] = nil
+    end
+  end
+%%% lua | Neovim keymap
+vim.keymap.set("n", "<leader>ff", function()
+  require("telescope.builtin").find_files({ hidden = true })
+end, { desc = "buscar archivos" })
+%%% lua | String patterns
+  local host, port = url:match("^([%w%.%-]+):(%d+)$")
+  port = tonumber(port) or 80
+  print(string.format("conectando a %s:%d", host, port))
+%%% lua | Table literal
+local waypoints = {
+  { x = 0, y = 0, label = "base" },
+  { x = 12.5, y = 3, label = "carga" },
+}
+%%% lua | Half block elseif
+    elseif hp < 20 then
+      state = "flee"
+    else
+      state = "attack"
+    end
+  end
+%%% lua | Concatenation arithmetic
+  local avg = total / #scores
+  msg = "promedio: " .. math.floor(avg * 10) / 10
+  print(msg)
