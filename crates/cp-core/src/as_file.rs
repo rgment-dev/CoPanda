@@ -1,3 +1,4 @@
+use crate::code_lang;
 use crate::kind::Kind;
 use crate::paste_as::Content;
 use crate::word::{docx_of, docx_of_text, is_formatted};
@@ -65,11 +66,10 @@ pub fn found(content: &Content) -> Option<Found> {
     match content.kind {
         Some(Kind::Image) => content.image.and_then(picture_of),
         Some(Kind::Json) => Some(Found::Written("json")),
-        Some(Kind::Code) => {
-            Some(language_of(written(content)?).map_or(Found::Unsure, Found::Written))
+        Some(Kind::Text) | None if is_formatted(content.html.as_deref(), content.rtf) => {
+            Some(Found::Formatted)
         }
-        _ if is_formatted(content.html.as_deref(), content.rtf) => Some(Found::Formatted),
-        _ => Some(Found::Unsure),
+        _ => Some(code_lang::extension_of(written(content)?).map_or(Found::Unsure, Found::Written)),
     }
 }
 
@@ -84,16 +84,25 @@ pub fn made(content: &Content, undetected: Undetected) -> Option<File> {
         Found::Written(_) | Found::Unsure => written(content)?.as_bytes().to_vec(),
     };
     Some(File {
-        kind: content.kind,
+        kind: kind_of(found, content.kind),
         bytes,
         extension: found.extension(undetected),
     })
 }
 
+fn kind_of(found: Found, kind: Option<Kind>) -> Option<Kind> {
+    match (found, kind) {
+        (Found::Written("json"), _) => Some(Kind::Json),
+        (Found::Written("md" | "csv"), _) => kind,
+        (Found::Written(_), Some(Kind::Text) | None) => Some(Kind::Code),
+        _ => kind,
+    }
+}
+
 const MB: f64 = 1024.0 * 1024.0;
 const PEEKED_MB: f64 = 1.0;
 const PEEK_MS_PER_MB: f64 = 19.0;
-const LANGUAGE_MS: f64 = 1.0;
+const LANGUAGE_MS: f64 = 2.0;
 const WORD_MS_PER_MB: f64 = 45.0;
 const COPY_MS_PER_MB: f64 = 1.0;
 
@@ -105,7 +114,7 @@ fn styled_mb(content: &Content) -> f64 {
 pub fn finding_ms(content: &Content) -> f64 {
     match content.kind {
         Some(Kind::Code) => LANGUAGE_MS,
-        Some(Kind::Text) | None => PEEK_MS_PER_MB * styled_mb(content).min(PEEKED_MB),
+        Some(Kind::Text) | None => LANGUAGE_MS + PEEK_MS_PER_MB * styled_mb(content).min(PEEKED_MB),
         _ => 0.0,
     }
 }
@@ -157,10 +166,6 @@ pub fn extension_of(bytes: &[u8]) -> Option<&'static str> {
     if bytes.starts_with(b"RIFF") && bytes.len() > 12 && &bytes[8..12] == b"WEBP" {
         return Some("webp");
     }
-    None
-}
-
-fn language_of(_text: &str) -> Option<&'static str> {
     None
 }
 

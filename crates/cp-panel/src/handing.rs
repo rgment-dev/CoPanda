@@ -180,6 +180,7 @@ impl crate::dressing::Closet for Shelves {
 
 const SHOWN: usize = 22;
 const QUICK_ROW_MS: f64 = 2.0;
+const FILE_ROW_MS: f64 = 4.0;
 
 pub fn glimpse_of(text: &str) -> String {
     let (kept, more) = cp_core::paste_as::folded(text, SHOWN);
@@ -248,7 +249,7 @@ pub fn with_file(mut shown: Vec<Shown>, content: &Content) -> Vec<Shown> {
 }
 
 fn with_file_soon(mut shown: Vec<Shown>, content: &Content) -> Vec<Shown> {
-    if forming::paced(cp_core::as_file::finding_ms(content)) <= QUICK_ROW_MS {
+    if cp_core::as_file::finding_ms(content) <= FILE_ROW_MS {
         return with_file(shown, content);
     }
     if cp_core::as_file::offered(content) {

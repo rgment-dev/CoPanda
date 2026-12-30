@@ -271,3 +271,59 @@ fn json_and_code_copied_with_formatting_never_become_a_word_file() {
         assert_eq!(file.bytes, b"hola mundo", "{kind:?}");
     }
 }
+
+const PYTHON: &str = "import os\n\ndef main():\n    for name in os.listdir('.'):\n        print(name)\n\nif __name__ == '__main__':\n    main()\n";
+
+#[test]
+fn code_goes_out_in_its_own_language_whatever_the_setting_and_its_formatting() {
+    for html in [None, Some("<pre><b>import</b> os</pre>")] {
+        let content = Content {
+            kind: Some(Kind::Code),
+            text: Some(PYTHON.into()),
+            html: html.map(Into::into),
+            ..Default::default()
+        };
+        for setting in EVERY_SETTING {
+            let file = made(&content, setting).expect("a file");
+            assert_eq!((file.extension, file.kind), ("py", Some(Kind::Code)));
+            assert_eq!(file.bytes, PYTHON.as_bytes());
+        }
+    }
+}
+
+#[test]
+fn plain_text_that_turns_out_to_be_code_is_called_code() {
+    for kind in [Some(Kind::Text), None] {
+        let content = Content {
+            kind,
+            text: Some(PYTHON.into()),
+            html: Some("<p>import os</p>".into()),
+            ..Default::default()
+        };
+        let file = made(&content, Undetected::Docx).expect("a file");
+        assert_eq!((file.extension, file.kind), ("py", Some(Kind::Code)));
+    }
+}
+
+#[test]
+fn formatted_text_goes_out_as_word_even_when_it_reads_like_code() {
+    let content = Content {
+        text: Some(PYTHON.into()),
+        ..copied(Kind::Text, Some("<p><b>import</b> os</p>"), None)
+    };
+    let file = made(&content, Undetected::Txt).expect("a file");
+    assert_eq!((file.extension, file.kind), ("docx", Some(Kind::Text)));
+}
+
+#[test]
+fn a_file_is_called_by_the_kind_of_what_comes_out() {
+    let text = Some(Kind::Text);
+    assert_eq!(kind_of(Found::Written("rs"), text), Some(Kind::Code));
+    assert_eq!(kind_of(Found::Written("json"), text), Some(Kind::Json));
+    assert_eq!(kind_of(Found::Written("md"), text), text);
+    assert_eq!(kind_of(Found::Unsure, text), text);
+    assert_eq!(
+        kind_of(Found::Picture("png"), Some(Kind::Image)),
+        Some(Kind::Image)
+    );
+}

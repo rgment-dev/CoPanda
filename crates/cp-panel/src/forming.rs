@@ -416,7 +416,10 @@ pub fn start(db: &Path) -> bool {
     };
     let spawned = std::thread::Builder::new()
         .name(crate::note::FORMING.to_owned())
-        .spawn(move || work(asking, &store, &heard, &told));
+        .spawn(move || {
+            cp_core::code_lang::prepare();
+            work(asking, &store, &heard, &told);
+        });
     if let Err(why) = spawned {
         note(&format!("nobody prepares the forms of large clips: {why}"));
         asking.left();
