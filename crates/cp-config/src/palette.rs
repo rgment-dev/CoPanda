@@ -2,6 +2,7 @@ use crate::look::{Accent, Colors, READABLE, Surface, Tone, contrast, mix, reads_
 
 pub const HUES: usize = 14;
 const SEEN: f64 = 3.0;
+const APART: f64 = 1.2;
 const STEP: f32 = 0.05;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -414,7 +415,9 @@ pub fn palette(
         selected_edge,
         lit_edge: own.border.unwrap_or(selected_edge),
         menu,
-        menu_edge: own.border.unwrap_or_else(|| mix(menu_accent, menu, 0.22)),
+        menu_edge: own
+            .border
+            .unwrap_or_else(|| legible(mix(menu_accent, menu, 0.22), &[menu], APART)),
         menu_accent,
         outlined: own.border.is_some(),
         focused_edge: legible(mix(accent, card, 0.5), &[card], SEEN),

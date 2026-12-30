@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { Choices, Kept, Tone } from "../core";
+import { type Choices, type Kept, TONES, type Tone } from "../core";
 import {
   accentsOf,
   contrast,
@@ -278,6 +278,23 @@ describe("the text on a card of your own", () => {
     const light = { card: "#405060", text: "#8A8A8A" };
     expect(wornOf({ ...KEPT, colors: { light } }, CHOICES, "light").text).toBe("#8A8A8A");
   });
+});
+
+describe("the edge of the bubble and the sheets", () => {
+  it.each(["#405060", "#757575", "#C00000", "#0000FF", "#FFFFFF", "#000000"])(
+    "stands apart from an own card in %s",
+    (card) => {
+      for (const tone of TONES) {
+        for (const mode of MODES) {
+          for (const accent of ["#5EEAD4", "#FCD34D", "#9A4A08", "#BE123C"]) {
+            const kept: Kept = { ...KEPT, tone, colors: { [mode]: { card, accent } } };
+            const { menu, menuEdge } = wornOf(kept, null, mode);
+            expect(contrast(menuEdge, menu)).toBeGreaterThanOrEqual(1.2);
+          }
+        }
+      }
+    },
+  );
 });
 
 describe("the same colours as the panel", () => {

@@ -639,6 +639,37 @@ fn the_edge_of_the_search_in_use_is_softer_than_the_accent_and_always_seen() {
 }
 
 #[test]
+fn the_edge_of_a_sheet_stands_apart_from_a_card_of_any_colour() {
+    for tone in Tone::ALL {
+        for accent in Accent::ALL {
+            for light in [true, false] {
+                for card in [
+                    None,
+                    Some(0x405060),
+                    Some(0x757575),
+                    Some(0xC00000),
+                    Some(0x0000FF),
+                    Some(0xFFFFFF),
+                    Some(0x000000),
+                ] {
+                    let mine = own(Tokens {
+                        card,
+                        ..Tokens::default()
+                    });
+                    let said = palette(tone, accent, &mine, light, false);
+                    let ratio = contrast(said.menu_edge, said.menu);
+                    assert!(
+                        ratio >= APART,
+                        "{tone:?} {} light={light} {card:?}: {ratio:.2}",
+                        accent.key()
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn high_contrast_and_an_edge_of_ones_own_draw_a_whole_outline() {
     let edge = own(Tokens {
         border: Some(0x654321),

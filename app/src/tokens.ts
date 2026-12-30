@@ -14,6 +14,7 @@ export const MODES: Mode[] = ["light", "dark"];
 
 export const READABLE = 4.5;
 const SEEN = 3;
+const APART = 1.2;
 
 type Inks = { text: string; muted: string; hueText: string; hueCode: string };
 
@@ -323,7 +324,7 @@ export function wornOf(kept: Kept, choices: Choices | null, mode: Mode): Painted
     focusedEdge: strong ? accent : legible(mix(accent, card, 0.5), [card], SEEN),
     litEdge: own.border ?? (strong ? accent : mix(accent, highlight, 0.45)),
     menu,
-    menuEdge: own.border ?? (strong ? accent : mix(menuAccent, menu, 0.22)),
+    menuEdge: own.border ?? (strong ? accent : legible(mix(menuAccent, menu, 0.22), [menu], APART)),
     menuAccent,
     rim: own.border ?? (strong ? STRONG_RIM[mode] : null),
     panel: inksOn([background], title, panelMuted),
