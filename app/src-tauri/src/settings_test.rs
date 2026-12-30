@@ -146,6 +146,10 @@ fn settings_that_do_not_say_what_is_kept_move_nothing() {
             hidden_chips: vec!["text".into()],
             ..Config::default()
         },
+        Config {
+            undetected_as: cp_config::UndetectedAs::Md,
+            ..Config::default()
+        },
     ] {
         assert!(!keeping_moved(Some(&Config::default()), &changed));
     }

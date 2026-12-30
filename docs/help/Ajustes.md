@@ -22,6 +22,7 @@ Ajustes tiene siete secciones.
 
 - **Abrir el panel en**: *Lo más reciente* o *Donde lo dejé*, el elemento que tenías elegido al cerrarlo.
 - **Pegar con**: *Un clic* o *Doble clic*. Con un clic, `Mayús + clic` pega en texto plano y la flecha derecha abre la tarjeta.
+- **Formato si el tipo no está claro**: *Texto plano (.txt)*, *Markdown (.md)* o *Word (.docx)*. Se usa cuando pegas un texto como archivo y CoPanda no reconoce qué es.
 - **Ocultar al hacer clic fuera**: el panel se va solo en cuanto haces clic en otra ventana.
 
 ## Apariencia

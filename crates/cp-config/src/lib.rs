@@ -92,6 +92,15 @@ pub enum OpensAt {
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
+pub enum UndetectedAs {
+    #[default]
+    Txt,
+    Md,
+    Docx,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum ThumbQuality {
     Low,
     #[default]
@@ -164,6 +173,8 @@ pub struct Config {
     pub paste_with: PasteWith,
     #[serde(with = "look::lenient")]
     pub opens_at: OpensAt,
+    #[serde(with = "look::lenient")]
+    pub undetected_as: UndetectedAs,
     #[serde(with = "count")]
     pub keeps_days: Option<u16>,
     #[serde(
@@ -298,6 +309,7 @@ impl Default for Config {
             hides_when_left: true,
             paste_with: PasteWith::default(),
             opens_at: OpensAt::default(),
+            undetected_as: UndetectedAs::default(),
             keeps_days: Some(KEEPS_DAYS),
             keeps: None,
             images_quota_mb: Some(IMAGES_QUOTA_MB),
