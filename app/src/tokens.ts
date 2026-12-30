@@ -306,6 +306,7 @@ export function wornOf(kept: Kept, choices: Choices | null, mode: Mode): Painted
   const muted = softer ? mix(text, card, 0.75) : base.muted;
   const placeholder = softer ? muted : base.placeholder;
 
+  const menuAccent = legible(accent, [menu]);
   const keepsText = own.highlight && own.text;
   const keepsAccent = own.highlight && own.accent;
   return {
@@ -322,8 +323,8 @@ export function wornOf(kept: Kept, choices: Choices | null, mode: Mode): Painted
     focusedEdge: strong ? accent : legible(mix(accent, card, 0.5), [card], SEEN),
     litEdge: own.border ?? (strong ? accent : mix(accent, highlight, 0.45)),
     menu,
-    menuEdge: own.border ?? (strong ? accent : mix(accent, menu, 0.22)),
-    menuAccent: legible(accent, [menu]),
+    menuEdge: own.border ?? (strong ? accent : mix(menuAccent, menu, 0.22)),
+    menuAccent,
     rim: own.border ?? (strong ? STRONG_RIM[mode] : null),
     panel: inksOn([background], title, panelMuted),
     lit: {

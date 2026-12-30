@@ -388,6 +388,7 @@ pub fn palette(
         legible(mix(accent, panel, 0.5), &[panel], SEEN)
     };
     let selected_edge = mix(accent, selected, 0.45);
+    let menu_accent = legible(accent, &[menu], READABLE);
     let card_accent = own.accent.map_or(Ink::Lifted(accent), Ink::Kept);
     let (lit_body, lit_accent) = if own.highlight.is_some() {
         (
@@ -413,8 +414,8 @@ pub fn palette(
         selected_edge,
         lit_edge: own.border.unwrap_or(selected_edge),
         menu,
-        menu_edge: own.border.unwrap_or_else(|| mix(accent, menu, 0.22)),
-        menu_accent: legible(accent, &[menu], READABLE),
+        menu_edge: own.border.unwrap_or_else(|| mix(menu_accent, menu, 0.22)),
+        menu_accent,
         outlined: own.border.is_some(),
         focused_edge: legible(mix(accent, card, 0.5), &[card], SEEN),
         placeholder: legible(muted, &[card, tile, menu], READABLE),
