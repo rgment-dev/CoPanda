@@ -38,6 +38,7 @@ pub mod turns;
 pub mod typo;
 pub mod watch;
 pub mod watching;
+pub mod word;
 
 pub use capture::Captured;
 pub use formats::Family;
