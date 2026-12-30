@@ -16,6 +16,30 @@ fn loose(name: &str, bytes: &[u8]) -> Loose {
     }
 }
 
+fn named(label: Option<&str>, kind: Option<Kind>, local_secs: i64, extension: &str) -> String {
+    labelled(label, extension).unwrap_or_else(|| dated(kind, local_secs, extension, "", &[]))
+}
+
+fn text(bytes: &[u8]) -> cp_core::as_file::File {
+    cp_core::as_file::File {
+        kind: Some(Kind::Text),
+        bytes: bytes.to_vec(),
+        extension: "txt",
+    }
+}
+
+fn pasted(rooms: &[PathBuf], room: usize, bytes: &[u8], local_secs: i64) -> String {
+    let name = dated(
+        Some(Kind::Text),
+        local_secs,
+        "txt",
+        &folder_of(bytes),
+        rooms,
+    );
+    spilled(&rooms[room], &loose(&name, bytes), SystemTime::now()).expect("written");
+    name
+}
+
 fn spare() -> PathBuf {
     crate::copies::opened(true)
 }
@@ -79,14 +103,67 @@ fn a_loose_file_keeps_its_bytes_and_is_named_after_its_label() {
         bytes: b"hola".to_vec(),
         extension: "md",
     };
-    let loose = Loose::of(3, Some("acta"), file.clone());
+    let loose = Loose::of(3, Some("acta"), file.clone(), &[]);
     assert_eq!((loose.id, loose.name.as_str()), (3, "acta.md"));
     assert_eq!(loose.bytes, b"hola");
 
-    let nameless = Loose::of(3, None, file).name;
+    let nameless = Loose::of(3, None, file, &[]).name;
     let kind = crate::view::label_of(Some(Kind::Text));
     assert!(nameless.starts_with(&format!("{kind} ")), "{nameless}");
     assert!(nameless.ends_with(".md"), "{nameless}");
+}
+
+#[test]
+fn another_clip_of_the_same_minute_adds_the_seconds_and_then_a_number() {
+    let dir = tempfile::tempdir().expect("a folder");
+    let rooms = [dir.path().join("open"), dir.path().join("private")];
+    let names = [&b"one"[..], b"two", b"three", b"four"].map(|one| pasted(&rooms, 0, one, at()));
+    assert_eq!(
+        names,
+        [
+            "Texto 2026-12-30 15.04.txt",
+            "Texto 2026-12-30 15.04.05.txt",
+            "Texto 2026-12-30 15.04.05 (2).txt",
+            "Texto 2026-12-30 15.04.05 (3).txt",
+        ]
+    );
+    assert_eq!(
+        pasted(&rooms, 0, b"five", at() + 60),
+        "Texto 2026-12-30 15.05.txt"
+    );
+}
+
+#[test]
+fn the_same_clip_pasted_again_keeps_the_name_it_had() {
+    let dir = tempfile::tempdir().expect("a folder");
+    let rooms = [dir.path().to_path_buf()];
+    let first = pasted(&rooms, 0, b"one", at());
+    let second = pasted(&rooms, 0, b"two", at());
+    assert_ne!(first, second);
+    assert_eq!(pasted(&rooms, 0, b"one", at() + 20), first);
+    assert_eq!(pasted(&rooms, 0, b"two", at() + 20), second);
+}
+
+#[test]
+fn a_name_given_in_the_private_room_is_taken_in_the_other_one_too() {
+    let dir = tempfile::tempdir().expect("a folder");
+    let rooms = [dir.path().join("open"), dir.path().join("private")];
+    pasted(&rooms, 1, b"secret", at());
+    assert_eq!(
+        pasted(&rooms, 0, b"open", at()),
+        "Texto 2026-12-30 15.04.05.txt"
+    );
+}
+
+#[test]
+fn a_label_stays_as_it_was_written_even_when_another_clip_has_it() {
+    let dir = tempfile::tempdir().expect("a folder");
+    let rooms = [dir.path().to_path_buf()];
+    for bytes in [b"one", b"two"] {
+        let loose = Loose::of(3, Some("acta"), text(bytes), &rooms);
+        assert_eq!(loose.name, "acta.txt");
+        spilled(&rooms[0], &loose, SystemTime::now()).expect("written");
+    }
 }
 
 #[test]

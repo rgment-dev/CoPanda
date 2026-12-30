@@ -552,7 +552,9 @@ fn handed(store: &Store, by: By<'_>, (id, key): (i64, &str), made: Option<Produc
 }
 
 fn filed(store: &Store, by: By<'_>, id: i64, file: File, lands: bool) -> Asked {
-    let loose = Loose::of(id, store.label_of(id).ok().flatten().as_deref(), file);
+    let label = store.label_of(id).ok().flatten();
+    let rooms = [false, true].map(crate::copies::dragged);
+    let loose = Loose::of(id, label.as_deref(), file, &rooms);
     if lands {
         Asked::Done(paste_filed(store, by, &loose))
     } else if crate::filing::asking() {

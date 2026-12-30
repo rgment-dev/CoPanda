@@ -14,27 +14,71 @@ pub struct Loose {
 }
 
 impl Loose {
-    pub fn of(id: i64, label: Option<&str>, file: cp_core::as_file::File) -> Self {
+    pub fn of(
+        id: i64,
+        label: Option<&str>,
+        file: cp_core::as_file::File,
+        rooms: &[PathBuf],
+    ) -> Self {
         let now = crate::app::now_ms();
         let here = now.div_euclid(1_000) + crate::here::utc_offset_at(now);
+        let name = labelled(label, file.extension).unwrap_or_else(|| {
+            let own = folder_of(&file.bytes);
+            dated(file.kind, here, file.extension, &own, rooms)
+        });
         Self {
             id,
-            name: named(label, file.kind, here, file.extension),
+            name,
             bytes: file.bytes,
         }
     }
 }
 
-pub fn named(label: Option<&str>, kind: Option<Kind>, local_secs: i64, extension: &str) -> String {
-    let name = label
-        .and_then(crate::dragging::fit_for_a_file)
-        .and_then(|name| crate::dragging::fit_for_a_file(bare(&name, extension)))
-        .unwrap_or_else(|| {
-            let said = cp_core::stamp::said_of(local_secs).replace(':', ".");
-            let to_the_minute = said.get(..16).unwrap_or(&said);
-            format!("{} {to_the_minute}", crate::view::label_of(kind))
-        });
-    format!("{name}.{extension}")
+fn folder_of(bytes: &[u8]) -> String {
+    format!("{:016x}", cp_core::hash::content_hash(bytes))
+}
+
+fn labelled(label: Option<&str>, extension: &str) -> Option<String> {
+    let name = crate::dragging::fit_for_a_file(label?)?;
+    let name = crate::dragging::fit_for_a_file(bare(&name, extension))?;
+    Some(format!("{name}.{extension}"))
+}
+
+fn dated(
+    kind: Option<Kind>,
+    local_secs: i64,
+    extension: &str,
+    own: &str,
+    rooms: &[PathBuf],
+) -> String {
+    let said = cp_core::stamp::said_of(local_secs).replace(':', ".");
+    let kind = crate::view::label_of(kind);
+    let [to_the_minute, to_the_second] =
+        [16, 19].map(|length| format!("{kind} {}", said.get(..length).unwrap_or(&said)));
+    let given = given_in(rooms, &to_the_minute, &format!(".{extension}"));
+    if let Some((_, name)) = given.iter().find(|(folder, _)| folder == own) {
+        return name.clone();
+    }
+    [to_the_minute, to_the_second.clone()]
+        .into_iter()
+        .chain((2..).map(|nth: u32| format!("{to_the_second} ({nth})")))
+        .map(|name| format!("{name}.{extension}"))
+        .find(|name| given.iter().all(|(_, taken)| taken != name))
+        .unwrap_or_default()
+}
+
+fn given_in(rooms: &[PathBuf], start: &str, end: &str) -> Vec<(String, String)> {
+    let entries = |at: &Path| std::fs::read_dir(at).into_iter().flatten().flatten();
+    let named = |one: &std::fs::DirEntry| one.file_name().to_string_lossy().into_owned();
+    rooms
+        .iter()
+        .flat_map(|room| entries(room))
+        .flat_map(|folder| {
+            let own = named(&folder);
+            entries(&folder.path()).map(move |file| (own.clone(), named(&file)))
+        })
+        .filter(|(_, name)| name.starts_with(start) && name.ends_with(end))
+        .collect()
 }
 
 fn bare<'a>(name: &'a str, extension: &str) -> &'a str {
@@ -44,10 +88,7 @@ fn bare<'a>(name: &'a str, extension: &str) -> &'a str {
 }
 
 pub fn spilled(dir: &Path, loose: &Loose, now: SystemTime) -> Option<PathBuf> {
-    let own = dir.join(format!(
-        "{:016x}",
-        cp_core::hash::content_hash(&loose.bytes)
-    ));
+    let own = dir.join(folder_of(&loose.bytes));
     let written = crate::dragging::written(&own, &loose.bytes, &loose.name, now);
     if written.is_none() {
         let _ = std::fs::remove_file(own.join(&loose.name));
