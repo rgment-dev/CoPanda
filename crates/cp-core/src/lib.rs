@@ -37,6 +37,7 @@ pub mod stamp;
 pub mod stem;
 pub mod tag;
 pub mod thumbnail;
+pub mod tiff_png;
 pub mod token;
 pub mod trouble;
 pub mod turns;

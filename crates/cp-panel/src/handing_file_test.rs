@@ -248,6 +248,27 @@ fn a_card_that_cannot_be_a_file_is_refused_as_unfiled() {
 }
 
 #[test]
+fn a_big_picture_is_drawn_aside_even_when_it_is_packed_small() {
+    use tiff::encoder::{Compression, TiffEncoder, colortype::Gray8};
+    let mut packed = Vec::new();
+    TiffEncoder::new(std::io::Cursor::new(&mut packed))
+        .map(|to| to.with_compression(Compression::Lzw))
+        .and_then(|mut to| to.write_image::<Gray8>(8_192, 8_192, &vec![9; 8_192 * 8_192]))
+        .expect("a TIFF");
+    assert!(packed.len() < forming::MADE_ASIDE_FROM, "{}", packed.len());
+    let (store, id) = stored(&item(Kind::Image, SYNTHETIC_IMAGE, &packed));
+    let asked = paste_as_soon(
+        &store,
+        By::default(),
+        (id, "as-file"),
+        Towards::Elsewhere,
+        None,
+        unheard(),
+    );
+    assert!(matches!(asked, Asked::Aside(_)), "{asked:?}");
+}
+
+#[test]
 fn a_direct_paste_as_a_file_is_refused_without_writing() {
     let (store, id) = stored(&worded(Kind::Text, "unas palabras"));
     assert_eq!(
