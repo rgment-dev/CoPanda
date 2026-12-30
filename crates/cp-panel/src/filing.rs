@@ -1,5 +1,6 @@
 use cp_core::as_file::File;
 use cp_core::kind::Kind;
+use cp_core::places::Answer;
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
@@ -74,7 +75,7 @@ pub enum Kept {
     Failed,
 }
 
-pub fn kept_by(loose: &Loose, said: Result<Option<PathBuf>, String>) -> Kept {
+pub fn kept_by(loose: &Loose, said: Answer) -> Kept {
     let at = match said {
         Ok(Some(at)) => at,
         Ok(None) => return Kept::Cancelled,

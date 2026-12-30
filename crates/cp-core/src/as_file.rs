@@ -1,5 +1,6 @@
 use crate::kind::Kind;
 use crate::paste_as::Content;
+use crate::word::{docx_of, docx_of_text, is_formatted};
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
 pub enum Undetected {
@@ -93,7 +94,7 @@ const MB: f64 = 1024.0 * 1024.0;
 const PEEKED_MB: f64 = 1.0;
 const PEEK_MS_PER_MB: f64 = 19.0;
 const LANGUAGE_MS: f64 = 1.0;
-const WORD_MS_PER_MB: f64 = 60.0;
+const WORD_MS_PER_MB: f64 = 45.0;
 const COPY_MS_PER_MB: f64 = 1.0;
 
 fn styled_mb(content: &Content) -> f64 {
@@ -161,18 +162,6 @@ pub fn extension_of(bytes: &[u8]) -> Option<&'static str> {
 
 fn language_of(_text: &str) -> Option<&'static str> {
     None
-}
-
-fn is_formatted(_html: Option<&str>, _rtf: Option<&[u8]>) -> bool {
-    false
-}
-
-fn docx_of(_html: Option<&str>, _rtf: Option<&[u8]>) -> Option<Vec<u8>> {
-    None
-}
-
-fn docx_of_text(_text: &str) -> Vec<u8> {
-    Vec::new()
 }
 
 #[cfg(test)]

@@ -210,3 +210,64 @@ fn code_goes_out_with_its_bytes_untouched() {
     assert_eq!(file.bytes, text.as_bytes());
     assert_eq!(file.kind, Some(Kind::Code));
 }
+
+const WORD_FILE: &[u8] = b"PK\x03\x04";
+
+fn copied<'a>(kind: Kind, html: Option<&'a str>, rtf: Option<&'a [u8]>) -> Content<'a> {
+    Content {
+        kind: Some(kind),
+        text: Some("hola mundo".into()),
+        html: html.map(Into::into),
+        rich: true,
+        rtf,
+        ..Default::default()
+    }
+}
+
+#[test]
+fn text_with_real_formatting_becomes_a_word_file_whatever_the_setting() {
+    let rtf: &[u8] = b"{\\rtf1 hola {\\b mundo}}";
+    for content in [
+        copied(Kind::Text, Some("<p>hola <b>mundo</b></p>"), None),
+        copied(Kind::Text, None, Some(rtf)),
+    ] {
+        assert_eq!(found(&content), Some(Found::Formatted));
+        for setting in EVERY_SETTING {
+            let file = made(&content, setting).expect("a file");
+            assert_eq!(file.extension, "docx");
+            assert!(file.bytes.starts_with(WORD_FILE));
+        }
+    }
+}
+
+#[test]
+fn text_copied_with_markup_but_no_formatting_goes_out_as_the_setting_says() {
+    let content = copied(Kind::Text, Some("<p><span>hola mundo</span></p>"), None);
+    assert_eq!(found(&content), Some(Found::Unsure));
+    let file = made(&content, Undetected::Txt).expect("a file");
+    assert_eq!(
+        (file.extension, file.bytes.as_slice()),
+        ("txt", &b"hola mundo"[..])
+    );
+}
+
+#[test]
+fn an_unclear_text_becomes_a_word_file_when_the_setting_asks_for_one() {
+    let content = Content {
+        text: Some("hola\r\nmundo".into()),
+        ..Default::default()
+    };
+    let file = made(&content, Undetected::Docx).expect("a file");
+    assert_eq!(file.extension, "docx");
+    assert!(file.bytes.starts_with(WORD_FILE));
+}
+
+#[test]
+fn json_and_code_copied_with_formatting_never_become_a_word_file() {
+    for kind in [Kind::Json, Kind::Code] {
+        let content = copied(kind, Some("<pre><b>hola</b> mundo</pre>"), None);
+        let file = made(&content, Undetected::Txt).expect("a file");
+        assert_ne!(file.extension, "docx", "{kind:?}");
+        assert_eq!(file.bytes, b"hola mundo", "{kind:?}");
+    }
+}

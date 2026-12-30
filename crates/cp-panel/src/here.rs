@@ -2,6 +2,7 @@ use cp_core::capture::Captured;
 use cp_core::item::Item;
 use cp_core::paste::Failure;
 use cp_core::paste_as::Content;
+use cp_core::places::{Answer, Place};
 use raw_window_handle::RawWindowHandle;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -338,16 +339,18 @@ mod platform {
         )
     }
 
-    pub fn takes_files(_ahead: isize) -> bool {
-        false
+    pub fn takes_files(ahead: isize) -> bool {
+        cp_win_sys::source::described(ahead).is_some_and(|(process, class)| {
+            cp_core::places::takes_files(&Place {
+                process,
+                class,
+                ..Place::default()
+            })
+        })
     }
 
-    pub fn ask_where(
-        _name: &str,
-        _title: &str,
-        answered: impl FnOnce(Result<Option<PathBuf>, String>) + Send + 'static,
-    ) {
-        answered(Err("not wired".to_owned()));
+    pub fn ask_where(name: &str, title: &str, answered: impl FnOnce(Answer) + Send + 'static) {
+        cp_win_sys::saving::ask_where(0, name, title, answered);
     }
 
     fn ready_to_land(item: &Item, landing: &crate::landing::Landing) -> cp_win::restore::Ready {
@@ -829,16 +832,21 @@ mod platform {
         crate::landing::towards_by_bundle(bundle.as_deref(), hosts)
     }
 
-    pub fn takes_files(_ahead: isize) -> bool {
-        false
+    pub fn takes_files(ahead: isize) -> bool {
+        i32::try_from(ahead)
+            .ok()
+            .filter(|pid| *pid > 0)
+            .and_then(cp_mac_sys::frontmost::bundle_of)
+            .is_some_and(|bundle| {
+                cp_core::places::takes_files(&Place {
+                    bundle,
+                    ..Place::default()
+                })
+            })
     }
 
-    pub fn ask_where(
-        _name: &str,
-        _title: &str,
-        answered: impl FnOnce(Result<Option<PathBuf>, String>) + Send + 'static,
-    ) {
-        answered(Err("not wired".to_owned()));
+    pub fn ask_where(name: &str, title: &str, answered: impl FnOnce(Answer) + Send + 'static) {
+        cp_mac_sys::saving::ask_where(name, title, answered);
     }
 
     pub fn to_clipboard(
