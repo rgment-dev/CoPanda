@@ -696,10 +696,11 @@
       "section": { "holds": "h1", "names": ["General.General", "Appearance.Appearance", "Keys.Keys", "Filters.Filters", "History.History", "Backup.Backup", "About.About"] },
       "part of a section": {
         "names": [
-          "About.AsksItself",
-          "About.Newer",
-          "About.OwnSource",
+          "Updates.AsksItself",
+          "Updates.Updates",
+          "OwnSource.OwnSource",
           "About.Notices",
+          "Report.Report",
           "Appearance.Preview",
           "Appearance.PreviewBubble",
           "Appearance.PreviewRows",
@@ -717,14 +718,14 @@
         ]
       },
       "question": { "names": ["Backup.Lock", "Backup.Unlock", "History.Ask", "Erasing.EraseRoom", "Erasing.Bar"] },
-      "notice": { "names": ["Ready.Ready", "About.Status"] },
+      "notice": { "names": ["Ready.Ready", "Updates.Status"] },
       "welcome": {
         "names": ["Welcome.Welcome", "Welcome.Tour", "Welcome.TryIt", "Welcome.Permission", "Welcome.Bring", "Welcome.News", "Welcome.Screen", "Welcome.Tray", "Welcome.MenuBar"]
       },
       "title of the welcome": { "holds": "h1", "names": ["Welcome.Heading"] },
       "piece": {
         "names": [
-          "About.Action",
+          "Updates.Action",
           "Bits.Band",
           "Bits.Card",
           "Bits.Line",
