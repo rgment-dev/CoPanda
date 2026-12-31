@@ -1233,19 +1233,19 @@ fn the_panel_bubble_takes_its_paper_inks_and_edge_from_the_palette_that_is_worn(
     let mut cases = vec![
         (
             plain(Tone::Violet, true),
-            of_the_palette(0xFFFFFF, 0x1E1C33, 0x5B4BDB),
+            of_the_palette(0xFFFFFF, 0x1E1C33, 0x5B45D6),
         ),
         (
             plain(Tone::Violet, false),
-            of_the_palette(0x1D1A31, 0xE7E5F7, 0xA5A1FF),
+            of_the_palette(0x211D36, 0xECE9F9, 0xB3A8FF),
         ),
         (
             plain(Tone::Slate, true),
-            of_the_palette(0xFFFFFF, 0x1B1D27, 0x4F46E5),
+            of_the_palette(0xFFFFFF, 0x1A1C25, 0x4350D8),
         ),
         (
             plain(Tone::Slate, false),
-            of_the_palette(0x1A1E2E, 0xF1F2F6, 0xA5B4FC),
+            of_the_palette(0x1D202B, 0xECEEF5, 0xA3B2FF),
         ),
         (
             teal(plain(Tone::Violet, true)),
@@ -1253,12 +1253,12 @@ fn the_panel_bubble_takes_its_paper_inks_and_edge_from_the_palette_that_is_worn(
         ),
         (
             teal(plain(Tone::Slate, false)),
-            of_the_palette(0x1A1E2E, 0xF1F2F6, 0x5EEAD4),
+            of_the_palette(0x1D202B, 0xECEEF5, 0x5EEAD4),
         ),
         (own, [0xFAF3E0, 0x202020, 0x9A4A08, 0xC8B68C]),
         (
             only_a_background,
-            of_the_palette(0xEAEAEA, 0x1E1C33, 0x5B4BDB),
+            of_the_palette(0xEAEAEA, 0x1E1C33, 0x5B45D6),
         ),
     ];
     for tone in Tone::ALL {
@@ -1354,7 +1354,7 @@ fn a_bubble_already_made_changes_its_colours_when_dressed_in_the_other_theme() {
     );
     assert!(made.upgrade().is_some());
     assert_ne!(violet, slate);
-    assert_eq!(slate, of_the_palette(0x1A1E2E, 0xF1F2F6, 0xA5B4FC));
+    assert_eq!(slate, of_the_palette(0x1D202B, 0xECEEF5, 0xA3B2FF));
 }
 
 #[test]
@@ -1362,7 +1362,7 @@ fn a_bubble_on_show_takes_the_contrast_colours_once_the_panel_settles_again() {
     let strong = [0xFFFFFF, 0x15171E, 0x4F46E5, 0x4F46E5];
     let cases = std::iter::once((
         BubbleColor::Panel,
-        of_the_palette(0xFFFFFF, 0x1E1C33, 0x5B4BDB),
+        of_the_palette(0xFFFFFF, 0x1E1C33, 0x5B45D6),
         strong,
     ))
     .chain(FIXED.map(|(color, inks)| (color, inks, inks)));

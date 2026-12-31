@@ -225,17 +225,17 @@ fn what_is_left_empty_stays_empty_without_a_ground_of_ones_own() {
 fn a_card_alone_gives_its_hue_to_the_chosen_one() {
     let lit = |one, light| tuned(card(one), light, &usual(light)).tokens.highlight;
     assert_eq!(lit(0xFFE3D0, true), Some(0xF3D1BA));
-    assert_eq!(lit(0xFFE3D0, false), Some(0x492A11));
+    assert_eq!(lit(0xFFE3D0, false), Some(0x57371E));
     assert_eq!(lit(0x405060, true), Some(0xC9D9EB));
-    assert_eq!(lit(0x405060, false), Some(0x435C74));
+    assert_eq!(lit(0x405060, false), Some(0x4E6780));
 }
 
 #[test]
 fn in_the_dark_a_card_alone_gives_a_muted_hue_to_the_panel() {
     let panel = |one, light| tuned(card(one), light, &usual(light)).tokens.background;
-    assert_eq!(panel(0xFFE3D0, false), Some(0x21160E));
-    assert_eq!(panel(0xD8F0DC, false), Some(0x111C13));
-    assert_eq!(panel(0x405060, false), Some(0x121A22));
+    assert_eq!(panel(0xFFE3D0, false), Some(0x21150D));
+    assert_eq!(panel(0xD8F0DC, false), Some(0x111B13));
+    assert_eq!(panel(0x405060, false), Some(0x111921));
     assert_eq!(panel(0xFFE3D0, true), None);
     let both = Tokens {
         background: Some(0x101018),

@@ -160,32 +160,32 @@ fn each_tone_wears_its_approved_colours_in_the_dark_and_the_light() {
             Tone::Violet,
             false,
             [
-                0xA5A1FF, 0x181628, 0x2F2B4C, 0x211E37, 0x2F2B4C, 0x3F3A63, 0xE7E5F7, 0x9D99C0,
-                0x2A2650, 0x716BA0, 0x181628, 0x262240, 0x1D1A31, 0x9D99C0,
+                0xB3A8FF, 0x181528, 0x343047, 0x201C35, 0x343047, 0x3F3A63, 0xECE9F9, 0xAAA5C8,
+                0x393457, 0x716BA0, 0x181528, 0x272240, 0x211D36, 0xAAA5C8,
             ],
         ),
         (
             Tone::Slate,
             false,
             [
-                0xA5B4FC, 0x131622, 0x2B3047, 0x1B2031, 0x2B3047, 0x3A4058, 0xF1F2F6, 0x9A9DB0,
-                0x272C4E, 0x6E7391, 0x191D2C, 0x20263A, 0x1A1E2E, 0x9A9DB0,
+                0xA3B2FF, 0x14161E, 0x30333C, 0x1C1F29, 0x30333C, 0x3D4150, 0xECEEF5, 0xA3A8B8,
+                0x33384D, 0x6F7386, 0x181B24, 0x222632, 0x1D202B, 0xA3A8B8,
             ],
         ),
         (
             Tone::Violet,
             true,
             [
-                0x5B4BDB, 0xFFFFFF, 0xDEDEEC, 0xF4F4FC, 0xDEDEEC, 0xCFCFE2, 0x1E1C33, 0x5E5D7A,
-                0xE4E4FC, 0x7F7EA3, 0xEAEAF6, 0xECECFA, 0xFFFFFF, 0x5E5D7A,
+                0x5B45D6, 0xF3F1FA, 0xDDDAEA, 0xFFFFFF, 0xDDDAEA, 0xCFCFE2, 0x1E1C33, 0x5E5D7A,
+                0xEFECFB, 0x7F7EA3, 0xF3F2FB, 0xF8F9FC, 0xFFFFFF, 0x5E5D7A,
             ],
         ),
         (
             Tone::Slate,
             true,
             [
-                0x4F46E5, 0xEEEFF4, 0xD5D8E5, 0xFFFFFF, 0xD5D8E5, 0xC9CCDB, 0x1B1D27, 0x5C5F6E,
-                0xE5EBFF, 0x7C7E98, 0xF1F2F7, 0xF5F6FA, 0xFFFFFF, 0x5C5F6E,
+                0x4350D8, 0xF1F2F6, 0xDADCE5, 0xFFFFFF, 0xDADCE5, 0xC9CCDB, 0x1A1C25, 0x565B6B,
+                0xECEEFB, 0x7C7E98, 0xF1F2F7, 0xF8F9FC, 0xFFFFFF, 0x565B6B,
             ],
         ),
     ] {
@@ -749,7 +749,7 @@ fn one_colour_of_ones_own_never_makes_the_cards_vanish_into_the_panel() {
         ..Tokens::default()
     });
     let said = palette(Tone::Violet, Accent::Indigo, &white, true, false);
-    assert_eq!((said.panel, said.card), (0xF4F4FC, 0xFFFFFF));
+    assert_eq!((said.panel, said.card), (0xF3F1FA, 0xFFFFFF));
 }
 
 #[test]
@@ -879,8 +879,8 @@ fn grounds_of(said: &Palette) -> (u32, u32, u32, u32) {
     (said.panel, said.card, said.menu, said.accent)
 }
 
-const SLATE_OF_THE_LIGHT: (u32, u32, u32, u32) = (0xEEEFF4, 0xFFFFFF, 0xFFFFFF, 0x4F46E5);
-const SLATE_OF_THE_DARK: (u32, u32, u32, u32) = (0x131622, 0x1B2031, 0x1A1E2E, 0xA5B4FC);
+const SLATE_OF_THE_LIGHT: (u32, u32, u32, u32) = (0xF1F2F6, 0xFFFFFF, 0xFFFFFF, 0x4350D8);
+const SLATE_OF_THE_DARK: (u32, u32, u32, u32) = (0x14161E, 0x1C1F29, 0x1D202B, 0xA3B2FF);
 
 #[test]
 fn a_file_of_the_former_version_left_as_it_came_is_painted_slate() {

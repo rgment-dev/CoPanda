@@ -10,12 +10,12 @@ const paint = (
 
 export const ACCENTS: Accents = {
   violet: [
-    paint("indigo", "#5B4BDB", "#A5A1FF", "#E4E4FC", "#2A2650"),
-    paint("teal", "#0F766E", "#5EEAD4", "#D1F4EF", "#1E393D"),
+    paint("indigo", "#5B45D6", "#B3A8FF", "#EFECFB", "#393457"),
+    paint("teal", "#0F766E", "#5EEAD4", "#D1F4EF", "#1D383C"),
   ],
   slate: [
-    paint("indigo", "#4F46E5", "#A5B4FC", "#E5EBFF", "#272C4E"),
-    paint("teal", "#0F766E", "#5EEAD4", "#D1F4EF", "#1C393B"),
+    paint("indigo", "#4350D8", "#A3B2FF", "#ECEEFB", "#33384D"),
+    paint("teal", "#0F766E", "#5EEAD4", "#D1F4EF", "#1C3938"),
   ],
   strong: [
     paint("indigo", "#4F46E5", "#A5B4FC", "#E9E9FB", "#282C46"),
