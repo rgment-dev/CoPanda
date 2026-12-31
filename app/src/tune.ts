@@ -141,7 +141,7 @@ export function tuned(
     said.card = asFarAs(said.background, [usual.background, usual.card], 1, range.card.chroma);
   const beside = said.card ?? usual.card;
   if (own.highlight) said.highlight = placed(range, own.highlight, range.lit, beside);
-  else if (said.background && !own.card && !own.accent)
+  else if (said.card && !own.accent)
     said.highlight = asFarAs(beside, [usual.card, usual.selected], RICHER, range.lit.chroma);
   const moved = (["background", "card", "highlight"] as const).some(
     (token) => own[token] !== undefined && own[token] !== said[token],

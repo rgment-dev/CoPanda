@@ -226,7 +226,7 @@ pub(crate) fn tuned(own: Tokens, light: bool, usual: &Ground) -> Tuned {
     let beside = card.unwrap_or(usual.card);
     let highlight = match own.highlight {
         Some(one) => Some(mode.placed(one, mode.lit, Some(beside))),
-        None if own.card.is_none() && own.accent.is_none() => background.map(|_| {
+        None if own.accent.is_none() => card.map(|_| {
             as_far_as(
                 beside,
                 [usual.card, usual.selected],

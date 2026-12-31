@@ -312,12 +312,12 @@ describe("the grounds of a mode", () => {
       colors: { light: { card: "#405060" }, dark: { card: "#405060" } },
     };
     expect(tunedOf(kept, "light")).toEqual({
-      own: { card: "#DEE9F5" },
+      own: { card: "#DEE9F5", highlight: "#C9D9EB" },
       moved: true,
       edged: false,
     });
     expect(tunedOf(kept, "dark")).toEqual({
-      own: { card: "#405060" },
+      own: { card: "#405060", highlight: "#435C74" },
       moved: false,
       edged: false,
     });

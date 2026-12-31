@@ -44,7 +44,7 @@ fn a_colour_that_suits_the_mode_is_left_alone() {
         (0x000000, false),
     ] {
         let said = tuned(card(one), light, &usual(light));
-        assert_eq!((said.tokens, said.moved), (card(one), false), "{one:06X}");
+        assert_eq!((said.tokens.card, said.moved), (Some(one), false));
     }
     assert!(!tuned(Tokens::default(), true, &usual(true)).moved);
 }
@@ -199,7 +199,7 @@ fn a_background_alone_gives_its_hue_to_the_card_and_the_chosen_one() {
 }
 
 #[test]
-fn what_is_left_empty_stays_empty_without_a_background() {
+fn what_is_left_empty_stays_empty_without_a_ground_of_ones_own() {
     for light in [true, false] {
         for own in [
             Tokens::default(),
@@ -207,7 +207,6 @@ fn what_is_left_empty_stays_empty_without_a_background() {
                 accent: Some(0x0F766E),
                 ..Tokens::default()
             },
-            card(if light { 0xFFE3D0 } else { 0x405060 }),
         ] {
             assert_eq!(tuned(own, light, &usual(light)).tokens, own);
         }
@@ -220,4 +219,13 @@ fn what_is_left_empty_stays_empty_without_a_background() {
     let said = tuned(with_accent, true, &usual(true)).tokens;
     assert!(said.card.is_some());
     assert_eq!(said.highlight, None, "the accent chosen tints it");
+}
+
+#[test]
+fn a_card_alone_gives_its_hue_to_the_chosen_one() {
+    let lit = |one, light| tuned(card(one), light, &usual(light)).tokens.highlight;
+    assert_eq!(lit(0xFFE3D0, true), Some(0xF3D1BA));
+    assert_eq!(lit(0xFFE3D0, false), Some(0x492A11));
+    assert_eq!(lit(0x405060, true), Some(0xC9D9EB));
+    assert_eq!(lit(0x405060, false), Some(0x435C74));
 }
