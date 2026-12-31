@@ -17,11 +17,19 @@ pub fn language_for(locale: Option<&str>) -> Language {
 }
 
 pub fn adopt(language: Language) {
-    LANGUAGE.store(language.index(), Ordering::Relaxed);
+    adopt_in(&LANGUAGE, language);
 }
 
 pub fn current() -> Language {
-    language_of(LANGUAGE.load(Ordering::Relaxed))
+    adopted_in(&LANGUAGE)
+}
+
+fn adopt_in(kept: &AtomicU8, language: Language) {
+    kept.store(language.index(), Ordering::Relaxed);
+}
+
+fn adopted_in(kept: &AtomicU8) -> Language {
+    language_of(kept.load(Ordering::Relaxed))
 }
 
 fn language_of(stored: u8) -> Language {

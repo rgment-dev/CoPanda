@@ -19,9 +19,6 @@ fn what_was_chosen_is_what_is_said() {
 #[test]
 fn the_panel_uses_the_adopted_language() {
     assert_eq!(say(panel::PASTE_IT), current().say(panel::PASTE_IT));
-    let now = current();
-    adopt(now);
-    assert_eq!(current(), now);
 }
 
 #[test]
@@ -66,10 +63,9 @@ fn the_sure_footer_has_enter_differs_from_the_empty_footer_and_never_mentions_pa
 
 #[test]
 fn an_adopted_language_is_the_one_in_use() {
-    let before = current();
-    for language in [Language::EN, language_for(Some("es"))] {
-        adopt(language);
-        assert_eq!(current().code(), language.code());
+    let kept = AtomicU8::new(UNSET);
+    for language in Language::ALL {
+        adopt_in(&kept, *language);
+        assert_eq!(adopted_in(&kept), *language);
     }
-    adopt(before);
 }
