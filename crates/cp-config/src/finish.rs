@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 
 const PANEL_DARK: f32 = 0.80;
 const PANEL_LIGHT: f32 = 0.80;
+const PANEL_STEEP: f32 = 0.86;
 const FOOTER: f32 = 0.20;
 const CARD_DARK: f32 = 0.055;
 const CARD_LIGHT: f32 = 0.58;
@@ -120,6 +121,8 @@ impl Coats {
         let coat = |rgb, alpha| Coat { rgb, alpha };
         let panel = if reads_light(worn.panel) {
             PANEL_LIGHT
+        } else if worn.steep.is_some() {
+            PANEL_STEEP
         } else {
             PANEL_DARK
         };
