@@ -1612,5 +1612,80 @@
         "said": "在 Mac 上，以檔案形式複製的圖片現在會顯示在卡片上。照片方向也正確了，Windows 上同樣如此。"
       }
     ]
+  },
+  {
+    "version": "3.19.0",
+    "es": [
+      {
+        "title": "Pega lo copiado como un archivo",
+        "said": "En «Pegar como», la última opción crea un archivo en la carpeta, el escritorio o el chat donde estés. Si ahí no se puede, te pregunta dónde guardarlo."
+      },
+      {
+        "title": "Cada cosa en su formato",
+        "said": "El texto con formato sale en Word, las imágenes como imagen y el código en el archivo de su lenguaje, ya con nombre. Tú eliges cómo sale el texto simple."
+      },
+      {
+        "title": "CoPanda estrena aspecto",
+        "said": "Un violeta más sobrio, con tarjetas limpias y movimientos suaves, en claro y en oscuro. Si prefieres otro tono, también está Pizarra."
+      },
+      {
+        "title": "Tus colores siguen contigo",
+        "said": "Los que elegiste se mantienen, y ahora se ajustan para combinar en claro y en oscuro. La burbuja con el texto completo también va a juego."
+      }
+    ],
+    "en": [
+      {
+        "title": "Paste what you copied as a file",
+        "said": "In “Paste as”, the last choice creates a file in the folder, desktop or chat you are in. Where that is not possible, it asks you where to save it."
+      },
+      {
+        "title": "Everything in its own format",
+        "said": "Formatted text comes out as Word, pictures as pictures and code as a file in its language, already named. You choose how plain text comes out."
+      },
+      {
+        "title": "CoPanda has a new look",
+        "said": "A calmer violet, with clean cards and gentle movement, in light and dark. If you prefer another tone, there is Slate too."
+      },
+      {
+        "title": "Your colours stay with you",
+        "said": "The ones you chose are kept, and now they adjust to go well together in light and in dark. The bubble with the full text matches too."
+      }
+    ],
+    "zh": [
+      {
+        "title": "把复制的内容粘贴为文件",
+        "said": "在“选择粘贴格式”中，最后一项会在你当前所在的文件夹、桌面或聊天中创建一个文件。如果那里不支持，它会询问你保存到哪里。"
+      },
+      {
+        "title": "每种内容都有合适的格式",
+        "said": "带格式的文字会存为 Word，图片仍是图片，代码会存为对应语言的文件，并且已经取好名字。纯文本存为什么格式由你决定。"
+      },
+      {
+        "title": "CoPanda 换上新外观",
+        "said": "更沉静的紫罗兰色，卡片简洁，动画柔和，浅色和深色模式都有。如果你喜欢别的色调，还可以选择石板灰。"
+      },
+      {
+        "title": "你的颜色依然保留",
+        "said": "你选过的颜色都会保留，现在还会自动调整，在浅色和深色模式下都更协调。显示全文的气泡也会与之搭配。"
+      }
+    ],
+    "zhHant": [
+      {
+        "title": "把複製的內容貼上為檔案",
+        "said": "在「選擇貼上格式」中，最後一項會在你目前所在的資料夾、桌面或聊天中建立一個檔案。如果那裡不支援，它會詢問你儲存到哪裡。"
+      },
+      {
+        "title": "每種內容都有合適的格式",
+        "said": "帶格式的文字會存為 Word，圖片仍是圖片，程式碼會存為對應語言的檔案，並且已經取好名稱。純文字存為什麼格式由你決定。"
+      },
+      {
+        "title": "CoPanda 換上新外觀",
+        "said": "更沉靜的紫羅蘭色，卡片簡潔，動畫柔和，淺色和深色模式都有。如果你喜歡別的色調，還可以選擇石板灰。"
+      },
+      {
+        "title": "你的顏色依然保留",
+        "said": "你選過的顏色都會保留，現在還會自動調整，在淺色和深色模式下都更協調。顯示全文的氣泡也會與之搭配。"
+      }
+    ]
   }
 ]
