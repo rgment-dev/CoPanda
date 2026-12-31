@@ -1,4 +1,4 @@
-import type { Accents, Choices, Kept, Paint } from "./core";
+import { type Accents, type Choices, type Kept, type Paint, TONES } from "./core";
 import { TOLD, type Tuned, tuned } from "./tune";
 
 export const TOKENS = ["accent", "background", "text", "card", "border", "highlight"] as const;
@@ -258,7 +258,7 @@ export function ownOf(kept: Kept, mode: Mode): Tokens {
 }
 
 export function tunedOf(kept: Kept, mode: Mode): Tuned {
-  return tuned(ownOf(kept, mode), mode, PLAIN[kept.tone ?? "violet"][mode]);
+  return tuned(ownOf(kept, mode), mode, PLAIN[kept.tone ?? TONES[0]][mode]);
 }
 
 export function owns(kept: Kept): boolean {
@@ -266,7 +266,7 @@ export function owns(kept: Kept): boolean {
 }
 
 function shadeOf(kept: Kept): Shade {
-  return kept["high-contrast"] ? "strong" : (kept.tone ?? "violet");
+  return kept["high-contrast"] ? "strong" : (kept.tone ?? TONES[0]);
 }
 
 export function accentsOf(kept: Kept, choices: Choices | null): Paint[] {

@@ -73,12 +73,12 @@ impl PanelSize {
 #[serde(rename_all = "kebab-case")]
 pub enum Tone {
     #[default]
-    Violet,
     Slate,
+    Violet,
 }
 
 impl Tone {
-    pub const ALL: [Self; 2] = [Self::Violet, Self::Slate];
+    pub const ALL: [Self; 2] = [Self::Slate, Self::Violet];
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]

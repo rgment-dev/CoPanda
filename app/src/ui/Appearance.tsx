@@ -130,7 +130,7 @@ export default function Appearance({
                 name="tone"
                 says={t("tone")}
                 all={TONES}
-                chosen={kept.tone ?? "violet"}
+                chosen={kept.tone ?? TONES[0]}
                 label={(one) =>
                   one === TONES[0] ? `${t(TONE_SAYS[one])} · ${t("byDefault")}` : t(TONE_SAYS[one])
                 }

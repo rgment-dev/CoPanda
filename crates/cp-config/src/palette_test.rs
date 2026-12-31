@@ -857,10 +857,10 @@ fn upgraded(said: &str) -> crate::Config {
     let path = crate::at(dir.path());
     std::fs::write(&path, said).expect("written as the former version did");
     let read = crate::read(&path).expect("reads");
-    assert_eq!(read.tone, Tone::Violet);
+    assert_eq!(read.tone, Tone::Slate);
     crate::write(&path, &read).expect("written back");
     let written = std::fs::read_to_string(&path).expect("there");
-    assert!(written.contains("tone = \"violet\""), "{written}");
+    assert!(written.contains("tone = \"slate\""), "{written}");
     assert_eq!(crate::read(&path).expect("reads again"), read);
     read
 }
@@ -879,16 +879,16 @@ fn grounds_of(said: &Palette) -> (u32, u32, u32, u32) {
     (said.panel, said.card, said.menu, said.accent)
 }
 
-const VIOLET_OF_THE_LIGHT: (u32, u32, u32, u32) = (0xFFFFFF, 0xF4F4FC, 0xFFFFFF, 0x5B4BDB);
-const VIOLET_OF_THE_DARK: (u32, u32, u32, u32) = (0x181628, 0x211E37, 0x1D1A31, 0xA5A1FF);
+const SLATE_OF_THE_LIGHT: (u32, u32, u32, u32) = (0xEEEFF4, 0xFFFFFF, 0xFFFFFF, 0x4F46E5);
+const SLATE_OF_THE_DARK: (u32, u32, u32, u32) = (0x131622, 0x1B2031, 0x1A1E2E, 0xA5B4FC);
 
 #[test]
-fn a_file_of_the_former_version_left_as_it_came_is_painted_violet() {
+fn a_file_of_the_former_version_left_as_it_came_is_painted_slate() {
     let config = upgraded(&former(&[], ""));
     assert_eq!(config.accent, Accent::Indigo);
     assert!(config.colors.is_plain());
-    assert_eq!(grounds_of(&shown(&config, true)), VIOLET_OF_THE_LIGHT);
-    assert_eq!(grounds_of(&shown(&config, false)), VIOLET_OF_THE_DARK);
+    assert_eq!(grounds_of(&shown(&config, true)), SLATE_OF_THE_LIGHT);
+    assert_eq!(grounds_of(&shown(&config, false)), SLATE_OF_THE_DARK);
 }
 
 #[test]
@@ -908,7 +908,7 @@ fn another_accent_of_the_former_version_is_kept() {
 }
 
 #[test]
-fn some_colours_of_ones_own_from_the_former_version_leave_the_rest_violet_and_legible() {
+fn some_colours_of_ones_own_from_the_former_version_leave_the_rest_slate_and_legible() {
     for (token, one) in [
         "card",
         "background",
@@ -922,15 +922,18 @@ fn some_colours_of_ones_own_from_the_former_version_leave_the_rest_violet_and_le
     {
         let side = |mode: &str| format!("[colors.{mode}]\n{token} = \"#{one:06X}\"\n");
         let config = upgraded(&former(&[], &(side("light") + &side("dark"))));
-        for (light, violet) in [(true, VIOLET_OF_THE_LIGHT), (false, VIOLET_OF_THE_DARK)] {
+        for (light, slate) in [(true, SLATE_OF_THE_LIGHT), (false, SLATE_OF_THE_DARK)] {
             let what = format!("{token} {one:06X} light={light}");
             let said = shown(&config, light);
-            let (panel, card, menu, accent) = violet;
+            let (panel, card, menu, accent) = slate;
             let wanted = match token {
-                "card" if light => (panel, said.card, said.card, accent),
+                "card" if light && contrast(panel, one) >= TOLD => {
+                    (panel, said.card, said.card, accent)
+                }
+                "card" if light => (0xFFFFFF, said.card, said.card, accent),
                 "card" | "background" => (said.panel, said.card, said.card, accent),
                 "accent" => (panel, card, menu, one),
-                _ => violet,
+                _ => slate,
             };
             assert_eq!(grounds_of(&said), wanted, "{what}");
             if token == "card" {

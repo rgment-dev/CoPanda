@@ -715,26 +715,40 @@ fn tone_of(text: &str) -> Tone {
 }
 
 #[test]
-fn a_config_without_a_tone_is_violet() {
-    assert_eq!(Tone::default(), Tone::Violet);
-    assert_eq!(tone_of("theme = \"dark\"\n"), Tone::Violet);
+fn a_config_without_a_tone_is_slate() {
+    assert_eq!(Tone::default(), Tone::Slate);
+    assert_eq!(tone_of("theme = \"dark\"\n"), Tone::Slate);
 }
 
 #[test]
-fn a_tone_that_is_unknown_or_of_another_type_falls_back_to_violet_alone() {
+fn a_tone_that_is_unknown_or_of_another_type_falls_back_to_slate_alone() {
     for odd in [
         "\"graphite\"",
         "\"\"",
         "3",
         "true",
-        "[\"slate\"]",
+        "[\"violet\"]",
         "{ a = 1 }",
     ] {
         let text = format!("tone = {odd}\ntheme = \"dark\"\n");
         let kept: crate::Config = toml::from_str(&text).expect("reads");
-        assert_eq!(kept.tone, Tone::Violet, "{odd}");
+        assert_eq!(kept.tone, Tone::Slate, "{odd}");
         assert_eq!(kept.theme, crate::Theme::Dark, "{odd}");
     }
+}
+
+#[test]
+fn violet_once_chosen_is_written_and_read_back() {
+    let dir = tempfile::tempdir().expect("a folder");
+    let path = crate::at(dir.path());
+    let chosen = crate::Config {
+        tone: Tone::Violet,
+        ..crate::Config::default()
+    };
+    crate::write(&path, &chosen).expect("written");
+    let said = std::fs::read_to_string(&path).expect("kept");
+    assert!(said.contains("tone = \"violet\""), "{said}");
+    assert_eq!(crate::read(&path).expect("reads").tone, Tone::Violet);
 }
 
 #[test]

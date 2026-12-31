@@ -3,9 +3,9 @@ import { wearSystem } from "../core";
 import { sheet, themeOf } from "./sheet";
 
 describe("the three ways of each theme", () => {
-  it("light violet is the base, so with no choice it does not fall to dark or to slate", () => {
+  it("light slate is the base, so with no choice it does not fall to dark or to violet", () => {
     const root = sheet.slice(sheet.indexOf(":root {"), sheet.indexOf("}"));
-    expect(root).toContain("--panel: #ffffff");
+    expect(root).toContain("--panel: #eeeff4");
     expect(root).toContain("color-scheme: light");
   });
 
@@ -26,13 +26,13 @@ describe("the three ways of each theme", () => {
     [null, "light"],
     ["dark", "light"],
     [null, "dark"],
-  ] as const)("slate has its own ground when %s is chosen on a %s system", (chosen, system) => {
+  ] as const)("violet has its own ground when %s is chosen on a %s system", (chosen, system) => {
     const panel = (tone: "violet" | "slate") => themeOf({ tone, chosen, system })("--panel");
     expect(panel("slate")).not.toBe(panel("violet"));
   });
 });
 
-describe("what each block of slate says", () => {
+describe("what each block of violet says", () => {
   const namesIn = (opens: string) => {
     const from = sheet.indexOf(opens);
     expect(from, opens).toBeGreaterThan(-1);
@@ -41,10 +41,10 @@ describe("what each block of slate says", () => {
   };
 
   it.each([
-    ["chosen", '\n:root[data-tone="slate"][data-theme="dark"] {'],
-    ["the system", ':root[data-tone="slate"]:not([data-theme="light"]) {'],
-  ])("dark %s says every colour that light slate says", (_, opens) => {
-    expect(namesIn(opens)).toEqual(namesIn('\n:root[data-tone="slate"] {'));
+    ["chosen", '\n:root[data-tone="violet"][data-theme="dark"] {'],
+    ["the system", ':root[data-tone="violet"]:not([data-theme="light"]) {'],
+  ])("dark %s says every colour that light violet says", (_, opens) => {
+    expect(namesIn(opens)).toEqual(namesIn('\n:root[data-tone="violet"] {'));
   });
 });
 

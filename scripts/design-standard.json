@@ -74,8 +74,8 @@
     "veil at the top of the page": { "settings": "--veil" }
   },
   "tones": {
-    "violet": { "light": "light", "dark": "dark" },
-    "slate": { "light": "slate light", "dark": "slate dark" }
+    "slate": { "light": "light", "dark": "dark" },
+    "violet": { "light": "violet light", "dark": "violet dark" }
   },
   "hues": [
     "text",
@@ -749,9 +749,9 @@
   "contrast": {
     "least": 4.5,
     "themes": { "light": ":root", "dark": ":root[data-theme=\"dark\"]", "dark from the system": ":root:not([data-theme=\"light\"])",
-      "slate light": ":root[data-tone=\"slate\"]",
-      "slate dark": ":root[data-tone=\"slate\"][data-theme=\"dark\"]",
-      "slate dark from the system": ":root[data-tone=\"slate\"]:not([data-theme=\"light\"])" },
+      "violet light": ":root[data-tone=\"violet\"]",
+      "violet dark": ":root[data-tone=\"violet\"][data-theme=\"dark\"]",
+      "violet dark from the system": ":root[data-tone=\"violet\"]:not([data-theme=\"light\"])" },
     "pairs": [
       { "ink": "--ink", "on": ["--panel", "--rail", "--card", "--field", "--tile", "--selected"] },
       { "ink": "--title", "on": ["--panel", "--rail", "--card", "--field", "--track"] },
