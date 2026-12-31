@@ -343,8 +343,9 @@ fn deleting_the_open_card_puts_the_next_one_in_its_place_shut() {
 #[test]
 fn deleting_the_chosen_card_by_the_bottom_does_not_pull_the_next_one_up() {
     let bench = mixed(300);
-    let mut pulled = 0;
-    for _ in 0..6 {
+    let (mut deleted, mut pulled) = (0, 0);
+    while deleted < 6 || pulled == 0 {
+        assert!(deleted < 16, "no card was left cut, so this proves nothing");
         wheel(&bench, 7);
         let gone = *whole(&bench).last().expect("a whole card");
         bench.panel.set_current(gone.at);
@@ -358,8 +359,8 @@ fn deleting_the_chosen_card_by_the_bottom_does_not_pull_the_next_one_up() {
         let bottom = rail.absolute_position().y + rail.size().height;
         let next = after.iter().find(|card| card.at == gone.at);
         pulled += usize::from(next.is_some_and(|next| next.top + next.tall > bottom));
+        deleted += 1;
     }
-    assert!(pulled > 0, "no card was left cut, so this proves nothing");
 }
 
 #[test]
