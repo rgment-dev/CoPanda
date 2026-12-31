@@ -215,6 +215,8 @@ export default function Backup({ kept }: { kept: Kept | null }) {
   const [locked, setLocked] = useState<string | null>(null);
   const [key, setKey] = useState("");
   const chooses = useRef<HTMLButtonElement>(null);
+  // Never unset here, so the card does not jump away from what it says after a move
+  const [lost, setLost] = useState(false);
 
   const ready = !locking || (!tooShort(first) && first === again);
 
@@ -419,12 +421,16 @@ export default function Backup({ kept }: { kept: Kept | null }) {
     }
   };
 
+  const folder = <DataFolder key="folder" onLost={setLost} />;
+
   return (
     <>
       <h1>{t("railBackup")}</h1>
       <p className="sub">{t("backupWhat")}</p>
 
-      <Card says={t("bandCopies")}>
+      {lost && folder}
+
+      <Card key="copies" says={t("bandCopies")}>
         <Line says={t("out")} told why={said ?? t("outWhy")}>
           <button
             type="button"
@@ -505,7 +511,7 @@ export default function Backup({ kept }: { kept: Kept | null }) {
         )}
       </Card>
 
-      <DataFolder />
+      {!lost && folder}
     </>
   );
 }

@@ -6,7 +6,7 @@ import { type Lives, moveData, whereItLives } from "../core";
 import { t } from "../locales";
 import { Card, wentWrong } from "./Bits";
 
-export default function DataFolder() {
+export default function DataFolder({ onLost }: { onLost?: (lost: true) => void }) {
   const [lives, setLives] = useState<Lives | null>(null);
   const [moving, setMoving] = useState(false);
   const [moved, setMoved] = useState<string | null>(null);
@@ -19,6 +19,10 @@ export default function DataFolder() {
   }, []);
 
   useEffect(look, [look]);
+
+  useEffect(() => {
+    if (lives?.unreachable) onLost?.(true);
+  }, [lives, onLost]);
 
   useEffect(() => {
     const found = listen("found", look);
