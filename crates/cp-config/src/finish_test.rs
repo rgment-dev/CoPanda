@@ -230,3 +230,17 @@ fn a_dark_background_of_ones_own_is_seen_as_it_was_chosen() {
         assert!(off <= 1, "{seen:06X} for {:06X}", worn.panel);
     }
 }
+
+#[test]
+fn a_border_of_ones_own_keeps_its_color_in_glass() {
+    let own = Tokens {
+        border: Some(0xFF8800),
+        ..Tokens::default()
+    };
+    for worn in everyone(own) {
+        let (said, _) = coated(&worn, Finish::Glass);
+        assert_eq!(said.card_edge, worn.card_edge);
+        assert_eq!(said.panel_border, worn.panel_border);
+        assert_eq!(said.field_border, worn.field_border);
+    }
+}

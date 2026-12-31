@@ -233,6 +233,7 @@ fn steeped(worn: &Palette) -> Palette {
         return *worn;
     };
     let lit = |weight| mix(veil, panel, weight);
+    let edge = |chosen, weight| if worn.outlined { chosen } else { lit(weight) };
     Palette {
         panel,
         footer: panel,
@@ -240,9 +241,9 @@ fn steeped(worn: &Palette) -> Palette {
         card: lit(CARD_STEEP),
         menu: lit(CARD_STEEP),
         hover: lit(HOVER_STEEP),
-        card_edge: lit(EDGE_STEEP),
-        panel_border: lit(EDGE_STEEP),
-        field_border: lit(FIELD_EDGE_STEEP),
+        card_edge: edge(worn.card_edge, EDGE_STEEP),
+        panel_border: edge(worn.panel_border, EDGE_STEEP),
+        field_border: edge(worn.field_border, FIELD_EDGE_STEEP),
         ..*worn
     }
 }
