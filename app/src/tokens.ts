@@ -15,6 +15,7 @@ export const MODES: Mode[] = ["light", "dark"];
 export const READABLE = 4.5;
 const SEEN = 3;
 const APART = 1.2;
+const TOLD = 1.06;
 
 type Inks = { text: string; muted: string; hueText: string; hueCode: string };
 
@@ -223,6 +224,11 @@ export function legible(ink: string, grounds: string[], least = READABLE): strin
   return said;
 }
 
+function toldFrom(chosen: string | undefined, factory: string[]): string {
+  const told = chosen && factory.find((one) => contrast(chosen, one) >= TOLD);
+  return told || factory[0];
+}
+
 function beside(ground: string, ink: string, weight: number): string {
   const near = mix(ground, ink, weight);
   const end = pole([ground]);
@@ -285,8 +291,9 @@ export function wornOf(kept: Kept, choices: Choices | null, mode: Mode): Painted
   const strong = kept["high-contrast"] ?? false;
   const own = strong ? {} : ownOf(kept, mode);
   const accent = own.accent ?? plain.accent;
-  const background = own.background ?? plain.background;
-  const card = own.card ?? plain.card;
+  const background =
+    own.background ?? toldFrom(own.card, [plain.background, plain.card, base.tile]);
+  const card = own.card ?? toldFrom(own.background, [plain.card, plain.background, base.tile]);
   const onCard = own.text ?? legible(plain.text, [card]);
 
   const near = own.card && beside(card, onCard, 0.93);

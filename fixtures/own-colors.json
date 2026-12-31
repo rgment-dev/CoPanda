@@ -234,7 +234,7 @@
     "accent": "teal",
     "mode": "light",
     "own": { "background": "#F3EEDF" },
-    "worn": { "accent": "#0F766E", "panel": "#F3EEDF", "card": "#F4F4FC", "tile": "#EAEAF6", "panelBorder": "#C8C4BD", "fieldBorder": "#C5C4D0", "placeholder": "#5E5D7A", "selected": "#D1F4EF", "focusedEdge": "#689191", "litEdge": "#7ABBB5", "menu": "#FFFFFF", "menuEdge": "#CAE1DF", "menuAccent": "#0F766E" },
+    "worn": { "accent": "#0F766E", "panel": "#F3EEDF", "card": "#FFFFFF", "tile": "#EAEAF6", "panelBorder": "#C8C4BD", "fieldBorder": "#CECDD2", "placeholder": "#5E5D7A", "selected": "#D1F4EF", "focusedEdge": "#6C9692", "litEdge": "#7ABBB5", "menu": "#FFFFFF", "menuEdge": "#CAE1DF", "menuAccent": "#0F766E" },
     "onPanel": { "text": "#1E1C33", "muted": "#53515E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1E1C33", "muted": "#5E5D7A", "accent": "#0F766E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onLit": { "text": "#1E1C33", "muted": "#5E5D7A", "accent": "#0F766E", "hueText": "#4F46E5", "hueCode": "#0369A1" }
@@ -854,7 +854,7 @@
     "accent": "rose",
     "mode": "light",
     "own": { "card": "#F3EEDF" },
-    "worn": { "accent": "#BE123C", "panel": "#EEEFF4", "card": "#F3EEDF", "tile": "#E4DFD2", "panelBorder": "#D5D8E5", "fieldBorder": "#C3C0B7", "placeholder": "#515155", "selected": "#EDD4CB", "focusedEdge": "#B86D79", "litEdge": "#D87D8B", "menu": "#F3EEDF", "menuEdge": "#E7BEBB", "menuAccent": "#BE123C" },
+    "worn": { "accent": "#BE123C", "panel": "#FFFFFF", "card": "#F3EEDF", "tile": "#E4DFD2", "panelBorder": "#D5D8E5", "fieldBorder": "#C3C0B7", "placeholder": "#515155", "selected": "#EDD4CB", "focusedEdge": "#B86D79", "litEdge": "#D87D8B", "menu": "#F3EEDF", "menuEdge": "#E7BEBB", "menuAccent": "#BE123C" },
     "onPanel": { "text": "#1B1D27", "muted": "#5C5F6E", "hueText": "#4F46E5", "hueCode": "#0369A1" },
     "onCard": { "text": "#1B1D27", "muted": "#515155", "accent": "#BE123C", "hueText": "#4F46E5", "hueCode": "#036499" },
     "onLit": { "text": "#1B1D27", "muted": "#515155", "accent": "#B51139", "hueText": "#4B43DA", "hueCode": "#036499" }

@@ -3,6 +3,7 @@ use crate::look::{Accent, Colors, READABLE, Surface, Tone, contrast, mix, reads_
 pub const HUES: usize = 14;
 const SEEN: f64 = 3.0;
 const APART: f64 = 1.2;
+const TOLD: f64 = 1.06;
 const STEP: f32 = 0.05;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -243,6 +244,16 @@ pub fn legible(ink: u32, grounds: &[u32], least: f64) -> u32 {
     said
 }
 
+fn told_from(chosen: Option<u32>, factory: [u32; 3]) -> u32 {
+    chosen
+        .and_then(|one| {
+            factory
+                .into_iter()
+                .find(|other| contrast(one, *other) >= TOLD)
+        })
+        .unwrap_or(factory[0])
+}
+
 fn beside(ground: u32, ink: u32, weight: f32) -> u32 {
     let near = mix(ground, ink, weight);
     let pole = pole(&[ground]);
@@ -324,9 +335,13 @@ pub fn palette(
     let preset = tint(tone, accent, light);
     let plain = accent == Accent::Indigo && own.accent.is_none();
     let accent = own.accent.unwrap_or(preset.accent);
-    let panel = own.background.unwrap_or(base.background);
+    let panel = own
+        .background
+        .unwrap_or_else(|| told_from(own.card, [base.background, base.card, base.tile]));
     let own_ink = own.text.is_some() || own.card.is_some();
-    let card = own.card.unwrap_or(base.card);
+    let card = own
+        .card
+        .unwrap_or_else(|| told_from(own.background, [base.card, base.background, base.tile]));
     let body = own
         .text
         .unwrap_or_else(|| legible(base.text, &[card], READABLE));
@@ -383,7 +398,7 @@ pub fn palette(
             base.border
         }
     });
-    let grip = if plain && own.background.is_none() {
+    let grip = if plain && panel == base.background {
         base.grip
     } else {
         legible(mix(accent, panel, 0.5), &[panel], SEEN)

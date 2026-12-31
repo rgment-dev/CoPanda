@@ -639,6 +639,40 @@ fn the_edge_of_the_search_in_use_is_softer_than_the_accent_and_always_seen() {
 }
 
 #[test]
+fn one_colour_of_ones_own_never_makes_the_cards_vanish_into_the_panel() {
+    for tone in Tone::ALL {
+        for light in [true, false] {
+            for level in 0..=0xFF_u32 {
+                let grey = level * 0x01_0101;
+                for mine in [
+                    Tokens {
+                        card: Some(grey),
+                        ..Tokens::default()
+                    },
+                    Tokens {
+                        background: Some(grey),
+                        ..Tokens::default()
+                    },
+                ] {
+                    let said = palette(tone, Accent::Indigo, &own(mine), light, false);
+                    let ratio = contrast(said.card, said.panel);
+                    assert!(
+                        ratio >= 1.04,
+                        "{tone:?} light={light} {grey:06X}: {ratio:.3}"
+                    );
+                }
+            }
+        }
+    }
+    let white = own(Tokens {
+        card: Some(0xFFFFFF),
+        ..Tokens::default()
+    });
+    let said = palette(Tone::Violet, Accent::Indigo, &white, true, false);
+    assert_eq!((said.panel, said.card), (0xF4F4FC, 0xFFFFFF));
+}
+
+#[test]
 fn the_edge_of_a_sheet_stands_apart_from_a_card_of_any_colour() {
     for tone in Tone::ALL {
         for accent in Accent::ALL {
@@ -814,6 +848,7 @@ fn some_colours_of_ones_own_from_the_former_version_leave_the_rest_violet_and_le
             let (panel, card, menu, accent) = violet;
             let wanted = match token {
                 "card" => (panel, one, one, accent),
+                "background" if contrast(one, card) < TOLD => (one, panel, menu, accent),
                 "background" => (one, card, menu, accent),
                 "accent" => (panel, card, menu, one),
                 _ => violet,

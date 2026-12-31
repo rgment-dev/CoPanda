@@ -280,6 +280,18 @@ describe("the text on a card of your own", () => {
   });
 });
 
+describe("a single colour of your own", () => {
+  it.each([
+    [{ card: "#FFFFFF" }, "#F4F4FC", "#FFFFFF"],
+    [{ background: "#F4F4FC" }, "#F4F4FC", "#FFFFFF"],
+    [{ background: "#FAFAFA" }, "#FAFAFA", "#EAEAF6"],
+    [{ card: "#FFFFFF", background: "#FFFFFF" }, "#FFFFFF", "#FFFFFF"],
+  ])("with %o the cards are told from the panel, unless both are yours", (light, panel, card) => {
+    const worn = wornOf({ ...KEPT, colors: { light } }, null, "light");
+    expect([worn.background, worn.card]).toEqual([panel, card]);
+  });
+});
+
 describe("the edge of the bubble and the sheets", () => {
   it.each(["#405060", "#757575", "#C00000", "#0000FF", "#FFFFFF", "#000000"])(
     "stands apart from an own card in %s",
