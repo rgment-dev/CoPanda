@@ -1233,7 +1233,7 @@ fn the_panel_bubble_takes_its_paper_inks_and_edge_from_the_palette_that_is_worn(
     let mut cases = vec![
         (
             plain(Tone::Violet, true),
-            of_the_palette(0xFFFFFF, 0x1F1B33, 0x5B4BDB),
+            of_the_palette(0xFFFFFF, 0x1E1C33, 0x5B4BDB),
         ),
         (
             plain(Tone::Violet, false),
@@ -1249,14 +1249,14 @@ fn the_panel_bubble_takes_its_paper_inks_and_edge_from_the_palette_that_is_worn(
         ),
         (
             teal(plain(Tone::Violet, true)),
-            of_the_palette(0xFFFFFF, 0x1F1B33, 0x0F766E),
+            of_the_palette(0xFFFFFF, 0x1E1C33, 0x0F766E),
         ),
         (
             teal(plain(Tone::Slate, false)),
             of_the_palette(0x1A1E2E, 0xF1F2F6, 0x5EEAD4),
         ),
         (own, [0x303030, 0xEEEEEE, 0xFFE08A, 0x654321]),
-        (dark_behind, of_the_palette(0xFFFFFF, 0x1F1B33, 0x5B4BDB)),
+        (dark_behind, of_the_palette(0xFFFFFF, 0x1E1C33, 0x5B4BDB)),
     ];
     for tone in Tone::ALL {
         for (light, inks) in [
@@ -1359,7 +1359,7 @@ fn a_bubble_on_show_takes_the_contrast_colours_once_the_panel_settles_again() {
     let strong = [0xFFFFFF, 0x15171E, 0x4F46E5, 0x4F46E5];
     let cases = std::iter::once((
         BubbleColor::Panel,
-        of_the_palette(0xFFFFFF, 0x1F1B33, 0x5B4BDB),
+        of_the_palette(0xFFFFFF, 0x1E1C33, 0x5B4BDB),
         strong,
     ))
     .chain(FIXED.map(|(color, inks)| (color, inks, inks)));

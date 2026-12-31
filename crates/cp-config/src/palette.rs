@@ -67,18 +67,18 @@ pub struct Ground {
 }
 
 pub const VIOLET_LIGHT: Ground = Ground {
-    background: 0xF0EEF8,
-    text: 0x1F1B33,
-    card: 0xFFFFFF,
-    border: 0xDAD5EA,
+    background: 0xFFFFFF,
+    text: 0x1E1C33,
+    card: 0xF4F4FC,
+    border: 0xDEDEEC,
     accent: 0x5B4BDB,
-    selected: 0xE9E5FF,
-    hover: 0xF8F6FD,
-    field_border: 0xCDC7E2,
-    tile: 0xF4F2FB,
+    selected: 0xE4E4FC,
+    hover: 0xECECFA,
+    field_border: 0xCFCFE2,
+    tile: 0xEAEAF6,
     menu: 0xFFFFFF,
-    grip: 0x827CA6,
-    muted: 0x625D7E,
+    grip: 0x7F7EA3,
+    muted: 0x5E5D7A,
 };
 
 pub const VIOLET_DARK: Ground = Ground {

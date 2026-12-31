@@ -965,7 +965,7 @@ describe("the colours of the panel", () => {
         "--look-mono": "Menlo",
         "--light": paint.light,
         "--light-selected": paint.lightSelected,
-        "--light-focused-edge": "#6C9692",
+        "--light-focused-edge": tone === "violet" ? "#689191" : "#6C9692",
         "--dark": paint.dark,
         "--dark-selected": paint.darkSelected,
         "--dark-focused-edge": tone === "violet" ? "#408486" : "#3D8583",
@@ -1135,7 +1135,7 @@ describe("the colours of the panel", () => {
   it("an unreadable pair is warned about and the high contrast says it wins", async () => {
     const who = await painting();
     fireEvent.change(screen.getByLabelText("Texto · Claro"), { target: { value: "#ffffff" } });
-    const warning = await screen.findByText(/Texto sobre Tarjeta \(Claro\): 1\.0:1, se lee mal/);
+    const warning = await screen.findByText(/Texto sobre Tarjeta \(Claro\): 1\.1:1, se lee mal/);
     expect(warning).toBeInTheDocument();
     expect(screen.queryByText(/El contraste alto está activo/)).toBeNull();
     await who.click(screen.getByRole("switch", { name: "Contraste alto" }));

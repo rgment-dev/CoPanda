@@ -139,7 +139,7 @@ describe("the colours kept", () => {
       ...KEPT,
       colors: { light: { accent: "#FF8800", background: "#FFFFFF" } },
     };
-    expect(wornOf(accent, CHOICES, "light").highlight).toBe(mix("#FF8800", "#FFFFFF", 0.12));
+    expect(wornOf(accent, CHOICES, "light").highlight).toBe(mix("#FF8800", "#F4F4FC", 0.12));
     const both: Kept = { ...KEPT, colors: { light: { accent: "#FF8800", highlight: "#123456" } } };
     expect(wornOf(both, CHOICES, "light").highlight).toBe("#123456");
   });
@@ -167,7 +167,7 @@ describe("what reads badly", () => {
     const card = said.find((one) => one.ink === "text" && one.on === "card");
     expect(card).toBeDefined();
     expect(card?.mode).toBe("light");
-    expect(card?.ratio).toBeCloseTo(1, 9);
+    expect(card?.ratio).toBeCloseTo(contrast("#FFFFFF", "#F4F4FC"), 9);
     expect(said.every((one) => one.mode === "light" && one.ratio < READABLE)).toBe(true);
   });
 

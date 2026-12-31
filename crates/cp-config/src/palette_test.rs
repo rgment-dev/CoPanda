@@ -164,8 +164,8 @@ fn each_tone_wears_its_approved_colours_in_the_dark_and_the_light() {
             Tone::Violet,
             true,
             [
-                0x5B4BDB, 0xF0EEF8, 0xDAD5EA, 0xFFFFFF, 0xDAD5EA, 0xCDC7E2, 0x1F1B33, 0x625D7E,
-                0xE9E5FF, 0x827CA6, 0xF4F2FB, 0xF8F6FD, 0xFFFFFF, 0x625D7E,
+                0x5B4BDB, 0xFFFFFF, 0xDEDEEC, 0xF4F4FC, 0xDEDEEC, 0xCFCFE2, 0x1E1C33, 0x5E5D7A,
+                0xE4E4FC, 0x7F7EA3, 0xEAEAF6, 0xECECFA, 0xFFFFFF, 0x5E5D7A,
             ],
         ),
         (
@@ -765,7 +765,7 @@ fn grounds_of(said: &Palette) -> (u32, u32, u32, u32) {
     (said.panel, said.card, said.menu, said.accent)
 }
 
-const VIOLET_OF_THE_LIGHT: (u32, u32, u32, u32) = (0xF0EEF8, 0xFFFFFF, 0xFFFFFF, 0x5B4BDB);
+const VIOLET_OF_THE_LIGHT: (u32, u32, u32, u32) = (0xFFFFFF, 0xF4F4FC, 0xFFFFFF, 0x5B4BDB);
 const VIOLET_OF_THE_DARK: (u32, u32, u32, u32) = (0x181628, 0x211E37, 0x1D1A31, 0xA5A1FF);
 
 #[test]
