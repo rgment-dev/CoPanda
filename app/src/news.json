@@ -1634,7 +1634,7 @@
       },
       {
         "title": "Ajustes más fáciles de recorrer",
-        "said": "Cada cosa tiene su página, y en Actualizaciones quedan solo dos opciones: recibirlas solas y probar las versiones candidatas."
+        "said": "Cada cosa tiene su página, y en Acerca de quedan solo dos opciones de actualización: recibirlas solas y probar las versiones candidatas."
       }
     ],
     "en": [
@@ -1656,7 +1656,7 @@
       },
       {
         "title": "Settings that are easier to get around",
-        "said": "Each thing has its own page, and Updates keeps only two choices: getting them automatically and trying the candidates."
+        "said": "Each thing has its own page, and About keeps only two update choices: getting them automatically and trying the candidates."
       }
     ],
     "zh": [
@@ -1678,7 +1678,7 @@
       },
       {
         "title": "设置更容易查找",
-        "said": "每项内容都有自己的页面，“更新”中只保留两个选项：自动获取更新和试用候选版本。"
+        "said": "每项内容都有自己的页面，“关于”中只保留两个更新选项：自动获取更新和试用候选版本。"
       }
     ],
     "zhHant": [
@@ -1700,7 +1700,7 @@
       },
       {
         "title": "設定更容易查找",
-        "said": "每項內容都有自己的頁面，「更新」中只保留兩個選項：自動取得更新和試用候選版本。"
+        "said": "每項內容都有自己的頁面，「關於」中只保留兩個更新選項：自動取得更新和試用候選版本。"
       }
     ]
   }

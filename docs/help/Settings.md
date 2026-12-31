@@ -8,7 +8,7 @@ There are no *Save* or *Cancel* buttons: every change applies and is saved on th
 
 Whatever deletes items from the history asks first: a bar at the foot of the window says how many there are and how much space they take, and nothing goes until you confirm. **Cancel**, `Esc` or moving to another section leaves everything as it was.
 
-Settings has nine sections.
+Settings has eight sections.
 
 ## General
 
@@ -134,12 +134,6 @@ A rule for one app, for all its kinds or just one, which wins over the one for t
 
 All of this is explained in [[Backup and migration|Backup-and-Migration]].
 
-## Updates
-
-- The version you have and whether a newer one exists: **Check now** and **Update**, with the progress of the download. The Store updates the Microsoft Store copy. When there is a newer version, the sidebar also shows a button that brings you here.
-- **Update automatically**: the new version installs when CoPanda starts, never while you use it.
-- **Get release candidates**: **Update** also offers the test versions, which come before a version is finished. It starts on when the copy you have is a test version. Turning it off keeps the one you have until the next stable version replaces it. Not on the Microsoft Store copy.
-
 ## Advanced
 
 **If something goes wrong**
@@ -153,7 +147,10 @@ All of this is explained in [[Backup and migration|Backup-and-Migration]].
 
 ## About
 
-- The version you have and the **Show the welcome** button.
+- What CoPanda is, and the **Show the welcome** button.
+- The version you have and whether a newer one exists: **Check now** and **Update**, with the progress of the download. The Store updates the Microsoft Store copy. When there is a newer version, the sidebar also shows a button that brings you here.
+- **Update automatically**: the new version installs when CoPanda starts, never while you use it.
+- **Get release candidates**: **Update** also offers the test versions, which come before a version is finished. It starts on when the copy you have is a test version. Turning it off keeps the one you have until the next stable version replaces it. Not on the Microsoft Store copy.
 - **Support**: give it a star, rate it on the Store (on the Microsoft Store copy), sponsor the project or buy me a coffee.
 - **By the same author**: Tisty and TaBear.
 - Links to the repository, AlternativeTo, the privacy policy, the third-party notices and the licence texts.

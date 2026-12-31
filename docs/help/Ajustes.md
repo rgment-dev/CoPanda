@@ -8,7 +8,7 @@ No hay botones de *Guardar* ni *Cancelar*: cada cambio se aplica y se guarda en 
 
 Lo que borra elementos del historial pregunta antes: una barra al pie de la ventana dice cuántos son y cuánto ocupan, y no se borra nada hasta que lo confirmas. **Cancelar**, `Esc` o cambiar de sección lo dejan todo como estaba.
 
-Ajustes tiene nueve secciones.
+Ajustes tiene ocho secciones.
 
 ## General
 
@@ -134,12 +134,6 @@ Una regla para una aplicación, para todos sus tipos o solo uno, que gana a la d
 
 Todo esto se explica en [[Respaldo y migración|Respaldo-y-migración]].
 
-## Actualizaciones
-
-- La versión que tienes y si hay una más nueva: **Buscar ahora** y **Actualizar**, con el avance de la descarga. La copia de la Microsoft Store la actualiza la Store. Si hay una versión nueva, la barra lateral muestra además un botón que te trae aquí.
-- **Actualizar automáticamente**: la versión nueva se instala al arrancar, nunca mientras la usas.
-- **Recibir versiones candidatas**: **Actualizar** te ofrece también las versiones de prueba, que salen antes de que una versión esté terminada. Viene activado si la copia que tienes es de prueba. Si lo desactivas, la que tienes se queda hasta que la reemplace la siguiente versión estable. No está en la copia de la Microsoft Store.
-
 ## Avanzado
 
 **Si algo va mal**
@@ -153,7 +147,10 @@ Todo esto se explica en [[Respaldo y migración|Respaldo-y-migración]].
 
 ## Acerca de
 
-- La versión que tienes y el botón **Ver la bienvenida**.
+- Qué es CoPanda y el botón **Ver la bienvenida**.
+- La versión que tienes y si hay una más nueva: **Buscar ahora** y **Actualizar**, con el avance de la descarga. La copia de la Microsoft Store la actualiza la Store. Si hay una versión nueva, la barra lateral muestra además un botón que te trae aquí.
+- **Actualizar automáticamente**: la versión nueva se instala al arrancar, nunca mientras la usas.
+- **Recibir versiones candidatas**: **Actualizar** te ofrece también las versiones de prueba, que salen antes de que una versión esté terminada. Viene activado si la copia que tienes es de prueba. Si lo desactivas, la que tienes se queda hasta que la reemplace la siguiente versión estable. No está en la copia de la Microsoft Store.
 - **Apoyar**: dar una estrella, valorarla en la Store (en la copia de la Microsoft Store), patrocinar el proyecto o invitar un café.
 - **Del mismo autor**: Tisty y TaBear.
 - Enlaces al repositorio, AlternativeTo, la política de privacidad, los avisos de terceros y los textos de las licencias.
