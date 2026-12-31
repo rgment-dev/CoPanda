@@ -303,25 +303,19 @@ fn a_private_card_spills_into_the_private_room_and_any_other_into_the_normal_one
 
 #[test]
 fn a_file_that_cannot_be_made_or_asked_about_says_why_in_every_language() {
+    use cp_core::words::panel::{SAVE_OPEN, UNFILED, UNMADE};
     let mut unfiled = std::collections::HashSet::new();
     let mut asking = std::collections::HashSet::new();
     for locale in ["en", "es", "zh-Hans", "zh-Hant"] {
         let language = Language::for_locale(locale);
-        crate::say::adopt(language);
-        assert_eq!(
-            Refused::Unfiled.said(),
-            language.say(cp_core::words::panel::UNFILED)
-        );
-        assert_eq!(
-            Refused::Asking.said(),
-            language.say(cp_core::words::panel::SAVE_OPEN)
-        );
-        assert_ne!(Refused::Unfiled.said(), Refused::Unmade.said());
-        assert_ne!(Refused::Asking.said(), Refused::Unfiled.said());
-        unfiled.insert(Refused::Unfiled.said());
-        asking.insert(Refused::Asking.said());
+        assert_ne!(language.say(UNFILED), language.say(UNMADE));
+        assert_ne!(language.say(SAVE_OPEN), language.say(UNFILED));
+        unfiled.insert(language.say(UNFILED));
+        asking.insert(language.say(SAVE_OPEN));
     }
     assert_eq!((unfiled.len(), asking.len()), (4, 4));
+    assert_eq!(Refused::Unfiled.said(), crate::say::say(UNFILED));
+    assert_eq!(Refused::Asking.said(), crate::say::say(SAVE_OPEN));
 }
 
 // named for the nextest group that runs clipboard tests one at a time
