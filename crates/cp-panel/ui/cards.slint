@@ -1255,102 +1255,112 @@ export component CardView inherits Rectangle {
 
         if !mixed && !spreading && card.claims && open : TokenBody { card: card; ink: ink; }
 
-        if !mixed : Rectangle {
+        if !mixed : foot := Rectangle {
             height: 16px;
-            HorizontalLayout {
-                spacing: 6px;
-                alignment: stretch;
-                if card.files-badge != "" : FilesPill {
-                    more: card.files-badge;
-                    says: card.files-show;
-                    y: (parent.height - Theme.line-note) / 2;
-                    pressed => {
-                        if (root.open) {
-                            root.fold();
-                        } else {
-                            root.unfold();
+            Rectangle {
+                x: 0px;
+                width: self.clip ? since.x - root.covered : parent.width;
+                clip: Theme.glass && root.covered > 0px;
+                HorizontalLayout {
+                    x: 0px;
+                    width: foot.width;
+                    spacing: 6px;
+                    alignment: stretch;
+                    if card.files-badge != "" : FilesPill {
+                        more: card.files-badge;
+                        says: card.files-show;
+                        y: (parent.height - Theme.line-note) / 2;
+                        pressed => {
+                            if (root.open) {
+                                root.fold();
+                            } else {
+                                root.unfold();
+                            }
                         }
                     }
-                }
-                if card.badge != "" : Rectangle {
-                    width: badge-row.preferred-width;
-                    height: Theme.line-note;
-                    border-radius: Theme.radius-badge;
-                    background: Theme.tile;
-                    y: (parent.height - Theme.line-note) / 2;
-                    badge-row := HorizontalLayout {
-                        padding-left: 5px;
-                        padding-right: 5px;
-                        Text { text: card.badge; color: Theme.muted; font-size: Theme.fs-caption; font-weight: Theme.fw-title; vertical-alignment: center; }
+                    if card.badge != "" : Rectangle {
+                        width: badge-row.preferred-width;
+                        height: Theme.line-note;
+                        border-radius: Theme.radius-badge;
+                        background: Theme.tile;
+                        y: (parent.height - Theme.line-note) / 2;
+                        badge-row := HorizontalLayout {
+                            padding-left: 5px;
+                            padding-right: 5px;
+                            Text { text: card.badge; color: Theme.muted; font-size: Theme.fs-caption; font-weight: Theme.fw-title; vertical-alignment: center; }
+                        }
                     }
-                }
-                Rectangle {
-                    width: 7px;
-                    height: 7px;
-                    border-radius: Theme.radius-mark;
-                    background: Hue.on(ink, card.kind);
-                    y: (parent.height - 7px) / 2;
-                }
-                if being-named : NameField {
-                    seed: card.name;
-                    room: Words.name-room;
-                    width: 160px;
-                    height: 22px;
-                    y: (parent.height - 22px) / 2;
-                    done(said) => { root.named(card.id, said); }
-                    gave-up => { root.naming-dropped(); }
-                }
-                if !being-named : Text {
-                    text: card.name != "" ? card.name : card.title;
-                    color: card.broken ? ink.danger : ink.body;
-                    font-size: card.name != "" ? Theme.fs-small : Theme.fs-meta;
-                    font-weight: Theme.fw-title;
-                    overflow: elide;
-                    wrap: no-wrap;
-                    vertical-alignment: center;
-                }
-                if card.source != "" : Rectangle {
-                    width: source.preferred-width;
-                    source := Text {
-                        x: 0px;
-                        width: clamp(since.x - root.covered - parent.x, 0px, parent.width);
-                        height: parent.height;
-                        text: "· " + card.source;
-                        color: ink.muted;
-                        font-size: Theme.fs-meta;
+                    Rectangle {
+                        width: 7px;
+                        height: 7px;
+                        border-radius: Theme.radius-mark;
+                        background: Hue.on(ink, card.kind);
+                        y: (parent.height - 7px) / 2;
+                    }
+                    if being-named : NameField {
+                        seed: card.name;
+                        room: Words.name-room;
+                        width: 160px;
+                        height: 22px;
+                        y: (parent.height - 22px) / 2;
+                        done(said) => { root.named(card.id, said); }
+                        gave-up => { root.naming-dropped(); }
+                    }
+                    if !being-named : Text {
+                        text: card.name != "" ? card.name : card.title;
+                        color: card.broken ? ink.danger : ink.body;
+                        font-size: card.name != "" ? Theme.fs-small : Theme.fs-meta;
+                        font-weight: Theme.fw-title;
                         overflow: elide;
                         wrap: no-wrap;
                         vertical-alignment: center;
                     }
-                }
-                if card.times != "" : Text { text: "×" + card.times; color: ink.muted; font-size: Theme.fs-meta; vertical-alignment: center; }
-                if card.tags != "" : Text {
-                    text: card.tags;
-                    color: ink.accent;
-                    font-size: Theme.fs-meta;
-                    overflow: elide;
-                    wrap: no-wrap;
-                    max-width: 140px;
-                    vertical-alignment: center;
-                }
-                if card.pinned : Icon { source: @image-url("../assets/icons/pin.svg"); width: 10px; height: 10px; tint: ink.accent; y: (parent.height - 10px) / 2; }
-                Rectangle { horizontal-stretch: 1; }
-                since := HorizontalLayout {
-                    spacing: 5px;
-                    if card.alert != "" : Rectangle {
-                        width: alert-row.preferred-width;
-                        height: Theme.line-note;
-                        border-radius: Theme.radius-badge;
-                        background: Theme.alert-back;
-                        y: (parent.height - Theme.line-note) / 2;
-                        alert-row := HorizontalLayout {
-                            padding-left: 5px;
-                            padding-right: 5px;
-                            Text { text: card.alert; color: Theme.alert-ink; font-size: Theme.fs-caption; font-weight: Theme.fw-title; vertical-alignment: center; }
+                    if card.source != "" : Rectangle {
+                        width: source.preferred-width;
+                        source := Text {
+                            x: 0px;
+                            width: clamp(since.x - root.covered - parent.x, 0px, parent.width);
+                            height: parent.height;
+                            text: "· " + card.source;
+                            color: ink.muted;
+                            font-size: Theme.fs-meta;
+                            overflow: elide;
+                            wrap: no-wrap;
+                            vertical-alignment: center;
                         }
                     }
-                    Text { text: card.age; color: ink.muted; font-size: Theme.fs-meta; vertical-alignment: center; }
+                    if card.times != "" : Text { text: "×" + card.times; color: ink.muted; font-size: Theme.fs-meta; vertical-alignment: center; }
+                    if card.tags != "" : Text {
+                        text: card.tags;
+                        color: ink.accent;
+                        font-size: Theme.fs-meta;
+                        overflow: elide;
+                        wrap: no-wrap;
+                        max-width: 140px;
+                        vertical-alignment: center;
+                    }
+                    if card.pinned : Icon { source: @image-url("../assets/icons/pin.svg"); width: 10px; height: 10px; tint: ink.accent; y: (parent.height - 10px) / 2; }
+                    Rectangle { horizontal-stretch: 1; }
+                    room := Rectangle { width: since.preferred-width; }
                 }
+            }
+            since := HorizontalLayout {
+                x: room.x;
+                width: room.width;
+                spacing: 5px;
+                if card.alert != "" : Rectangle {
+                    width: alert-row.preferred-width;
+                    height: Theme.line-note;
+                    border-radius: Theme.radius-badge;
+                    background: Theme.alert-back;
+                    y: (parent.height - Theme.line-note) / 2;
+                    alert-row := HorizontalLayout {
+                        padding-left: 5px;
+                        padding-right: 5px;
+                        Text { text: card.alert; color: Theme.alert-ink; font-size: Theme.fs-caption; font-weight: Theme.fw-title; vertical-alignment: center; }
+                    }
+                }
+                Text { text: card.age; color: ink.muted; font-size: Theme.fs-meta; vertical-alignment: center; }
             }
             if (lit || open || icons > 0) && !being-named : HeadActions {
                 awake: lit || open;

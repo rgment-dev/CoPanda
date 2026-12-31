@@ -513,6 +513,7 @@ fn in_glass_nothing_is_seen_through_the_buttons_of_the_chosen_card() {
         face: "words".into(),
         title: "Texto".into(),
         squeezed: "words that go on and on until the very end of the line and beyond".into(),
+        name: "a name long enough to reach the buttons of its card".into(),
         tags: "#invoices #clients".into(),
         age: "5 min".into(),
         shut_lines: 1,
@@ -524,8 +525,9 @@ fn in_glass_nothing_is_seen_through_the_buttons_of_the_chosen_card() {
     panel.set_current(0);
     let theme = panel.global::<crate::Theme>();
     theme.set_glass(true);
-    for listing in [false, true] {
+    for (listing, plain) in [(false, false), (true, false), (false, true)] {
         theme.set_listing(listing);
+        panel.set_plain_way(plain);
         settle();
         let buttons = ElementHandle::find_by_element_type_name(&panel, "HeadActions")
             .next()
@@ -533,7 +535,7 @@ fn in_glass_nothing_is_seen_through_the_buttons_of_the_chosen_card() {
         assert_eq!(
             read_within(&panel, place_of(&buttons)),
             Vec::<String>::new(),
-            "{listing}"
+            "in lines: {listing}, plain: {plain}"
         );
     }
 }

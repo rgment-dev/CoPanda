@@ -1463,6 +1463,7 @@ export component Panel inherits Window {
                             if (!Theme.glass) {
                                 return reject;
                             }
+                            root.gliding = false;
                             list.content-y = clamp(
                                 list.content-y + event.delta-y,
                                 min(0px, list.visible-height - list.content-height),
