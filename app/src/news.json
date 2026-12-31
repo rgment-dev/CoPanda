@@ -1625,12 +1625,16 @@
         "said": "El texto con formato sale en Word, las imágenes como imagen y el código en el archivo de su lenguaje, ya con nombre. Tú eliges cómo sale el texto simple."
       },
       {
-        "title": "CoPanda estrena aspecto",
-        "said": "Un violeta más sobrio, con tarjetas limpias y movimientos suaves, en claro y en oscuro. Si prefieres otro tono, también está Pizarra."
+        "title": "Un panel de vidrio",
+        "said": "Ahora deja ver lo que hay detrás, con tarjetas redondeadas y colores más modernos, en claro y en oscuro. Si lo prefieres más sólido, elige Ligero en Apariencia."
       },
       {
         "title": "Tus colores siguen contigo",
-        "said": "Los que elegiste se mantienen, y ahora se ajustan para combinar en claro y en oscuro. La burbuja con el texto completo también va a juego."
+        "said": "Los que elegiste se mantienen y combinan en claro y en oscuro. CoPanda viene en Pizarra, y Violeta te espera en Apariencia."
+      },
+      {
+        "title": "Ajustes más fáciles de recorrer",
+        "said": "Cada cosa tiene su página, y en Actualizaciones quedan solo dos opciones: recibirlas solas y probar las versiones candidatas."
       }
     ],
     "en": [
@@ -1643,12 +1647,16 @@
         "said": "Formatted text comes out as Word, pictures as pictures and code as a file in its language, already named. You choose how plain text comes out."
       },
       {
-        "title": "CoPanda has a new look",
-        "said": "A calmer violet, with clean cards and gentle movement, in light and dark. If you prefer another tone, there is Slate too."
+        "title": "A glass panel",
+        "said": "It now lets through what is behind it, with rounded cards and more modern colours, in light and dark. If you prefer it less see-through, choose Solid in Appearance."
       },
       {
         "title": "Your colours stay with you",
-        "said": "The ones you chose are kept, and now they adjust to go well together in light and in dark. The bubble with the full text matches too."
+        "said": "The ones you chose are kept, and they go well together in light and in dark. CoPanda comes in Slate, and Violet is there for you in Appearance."
+      },
+      {
+        "title": "Settings that are easier to get around",
+        "said": "Each thing has its own page, and Updates keeps only two choices: getting them automatically and trying the candidates."
       }
     ],
     "zh": [
@@ -1661,12 +1669,16 @@
         "said": "带格式的文字会存为 Word，图片仍是图片，代码会存为对应语言的文件，并且已经取好名字。纯文本存为什么格式由你决定。"
       },
       {
-        "title": "CoPanda 换上新外观",
-        "said": "更沉静的紫罗兰色，卡片简洁，动画柔和，浅色和深色模式都有。如果你喜欢别的色调，还可以选择石板灰。"
+        "title": "玻璃质感的面板",
+        "said": "现在可以透出后面的内容，卡片更圆润，颜色更现代，浅色和深色模式都有。如果你喜欢更实的效果，可以在“外观”中选择“轻量”。"
       },
       {
         "title": "你的颜色依然保留",
-        "said": "你选过的颜色都会保留，现在还会自动调整，在浅色和深色模式下都更协调。显示全文的气泡也会与之搭配。"
+        "said": "你选过的颜色都会保留，在浅色和深色模式下都很协调。CoPanda 默认使用石板灰，紫罗兰色可以在“外观”中选择。"
+      },
+      {
+        "title": "设置更容易查找",
+        "said": "每项内容都有自己的页面，“更新”中只保留两个选项：自动获取更新和试用候选版本。"
       }
     ],
     "zhHant": [
@@ -1679,12 +1691,16 @@
         "said": "帶格式的文字會存為 Word，圖片仍是圖片，程式碼會存為對應語言的檔案，並且已經取好名稱。純文字存為什麼格式由你決定。"
       },
       {
-        "title": "CoPanda 換上新外觀",
-        "said": "更沉靜的紫羅蘭色，卡片簡潔，動畫柔和，淺色和深色模式都有。如果你喜歡別的色調，還可以選擇石板灰。"
+        "title": "玻璃質感的面板",
+        "said": "現在可以透出後面的內容，卡片更圓潤，顏色更現代，淺色和深色模式都有。如果你喜歡更實的效果，可以在「外觀」中選擇「輕量」。"
       },
       {
         "title": "你的顏色依然保留",
-        "said": "你選過的顏色都會保留，現在還會自動調整，在淺色和深色模式下都更協調。顯示全文的氣泡也會與之搭配。"
+        "said": "你選過的顏色都會保留，在淺色和深色模式下都很協調。CoPanda 預設使用石板灰，紫羅蘭色可以在「外觀」中選擇。"
+      },
+      {
+        "title": "設定更容易查找",
+        "said": "每項內容都有自己的頁面，「更新」中只保留兩個選項：自動取得更新和試用候選版本。"
       }
     ]
   }
