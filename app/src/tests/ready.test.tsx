@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { adopt } from "../locales";
 import Ready, { keepsPrivate, LASTS_MS, LASTS_PRIVATE_MS, midnight } from "../ui/Ready";
 import { scene, theWindow } from "./setup";
+import { sheet } from "./sheet";
 
 async function asked() {
   const { invoke } = await import("@tauri-apps/api/core");
@@ -62,6 +63,30 @@ describe("the ready card", () => {
     invoke.mockImplementation(real as never);
   });
 
+  it("keeps its own colours whatever tone or accent is worn", async () => {
+    adopt("es");
+    const styles = document.head.appendChild(document.createElement("style"));
+    styles.textContent = sheet;
+    const root = document.documentElement;
+    root.style.setProperty("--accent", "#ff0000");
+    const { container } = render(<Ready />);
+    await screen.findByText("CoPanda está listo");
+    const card = container.querySelector(".ready") as Element;
+    for (const [theme, colours] of Object.entries(OWN_COLOURS)) {
+      for (const tone of ["violet", "slate"]) {
+        root.dataset.theme = theme;
+        root.dataset.tone = tone;
+        const said = getComputedStyle(card);
+        const worn = Object.keys(colours).map((name) => [name, said.getPropertyValue(name).trim()]);
+        expect(Object.fromEntries(worn)).toEqual(colours);
+      }
+    }
+    styles.remove();
+    root.removeAttribute("style");
+    root.removeAttribute("data-theme");
+    root.removeAttribute("data-tone");
+  });
+
   it("counts today from local midnight", async () => {
     adopt("es");
     render(<Ready />);
@@ -113,6 +138,33 @@ describe("the ready card", () => {
     expect(theWindow.close).toHaveBeenCalled();
   });
 });
+
+const OWN_COLOURS = {
+  light: {
+    "--card": "#ffffff",
+    "--tile": "#f1f2f7",
+    "--hair": "#d0d4e2",
+    "--ink": "#1b1d27",
+    "--muted": "#4f515e",
+    "--accent": "#4f46e5",
+    "--on-accent": "#eeeff4",
+    "--accent-soft": "rgb(79 70 229 / 0.09)",
+    "--good": "#137238",
+    "--good-soft": "rgb(19 114 56 / 0.1)",
+  },
+  dark: {
+    "--card": "#1f2437",
+    "--tile": "#191d2c",
+    "--hair": "#2b3047",
+    "--ink": "#f1f2f6",
+    "--muted": "#b0b2c1",
+    "--accent": "#a5b4fc",
+    "--on-accent": "#131622",
+    "--accent-soft": "rgb(165 180 252 / 0.12)",
+    "--good": "#86efac",
+    "--good-soft": "rgb(134 239 172 / 0.12)",
+  },
+};
 
 const WINDOWS = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)";
 const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)";
