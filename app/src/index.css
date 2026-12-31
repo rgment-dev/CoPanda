@@ -1030,6 +1030,7 @@ select:disabled {
 }
 
 .keys {
+  position: relative;
   font-family: var(--mono);
   font-size: var(--fs-meta);
   line-height: var(--lh-mono);
@@ -1095,6 +1096,7 @@ select:disabled {
 }
 
 .knob {
+  flex: none;
   position: relative;
   width: 42px;
   height: 24px;
@@ -1716,6 +1718,9 @@ button[aria-disabled="true"] {
 
 .keys.taken {
   opacity: 0.55;
+}
+
+.keys.taken .cap {
   text-decoration: line-through;
 }
 
