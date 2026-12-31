@@ -8,6 +8,7 @@ use crate::handing::{
 };
 use crate::here;
 use crate::note::note;
+use crate::showing::NOTICE_STAYS;
 use cp_core::paste::Failure;
 use cp_store::{Listed, Store};
 use slint::{ComponentHandle, Model, ModelRc};
@@ -17,7 +18,6 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicIsize, Ordering};
 use std::time::Duration;
 
-const COMPLAINS_FOR: Duration = Duration::from_millis(2_200);
 const LOOKS_AGAIN: Duration = Duration::from_millis(150);
 
 pub struct Aim {
@@ -103,7 +103,7 @@ impl Quick {
         let towards = crate::landing::Towards::Elsewhere;
         if let Err(refused) = paste_as(&aim.store, aim.by(), row.id, PLAIN, towards) {
             self.ahead.store(ahead, Ordering::Relaxed);
-            self.explain(refused.said());
+            self.explain(refused.said(), NOTICE_STAYS);
             return;
         }
         let later = Rc::downgrade(self);
@@ -164,10 +164,10 @@ impl Quick {
         }
     }
 
-    fn explain(self: &Rc<Self>, said: &str) {
+    fn explain(self: &Rc<Self>, said: &str, stays: Duration) {
         self.choose();
         if let Some(chooser) = self.chooser.get().filter(|one| one.window().is_visible()) {
-            complain(chooser, said);
+            complain_for(chooser, said, stays);
         }
     }
 
@@ -337,7 +337,7 @@ impl Quick {
             let _ = self
                 .ahead
                 .compare_exchange(0, ahead, Ordering::Relaxed, Ordering::Relaxed);
-            self.explain(said);
+            self.explain(&said, kept.stays());
         } else if !aim.panel_open && !self.on_screen() {
             here::hand_back(ahead);
         }
@@ -578,9 +578,13 @@ fn excuse(chooser: &Chooser, why: Failure, said: &str) {
 }
 
 fn complain(chooser: &Chooser, said: &str) {
+    complain_for(chooser, said, NOTICE_STAYS);
+}
+
+fn complain_for(chooser: &Chooser, said: &str, stays: Duration) {
     chooser.set_complaint(said.into());
     let weak = chooser.as_weak();
-    slint::Timer::single_shot(COMPLAINS_FOR, move || {
+    slint::Timer::single_shot(stays, move || {
         if let Some(chooser) = weak.upgrade() {
             chooser.set_complaint(Default::default());
         }

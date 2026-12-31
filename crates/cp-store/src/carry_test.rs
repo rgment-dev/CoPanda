@@ -144,6 +144,7 @@ fn a_symbolic_link_in_the_data_folder_is_never_followed() {
 fn a_folder_with_only_our_names_holds_only_ours() {
     let root = tempfile::tempdir().expect("root");
     let usual = filled(root.path());
+    std::fs::create_dir(usual.join("rescued")).expect("rescued");
     assert!(holds_only_ours(&usual));
     std::fs::write(usual.join("taxes.xlsx"), b"theirs").expect("theirs");
     assert!(!holds_only_ours(&usual));

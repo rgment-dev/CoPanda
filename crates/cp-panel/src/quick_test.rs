@@ -258,7 +258,7 @@ fn a_way_that_cannot_be_pasted_is_told_on_the_card_and_then_let_go() {
     press(&chooser, "1");
     assert!(chooser.window().is_visible());
     assert_ne!(chooser.get_complaint(), "");
-    tick(COMPLAINS_FOR.as_millis() as u64 + 50);
+    tick(NOTICE_STAYS.as_millis() as u64 + 50);
     assert_eq!(chooser.get_complaint(), "");
 }
 
@@ -823,9 +823,25 @@ fn a_file_that_could_not_be_saved_brings_the_card_back_with_the_reason() {
     assert!(chooser.window().is_visible());
     assert_eq!(
         Some(chooser.get_complaint().as_str()),
-        Kept::Failed.complaint()
+        Kept::Failed.complaint().as_deref()
     );
     assert_eq!(bench.ahead.load(Ordering::Relaxed), 42);
+}
+
+#[test]
+fn the_card_says_where_a_rescued_copy_is_for_long_enough_to_read_it() {
+    let bench = bench(&["newest"]);
+    bench.quick.choose();
+    let chooser = card(&bench);
+    let id = bench.quick.showing.get().expect("a copy is showing");
+    let copy = std::path::Path::new("rescued").join("nota.txt");
+
+    bench.quick.saved(id, 42, Kept::Damaged(Some(copy)));
+
+    tick(7_000);
+    assert_ne!(chooser.get_complaint(), "");
+    tick(1_500);
+    assert_eq!(chooser.get_complaint(), "");
 }
 
 #[test]
@@ -837,7 +853,7 @@ fn a_file_saved_or_given_up_leaves_the_card_away() {
     bench.quick.hide();
 
     for kept in [Kept::Cancelled, Kept::Saved] {
-        bench.quick.saved(id, 42, kept);
+        bench.quick.saved(id, 42, kept.clone());
         assert!(!chooser.window().is_visible(), "{kept:?}");
         assert_eq!(chooser.get_complaint(), "", "{kept:?}");
     }

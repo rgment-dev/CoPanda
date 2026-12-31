@@ -1,10 +1,14 @@
 use cp_core::kind::Kind;
 use cp_core::places::Answer;
+use cp_core::words::panel;
 use std::cell::RefCell;
+use std::ffi::OsString;
 use std::fs::File;
 use std::io::{self, Seek, Write};
 use std::path::{Path, PathBuf};
-use std::time::SystemTime;
+use std::time::{Duration, SystemTime};
+
+const READ_IN_FULL: Duration = Duration::from_secs(8);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Loose {
@@ -99,10 +103,15 @@ pub fn spilled(dir: &Path, loose: &Loose, now: SystemTime) -> Option<PathBuf> {
 #[derive(Debug)]
 pub enum Unsaved {
     Untouched(io::Error),
-    Damaged(io::Error),
+    Damaged(io::Error, Option<PathBuf>),
 }
 
-pub fn saved(at: &Path, bytes: &[u8], spare: &Path) -> Result<(), Unsaved> {
+// outside the copies we sweep: what waits here may be the only good copy the person has
+pub fn rescued() -> Option<PathBuf> {
+    Some(crate::here::data_dir()?.join("rescued"))
+}
+
+pub fn saved(at: &Path, bytes: &[u8], spare: Option<&Path>) -> Result<(), Unsaved> {
     match File::options().write(true).create_new(true).open(at) {
         Ok(new) => written_new(new, bytes).map_err(|why| {
             let _ = std::fs::remove_file(at);
@@ -110,9 +119,10 @@ pub fn saved(at: &Path, bytes: &[u8], spare: &Path) -> Result<(), Unsaved> {
         }),
         Err(why) if why.kind() == io::ErrorKind::AlreadyExists => match swapped(at, bytes) {
             // macOS lets us write the file that was chosen, and not one beside it
-            Err(why) if why.kind() == io::ErrorKind::PermissionDenied => {
-                in_place(at, spare, |file| file.write_all(bytes))
-            }
+            Err(why) if why.kind() == io::ErrorKind::PermissionDenied => match spare {
+                Some(spare) => in_place(at, spare, |file| file.write_all(bytes)),
+                None => Err(Unsaved::Untouched(why)),
+            },
             done => done.map_err(Unsaved::Untouched),
         },
         Err(why) => Err(Unsaved::Untouched(why)),
@@ -142,25 +152,55 @@ fn in_place(
     spare: &Path,
     write: impl FnOnce(&mut File) -> io::Result<()>,
 ) -> Result<(), Unsaved> {
-    let before = spare.join(format!("{}.before", std::process::id()));
-    let mut file = kept_aside(at, spare, &before)
-        .and_then(|()| File::options().write(true).open(at))
-        .map_err(Unsaved::Untouched)?;
+    let before = kept_aside(at, spare).map_err(Unsaved::Untouched)?;
+    let mut file = File::options().write(true).open(at).map_err(|why| {
+        let _ = std::fs::remove_file(&before);
+        Unsaved::Untouched(why)
+    })?;
     let Err(why) = file.set_len(0).and_then(|()| write(&mut file)) else {
         let _ = std::fs::remove_file(&before);
         return Ok(());
     };
     if put_back(&mut file, &before).is_err() {
-        return Err(Unsaved::Damaged(why));
+        return Err(Unsaved::Damaged(why, before.is_file().then_some(before)));
     }
     let _ = std::fs::remove_file(&before);
     Err(Unsaved::Untouched(why))
 }
 
-fn kept_aside(at: &Path, spare: &Path, before: &Path) -> io::Result<()> {
+fn kept_aside(at: &Path, spare: &Path) -> io::Result<PathBuf> {
     std::fs::create_dir_all(spare)?;
     let _ = cp_store::restrict(spare, 0o700);
-    std::fs::copy(at, before).map(|_| ())
+    let mut original = File::open(at)?;
+    let (mut copy, before) = unclaimed(at, spare)?;
+    if let Err(why) = io::copy(&mut original, &mut copy) {
+        drop(copy);
+        let _ = std::fs::remove_file(&before);
+        return Err(why);
+    }
+    Ok(before)
+}
+
+fn unclaimed(at: &Path, spare: &Path) -> io::Result<(File, PathBuf)> {
+    let mut named = spare.join(at.file_name().ok_or(io::ErrorKind::InvalidInput)?);
+    let mut nth = 1;
+    loop {
+        match File::options().write(true).create_new(true).open(&named) {
+            Err(why) if why.kind() == io::ErrorKind::AlreadyExists => nth += 1,
+            done => return done.map(|file| (file, named)),
+        }
+        named = spare.join(numbered(at, nth));
+    }
+}
+
+fn numbered(at: &Path, nth: u32) -> OsString {
+    let mut name = at.file_stem().unwrap_or_default().to_owned();
+    name.push(format!(" ({nth})"));
+    if let Some(extension) = at.extension() {
+        name.push(".");
+        name.push(extension);
+    }
+    name
 }
 
 fn put_back(file: &mut File, before: &Path) -> io::Result<()> {
@@ -170,22 +210,52 @@ fn put_back(file: &mut File, before: &Path) -> io::Result<()> {
     io::copy(&mut kept, file).map(|_| ())
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Kept {
     Saved,
     Cancelled,
     Failed,
-    Damaged,
+    Damaged(Option<PathBuf>),
 }
 
 impl Kept {
-    pub fn complaint(self) -> Option<&'static str> {
+    pub fn stays(&self) -> Duration {
         match self {
-            Self::Saved | Self::Cancelled => None,
-            Self::Failed => Some(crate::handing::Refused::Unfiled.said()),
-            Self::Damaged => Some(crate::say::say(cp_core::words::panel::SAVE_DAMAGED)),
+            Self::Damaged(Some(_)) => READ_IN_FULL,
+            _ => crate::showing::NOTICE_STAYS,
         }
     }
+
+    pub fn complaint(&self) -> Option<String> {
+        match self {
+            Self::Saved | Self::Cancelled => None,
+            Self::Failed => Some(crate::handing::Refused::Unfiled.said().to_owned()),
+            Self::Damaged(None) => Some(crate::say::say(panel::SAVE_DAMAGED).to_owned()),
+            Self::Damaged(Some(copy)) => {
+                let folder = in_short(copy.parent().unwrap_or(copy));
+                Some(crate::say::current().fill(panel::SAVE_RESCUED, &[("folder", &folder)]))
+            }
+        }
+    }
+}
+
+// the notice is one short line, so it says only the last two folders
+fn in_short(folder: &Path) -> String {
+    let above = folder.parent().and_then(Path::parent);
+    above
+        .and_then(|above| folder.strip_prefix(above).ok())
+        .unwrap_or(folder)
+        .display()
+        .to_string()
+}
+
+// the copy keeps the person's own file name, and the log may end in a report
+fn damage_noted(why: &io::Error, copy: Option<&Path>) -> String {
+    let left = copy.and_then(Path::parent).map_or_else(
+        || "no copy of it is left".to_owned(),
+        |folder| format!("its copy is in {}", folder.display()),
+    );
+    format!("a file could not be saved, and the one it replaced was damaged; {left}: {why}")
 }
 
 pub fn kept_by(loose: &Loose, said: Answer) -> Kept {
@@ -197,17 +267,15 @@ pub fn kept_by(loose: &Loose, said: Answer) -> Kept {
             return Kept::Failed;
         }
     };
-    match saved(&at, &loose.bytes, &crate::copies::opened(true)) {
+    match saved(&at, &loose.bytes, rescued().as_deref()) {
         Ok(()) => Kept::Saved,
         Err(Unsaved::Untouched(why)) => {
             crate::note::note(&format!("a file could not be saved where asked: {why}"));
             Kept::Failed
         }
-        Err(Unsaved::Damaged(why)) => {
-            crate::note::note(&format!(
-                "a file could not be saved, and the one it replaced was damaged: {why}"
-            ));
-            Kept::Damaged
+        Err(Unsaved::Damaged(why, copy)) => {
+            crate::note::note(&damage_noted(&why, copy.as_deref()));
+            Kept::Damaged(copy)
         }
     }
 }
@@ -225,9 +293,12 @@ pub fn asking() -> bool {
 pub fn ask(loose: Loose, finished: impl FnOnce(Kept) + 'static) {
     awaited(finished);
     let name = loose.name.clone();
-    let title = crate::say::say(cp_core::words::panel::SAVE_TITLE);
+    let title = crate::say::say(panel::SAVE_TITLE);
     crate::here::ask_where(&name, title, move |said| {
         let kept = kept_by(&loose, said);
+        if let Kept::Damaged(Some(copy)) = &kept {
+            crate::here::reveal(copy);
+        }
         let _ = slint::invoke_from_event_loop(move || settled(kept));
     });
 }
