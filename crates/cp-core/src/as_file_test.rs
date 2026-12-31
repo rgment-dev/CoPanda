@@ -88,6 +88,16 @@ fn a_big_tiff_costs_more_than_the_same_bytes_copied_and_a_png_does_not() {
 }
 
 #[test]
+fn a_text_that_carries_a_tiff_is_not_charged_for_drawing_it() {
+    let bytes = tiff_of(2_048);
+    let text = Content {
+        image: Some(&bytes),
+        ..worded(Some(Kind::Text), "words")
+    };
+    assert!(3.0 * making_ms(&text) < making_ms(&pictured(&bytes)));
+}
+
+#[test]
 fn a_picture_of_unknown_bytes_or_no_bytes_is_no_file() {
     for bytes in [&b""[..], b"not a picture", b"RIFF\x10\0\0\0WAVEfmt "] {
         assert_eq!(found(&pictured(bytes)), None, "{bytes:?}");

@@ -3,6 +3,7 @@ use image::metadata::Orientation;
 use image::{DynamicImage, ImageBuffer, ImageEncoder};
 use std::io::Cursor;
 use tiff::ColorType;
+use tiff::decoder::ifd::Value;
 use tiff::decoder::{Decoder, DecodingResult, Limits};
 use tiff::tags::{
     CompressionMethod, ExtraSamples, PhotometricInterpretation, PlanarConfiguration, SampleFormat,
@@ -29,6 +30,7 @@ struct Header {
     drawn: u64,
     premultiplied: bool,
     orientation: Orientation,
+    per_meter: Option<[u32; 2]>,
 }
 
 pub fn is_tiff(bytes: &[u8]) -> bool {
@@ -55,12 +57,17 @@ pub fn png_of(bytes: &[u8]) -> Option<Vec<u8>> {
         _ => return None,
     };
     drawn.apply_orientation(header.orientation);
+    let on_its_side = (drawn.width(), drawn.height()) != (header.width, header.height);
     let mut png = Vec::new();
     let mut encoder =
         PngEncoder::new_with_quality(&mut png, CompressionType::Fast, FilterType::Adaptive);
     encoder.set_icc_profile(profile).ok()?;
     drawn.write_with_encoder(encoder).ok()?;
-    Some(png)
+    Some(match header.per_meter {
+        Some([across, down]) if on_its_side => sized(png, [down, across]),
+        Some(per_meter) => sized(png, per_meter),
+        None => png,
+    })
 }
 
 fn header_of(bytes: &[u8]) -> Option<(Reader<'_>, Header)> {
@@ -81,6 +88,8 @@ fn header_of(bytes: &[u8]) -> Option<(Reader<'_>, Header)> {
     let black_is_zero = tag(Tag::PhotometricInterpretation, u16::MAX)?
         == PhotometricInterpretation::BlackIsZero.to_u16();
     let orientation = u8::try_from(tag(Tag::Orientation, 1)?).ok();
+    let samples = usize::from(tag(Tag::SamplesPerPixel, 1)?);
+    let per_meter = per_meter_of(&mut reader);
     let extra = reader
         .find_tag_unsigned_vec::<u16>(Tag::ExtraSamples)
         .ok()?
@@ -108,14 +117,14 @@ fn header_of(bytes: &[u8]) -> Option<(Reader<'_>, Header)> {
             num_samples: 2,
         } if black_is_zero && alpha.is_some() => (2, bit_depth),
         ColorType::RGB(bits) => (3, bits),
-        ColorType::RGBA(bits) => (4, bits),
+        ColorType::RGBA(bits) if alpha.is_some() => (4, bits),
         _ => return None,
     };
     let (width, height) = reader.dimensions().ok()?;
     let drawn = [u64::from(height), channels as u64, u64::from(bits / 8)]
         .into_iter()
         .try_fold(u64::from(width), u64::checked_mul)?;
-    if !matches!(bits, 8 | 16) || drawn == 0 || drawn > LARGEST {
+    if !matches!(bits, 8 | 16) || samples != channels || drawn == 0 || drawn > LARGEST {
         return None;
     }
     let mut limits = Limits::default();
@@ -131,8 +140,50 @@ fn header_of(bytes: &[u8]) -> Option<(Reader<'_>, Header)> {
         orientation: orientation
             .and_then(Orientation::from_exif)
             .unwrap_or(Orientation::NoTransforms),
+        per_meter,
     };
     Some((reader.with_limits(limits), header))
+}
+
+fn per_meter_of(reader: &mut Reader<'_>) -> Option<[u32; 2]> {
+    let units_in_a_meter = match reader.find_tag_unsigned::<u16>(Tag::ResolutionUnit).ok()? {
+        None | Some(2) => 1.0 / 0.0254,
+        Some(3) => 100.0,
+        Some(_) => return None,
+    };
+    let mut per_meter = |tag: Tag| {
+        let Value::Rational(over, under) = reader.find_tag(tag).ok()?? else {
+            return None;
+        };
+        let dots = (f64::from(over) / f64::from(under) * units_in_a_meter).round();
+        (dots >= 1.0 && dots <= f64::from(i32::MAX)).then_some(dots as u32)
+    };
+    Some([per_meter(Tag::XResolution)?, per_meter(Tag::YResolution)?])
+}
+
+const BEFORE_THE_SIZE: usize = 8 + 25;
+
+fn sized(mut png: Vec<u8>, [across, down]: [u32; 2]) -> Vec<u8> {
+    let mut said = b"pHYs".to_vec();
+    said.extend(across.to_be_bytes());
+    said.extend(down.to_be_bytes());
+    said.push(1);
+    let check = crc_of(&said);
+    let chunk = 9_u32
+        .to_be_bytes()
+        .into_iter()
+        .chain(said)
+        .chain(check.to_be_bytes());
+    png.splice(BEFORE_THE_SIZE..BEFORE_THE_SIZE, chunk);
+    png
+}
+
+fn crc_of(bytes: &[u8]) -> u32 {
+    !bytes.iter().fold(u32::MAX, |crc, byte| {
+        (0..8).fold(crc ^ u32::from(*byte), |crc, _| {
+            (crc >> 1) ^ (0xEDB8_8320 * (crc & 1))
+        })
+    })
 }
 
 fn shallow(header: &Header, mut samples: Vec<u8>) -> Option<DynamicImage> {

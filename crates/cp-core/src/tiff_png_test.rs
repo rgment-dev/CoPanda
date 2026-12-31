@@ -2,7 +2,10 @@ use super::*;
 use image::ImageDecoder;
 use image::codecs::png::PngDecoder;
 use tiff::encoder::colortype::{self, ColorType as Written};
-use tiff::encoder::{Compression, ImageEncoder as Page, TiffEncoder, TiffKindStandard, TiffValue};
+use tiff::encoder::{
+    Compression, ImageEncoder as Page, Rational, TiffEncoder, TiffKindStandard, TiffValue,
+};
+use tiff::tags::ResolutionUnit;
 
 type OnePage<'a, C> = Page<'a, Cursor<&'a mut Vec<u8>>, C, TiffKindStandard>;
 
@@ -180,6 +183,60 @@ fn what_a_png_cannot_hold_is_left_as_it_is() {
         &[1, 2, 3, 4],
         ExtraSamples::Unspecified,
     ));
+}
+
+#[test]
+fn a_fourth_sample_nobody_named_is_not_taken_for_transparency() {
+    left_as_it_is(&plain::<colortype::RGBA8>((1, 1), &[200, 100, 50, 0]));
+}
+
+#[test]
+fn a_file_with_more_samples_than_its_colors_is_left_as_it_is() {
+    left_as_it_is(&with_alpha::<colortype::RGBA8>(
+        (2, 1),
+        &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        ExtraSamples::UnassociatedAlpha,
+    ));
+}
+
+fn at_resolution(unit: ResolutionUnit, across: u32, down: u32, side: u16) -> Vec<u8> {
+    written::<colortype::Gray8>((2, 1), &[10, 20], Compression::Uncompressed, |page| {
+        page.resolution_unit(unit);
+        page.x_resolution(Rational { n: across, d: 1 });
+        page.y_resolution(Rational { n: down, d: 1 });
+        page.encoder()
+            .write_tag(Tag::Orientation, side)
+            .expect("a side");
+    })
+}
+
+fn size_said_by(png: &[u8]) -> Option<[u32; 2]> {
+    let at = png.windows(4).position(|four| four == b"pHYs")? + 4;
+    let four = |at: usize| u32::from_be_bytes(png[at..at + 4].try_into().expect("four bytes"));
+    assert_eq!(png[at + 8], 1, "in meters");
+    Some([four(at), four(at + 4)])
+}
+
+#[test]
+fn the_size_on_paper_goes_along() {
+    for (unit, across, down, side, expected) in [
+        (ResolutionUnit::Inch, 144, 144, 1, Some([5_669, 5_669])),
+        (ResolutionUnit::Inch, 72, 144, 1, Some([2_835, 5_669])),
+        (ResolutionUnit::Inch, 72, 144, 6, Some([5_669, 2_835])),
+        (ResolutionUnit::Centimeter, 50, 50, 1, Some([5_000, 5_000])),
+        (ResolutionUnit::None, 144, 144, 1, None),
+        (ResolutionUnit::Inch, 0, 0, 1, None),
+    ] {
+        let tiff = at_resolution(unit, across, down, side);
+        let png = png_of(&tiff).expect("a PNG");
+        assert_eq!(size_said_by(&png), expected, "{across}x{down}");
+        assert_eq!(seen(&tiff).as_bytes(), [10, 20]);
+    }
+}
+
+#[test]
+fn the_check_of_a_chunk_is_the_one_a_png_asks_for() {
+    assert_eq!(crc_of(b"IEND"), 0xAE42_6082);
 }
 
 #[test]

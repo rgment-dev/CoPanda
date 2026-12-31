@@ -133,7 +133,10 @@ pub fn making_ms(content: &Content) -> f64 {
         Some(Kind::Text) | None => styled_mb(content),
         _ => 0.0,
     };
-    let drawn = content.image.map_or(0, drawn_bytes) as f64 / MB;
+    let drawn = match content.kind {
+        Some(Kind::Image) => content.image.map_or(0, drawn_bytes) as f64 / MB,
+        _ => 0.0,
+    };
     COPY_MS_PER_MB * copied + WORD_MS_PER_MB * styled + DRAWN_MS_PER_MB * drawn
 }
 
