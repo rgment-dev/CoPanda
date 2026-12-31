@@ -122,6 +122,7 @@ export default function Appearance({
   return (
     <>
       <h1>{t("railLook")}</h1>
+      <p className="sub">{t("lookWhat")}</p>
 
       <div className="look">
         <div className="first">
