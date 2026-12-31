@@ -175,6 +175,44 @@ fn a_double_click_pastes_the_card_under_it_whatever_was_open_and_however_slow() 
     assert!(failed.is_empty(), "{}", failed.join("\n"));
 }
 
+#[test]
+fn a_double_click_pastes_though_the_card_shuts_and_leaves_the_pointer_between_two() {
+    let between = |shut: f32| (shut - GAP / 2.0, 12, 1usize);
+    let below = (SHUT + 60.0, 3, 2usize);
+    let mut failed = Vec::new();
+    for (down, count, target) in (1..=4).map(|n| between(n as f32 * SHUT)).chain([below]) {
+        let bench = bench(count);
+        click(&bench.panel, centre_of(&bench, target), 60);
+        tick(600);
+        let (top, _) = span_of(&bench.cards, open_one(&bench.panel), target);
+        let y = bench.panel.get_list_top() + bench.panel.get_scroll_y() + top + down;
+        let at = LogicalPosition::new(200.0, y);
+        click(&bench.panel, at, 90);
+        tick(200);
+        click(&bench.panel, at, 90);
+        tick(600);
+        let pasted = bench.pasted.borrow().clone();
+        if pasted != [target as i32] {
+            failed.push(format!("{down} px into card {target}: pasted {pasted:?}"));
+        }
+    }
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
+}
+
+#[test]
+fn two_clicks_between_cards_paste_nothing() {
+    let bench = bench(12);
+    let (top, _) = span_of(&bench.cards, None, 2);
+    let y = bench.panel.get_list_top() + top - GAP / 2.0;
+    for _ in 0..2 {
+        click(&bench.panel, LogicalPosition::new(200.0, y), 90);
+        tick(150);
+    }
+    tick(600);
+    assert!(bench.pasted.borrow().is_empty());
+    assert!(bench.moved.borrow().is_empty());
+}
+
 fn the_card_opened_at_the_bottom_ends_up_whole_on_screen() {
     let bench = bench(12);
     let target = 7;
