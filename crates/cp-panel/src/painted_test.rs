@@ -626,6 +626,38 @@ fn the_filters_read_chosen_resting_and_under_the_pointer() {
     );
 }
 
+#[test]
+fn in_glass_the_filters_that_do_not_fit_fade_out_with_nothing_painted_over_them() {
+    let panel = three_days();
+    let many = chips().into_iter().cycle().take(12).collect::<Vec<_>>();
+    panel.set_chips(Rc::new(VecModel::from(many)).into());
+    let covers = |panel: &Panel| {
+        settle();
+        let root = ItemRc::new_root(WindowInner::from_pub(panel.window()).component());
+        let pills: Vec<_> = ElementHandle::find_by_element_type_name(panel, "Pill").collect();
+        let row = place_of(&pills[0]);
+        let mut all = Vec::new();
+        walk(&root, 1.0, End::Last, &mut all);
+        let covers = all
+            .iter()
+            .filter(|one| one.place.size.width == 20.0 && one.place.min_y() == row.min_y())
+            .count();
+        let seen: Vec<_> = pills.iter().map(|pill| pill.computed_opacity()).collect();
+        (covers, seen)
+    };
+    let (covered, seen) = covers(&panel);
+    assert_eq!(covered, 1);
+    assert!(seen.iter().all(|one| *one == 1.0), "{seen:?}");
+    panel.global::<crate::Theme>().set_glass(true);
+    let (covered, seen) = covers(&panel);
+    assert_eq!(covered, 0);
+    assert_eq!(seen[0], 1.0, "{seen:?}");
+    assert!(
+        seen.iter().any(|one| *one > 0.0 && *one < 1.0),
+        "the one cut by the end is faint: {seen:?}"
+    );
+}
+
 fn middle_of(place: LogicalRect) -> slint::LogicalPosition {
     let middle = place.center();
     slint::LogicalPosition::new(middle.x, middle.y)

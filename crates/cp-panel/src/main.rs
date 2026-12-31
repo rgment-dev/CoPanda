@@ -60,6 +60,7 @@ mod spread;
 mod tagging;
 mod tags;
 mod token;
+mod veil;
 mod view;
 mod wave;
 mod ways;

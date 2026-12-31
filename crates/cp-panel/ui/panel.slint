@@ -1128,6 +1128,8 @@ export component Panel inherits Window {
                                             background: Theme.panel-border;
                                         }
                                         pill := Pill {
+                                            property <length> cut: parent.x + self.x + self.width + strip.content-x - strip.width;
+                                            opacity: Theme.glass ? 1 - clamp(self.cut / self.width, 0, 1) : 1;
                                             property <int> asked: root.ways-asked;
                                             changed asked => {
                                                 if (chip.selected && chip.has-ways) {
@@ -1147,7 +1149,7 @@ export component Panel inherits Window {
                                 }
                             }
                         }
-                        if strip.content-width > strip.width
+                        if !Theme.glass && strip.content-width > strip.width
                             && strip.content-x > strip.width - strip.content-width : Rectangle {
                             x: parent.width - 20px;
                             width: 20px;

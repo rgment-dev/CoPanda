@@ -77,6 +77,7 @@ pub fn listen(
                             aim.store(aimed_at(asked.in_front, before, showing), Ordering::Relaxed);
                             ready(panel);
                             place(panel);
+                            crate::veil::fall(panel);
                             if panel.show().is_err() {
                                 return;
                             }
@@ -174,6 +175,7 @@ pub fn watch_signals(ui: slint::Weak<Panel>, dir: std::path::PathBuf, shelf: cra
                     let _ = ui.upgrade_in_event_loop(move |ui| {
                         if show {
                             ready(&ui);
+                            crate::veil::fall(&ui);
                             let _ = ui.show();
                             zoom(&ui);
                             wear(&ui);
