@@ -19,19 +19,6 @@ export struct Inks {
     video: color,
 }
 
-export struct Shades {
-    top: color,
-    low: color,
-    rim-top: color,
-    rim-mid: color,
-    rim-low: color,
-}
-
-struct Sheet {
-    face: brush,
-    rim: brush,
-}
-
 export global Theme {
     in-out property <bool> light: false;
     in-out property <bool> light-ground: light;
@@ -51,40 +38,30 @@ export global Theme {
     in-out property <color> footer;
     in-out property <color> card;
     in-out property <color> card-edge;
-    in-out property <Shades> card-shades;
-    in-out property <Shades> lit-shades;
-    in-out property <Shades> key-shades;
-    out property <Sheet> sheet: lit-from-above(card-shades);
-    out property <Sheet> lit-sheet: lit-from-above(lit-shades);
-    out property <Sheet> key: lit-from-above(key-shades);
-    out property <brush> pill-rim: outlined ? key.rim : sheet.rim;
-    out property <brush> field-rim: outlined ? key-shades.rim-top
-        : @linear-gradient(180deg, key-shades.rim-top 0%, key-shades.rim-low 94%, grip 98%);
-    in-out property <color> under;
+    in-out property <color> menu;
+    in-out property <color> menu-edge;
+    in-out property <color> menu-accent;
+    in-out property <color> lit-edge;
+    in-out property <color> lit-mark;
+    out property <color> pill: contrast ? card : transparent;
+    out property <color> pill-edge: contrast ? field-border : panel-border;
+    out property <color> pill-hover: contrast ? field-hover : card;
+    out property <Inks> pill-ink: contrast ? on-card : on-panel;
+    out property <color> day: contrast ? on-panel.body : on-panel.muted;
     in-out property <bool> outlined;
     in-out property <color> focused-edge;
     out property <color> focused-halo: accent.with-alpha(focused-edge == accent ? 0.2 : 0.1);
     out property <color> window-edge: apple && !light-ground && !outlined ? panel : panel-border;
     out property <length> outline: outlined ? 1px : 0px;
-    public pure function shade-at(shades: Shades, down: float) -> color {
-        return shades.low.mix(shades.top, down);
-    }
-    pure function lit-from-above(shades: Shades) -> Sheet {
-        return {
-            face: shades.top == shades.low ? shades.top
-                : @linear-gradient(180deg, shades.top 0%, shades.low 100%),
-            rim: shades.rim-top == shades.rim-low ? shades.rim-top
-                : @linear-gradient(180deg, shades.rim-top 0%, shades.rim-mid 40%, shades.rim-low 100%),
-        };
-    }
     in-out property <color> row-hover;
     out property <color> field: card;
     in-out property <color> field-border;
     in-out property <color> tile;
-    out property <color> hover: own-ground ? body.with-alpha(0.14) : light ? #1418301F : #333853;
-    out property <color> field-hover: own-ground ? row-hover : light ? #E2E3E6 : hover;
-    out property <color> pressed: own-ground ? body.with-alpha(0.2) : light ? #14183029 : #3A3F66;
+    out property <color> hover: own-ground ? body.with-alpha(0.14) : light ? #1418301F : contrast ? #333853 : #FFFFFF17;
+    out property <color> field-hover: own-ground ? row-hover : light ? #E2E3E6 : contrast ? hover : row-hover;
+    out property <color> pressed: own-ground ? body.with-alpha(0.2) : light ? #14183029 : contrast ? #3A3F66 : #FFFFFF24;
     in-out property <color> grip;
+    out property <color> handle: contrast || outlined ? grip : panel-border;
     out property <color> grip-hover: on-panel.muted;
     out property <color> body: on-card.body;
     out property <color> muted: on-card.muted;
@@ -97,6 +74,7 @@ export global Theme {
     out property <color> alert-back: light-ground ? #FDE9B5 : #46351C;
     out property <color> alert-ink: light-ground ? #7A4E07 : #FCD34D;
     out property <color> scrim: #000000A6;
+    out property <color> sheet-shade: light && !contrast ? #00000033 : scrim;
     out property <color> on-scrim: #FFFFFF;
     out property <length> radius: apple ? 0px : 8px;
     out property <length> radius-card: 12px;
@@ -120,36 +98,50 @@ export global Theme {
     out property <int> fw-mid: contrast ? 600 : 500;
     out property <int> fw-title: contrast ? 700 : 600;
     out property <length> lit-bar: contrast ? 4px : 3px;
-    out property <length> row-thumb: 146px;
-    out property <length> row-plain: apple ? 86px : 90px;
+    out property <length> row-thumb: 148px;
+    out property <length> row-plain: apple ? 88px : 92px;
     out property <length> row-mixed: 60px;
     out property <length> body-json: 59px;
     out property <length> body-link: apple ? 38px : 42px;
     out property <length> body-folder: apple ? 36px : 40px;
     out property <length> body-papers: 40px;
     out property <length> body-media: apple ? 36px : 40px;
-    out property <length> row-json: 112px;
+    out property <length> row-json: 114px;
     out property <length> row-head: apple ? 23px : 24px;
     out property <length> cell: 184px;
     out property <length> spot-cell: 80px;
     out property <length> spot-gap: 6px;
     out property <int> spot-columns: 4;
     out property <int> spot-rows: 3;
-    out property <length> row-found: apple ? 68px : 70px;
-    out property <length> row-frame: 50px;
+    out property <length> row-found: apple ? 70px : 72px;
+    out property <length> row-frame: 52px;
     out property <length> line: apple ? 18px : 20px;
     in-out property <length> width: 480px;
     in-out property <length> height: 620px;
     in-out property <length> wanted-width: 480px;
     in-out property <length> wanted-height: 620px;
     out property <length> row-listed: 32px;
-    out property <length> row-gap: listing ? 2px : 6px;
+    out property <length> card-gap: 8px;
+    out property <length> row-gap: listing ? 2px : card-gap;
     out property <length> drag-start: 6px;
     out property <duration> double-click: 500ms;
     out property <length> double-reach: 10px;
-    out property <duration> appear: 120ms;
+    out property <duration> appear: contrast ? 120ms : 140ms;
+    out property <duration> rise: contrast ? 0ms : appear;
     out property <duration> settle: 150ms;
-    out property <duration> let-go: 90ms;
+    out property <duration> hurry: 120ms;
+    in-out property <bool> hurried;
+    property <bool> at-once: contrast || hurried;
+    out property <duration> let-go: contrast ? 90ms : hurried ? 0ms : 110ms;
+    out property <duration> light-up: at-once ? 0ms : 70ms;
+    out property <duration> warm-up: contrast ? 0ms : 110ms;
+    out property <duration> bar-in: at-once ? 0ms : 140ms;
+    out property <duration> bar-out: at-once ? 0ms : 90ms;
+    out property <duration> sheet-in: contrast ? 0ms : 140ms;
+    out property <duration> sheet-rise: contrast ? 0ms : 200ms;
+    out property <duration> sheet-out: contrast ? 0ms : 110ms;
+    out property <duration> dim: contrast ? 0ms : 150ms;
+    out property <duration> icons: at-once ? 0ms : 110ms;
     out property <length> stir: 3px;
 }
 
@@ -177,19 +169,19 @@ export global Hue {
 
 export global Balloon {
     in-out property <string> dye: "panel";
-    out property <color> paper: root.dye == "panel" ? #242840
+    out property <color> paper: root.dye == "panel" ? Theme.menu
         : root.dye == "indigo" ? #E9E9FB
         : root.dye == "mint" ? #DDF5E8
         : #FDE9B5;
-    out property <color> body: root.dye == "panel" ? #E6E7EB
+    out property <color> body: root.dye == "panel" ? Theme.body
         : root.dye == "indigo" ? #1B1D25
         : root.dye == "mint" ? #12301F
         : #3A2A06;
-    out property <color> hue: root.dye == "panel" ? #A5B4FC
+    out property <color> hue: root.dye == "panel" ? Theme.menu-accent
         : root.dye == "indigo" ? #4F46E5
         : root.dye == "mint" ? #1D7A4A
         : #7A4E07;
-    out property <color> edge: root.dye == "panel" ? #4A5085
+    out property <color> edge: root.dye == "panel" ? (Theme.contrast ? Theme.lit-edge : Theme.menu-edge)
         : root.dye == "indigo" ? #B4B1EC
         : root.dye == "mint" ? #9FDDBC
         : #F5D07A;

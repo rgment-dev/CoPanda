@@ -8,8 +8,9 @@ pub mod look;
 pub mod palette;
 pub mod rules;
 pub mod tag_rules;
+mod tune;
 
-pub use look::{Accent, BubbleColor, BubbleShape, BubbleSize, Density, PanelSize, TextSize};
+pub use look::{Accent, BubbleColor, BubbleShape, BubbleSize, Density, PanelSize, TextSize, Tone};
 
 pub const FILE: &str = "config.toml";
 
@@ -194,6 +195,8 @@ pub struct Config {
     pub font: Option<String>,
     pub code_font: Option<String>,
     #[serde(with = "look::lenient")]
+    pub tone: Tone,
+    #[serde(with = "look::lenient")]
     pub accent: Accent,
     #[serde(with = "look::lenient")]
     pub panel_size: PanelSize,
@@ -319,6 +322,7 @@ impl Default for Config {
             density: Density::default(),
             font: None,
             code_font: None,
+            tone: Tone::default(),
             accent: Accent::default(),
             panel_size: PanelSize::default(),
             high_contrast: false,

@@ -10,6 +10,7 @@ import {
   plainOf,
   TOKENS,
   type Token,
+  tunedOf,
   type Unreadable,
   unreadable,
   withToken,
@@ -74,6 +75,7 @@ export default function Tokens({
 }) {
   const [mode, setMode] = useShownMode(kept.theme);
   const own = ownOf(kept, mode);
+  const shown = tunedOf(kept, mode);
   const plain = plainOf(kept, choices, mode);
   const strong = kept["high-contrast"] ?? false;
   const warnings = unreadable(kept, choices);
@@ -96,14 +98,19 @@ export default function Tokens({
             key={`${mode}-${token}`}
             token={token}
             mode={mode}
-            value={own[token] ?? plain[token]}
-            mine={own[token] !== undefined}
+            value={shown.own[token] ?? plain[token]}
+            chosen={own[token]}
             described={described}
             pick={(said) => put(withToken(kept, mode, token, said))}
           />
         ))}
       </div>
       {strong && <p className="token-note">{t("colorsContrastWins")}</p>}
+      {!strong && (shown.moved || shown.edged) && (
+        <p className="token-note" role="status">
+          {t("colorsTuned")}
+        </p>
+      )}
       {warnings.length > 0 && (
         <ul className="token-warn" role="status">
           {warnings.map((one) => (
@@ -133,17 +140,18 @@ function Pick({
   token,
   mode,
   value,
-  mine,
+  chosen: said,
   described,
   pick,
 }: {
   token: Token;
   mode: Mode;
   value: string;
-  mine: boolean;
+  chosen: string | undefined;
   described?: string;
   pick: (said: string | null) => void;
 }) {
+  const mine = said !== undefined;
   const field = useRef<HTMLInputElement>(null);
   const latest = useRef(pick);
   latest.current = pick;
@@ -175,9 +183,10 @@ function Pick({
   // a colour saved elsewhere shows here, but never under one being chosen in the dialog
   useEffect(() => {
     const input = field.current;
-    if (!input || drafting.current || document.activeElement === input) return;
+    if (!input || drafting.current) return;
+    if (document.activeElement === input && input.value.toUpperCase() !== said) return;
     input.value = value.toLowerCase();
-  }, [value]);
+  }, [value, said]);
   const cleared = useRef(false);
   // after the value above: a focused field would keep the colour that was just cleared
   useEffect(() => {

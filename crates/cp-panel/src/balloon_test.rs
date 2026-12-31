@@ -1093,3 +1093,307 @@ fn a_bubble_put_away_closes_its_window_once_the_loop_turns() {
     after(1);
     assert!(!bubble.window().is_visible());
 }
+
+use cp_config::look::{Accent, Colors, READABLE, Tokens, Tone, contrast, mix};
+use cp_config::{BubbleColor, Theme};
+
+const FIXED: [(BubbleColor, [u32; 4]); 3] = [
+    (BubbleColor::Note, [0xFDE9B5, 0x3A2A06, 0x7A4E07, 0xF5D07A]),
+    (
+        BubbleColor::Indigo,
+        [0xE9E9FB, 0x1B1D25, 0x4F46E5, 0xB4B1EC],
+    ),
+    (BubbleColor::Mint, [0xDDF5E8, 0x12301F, 0x1D7A4A, 0x9FDDBC]),
+];
+
+#[derive(Debug, Clone, Copy)]
+struct Wear {
+    tone: Tone,
+    light: bool,
+    accent: Accent,
+    contrast: bool,
+    own: Tokens,
+}
+
+fn plain(tone: Tone, light: bool) -> Wear {
+    Wear {
+        tone,
+        light,
+        accent: Accent::Indigo,
+        contrast: false,
+        own: Tokens::default(),
+    }
+}
+
+fn every_wear() -> Vec<Wear> {
+    let card = Tokens {
+        card: Some(0x405060),
+        ..Tokens::default()
+    };
+    let background = Tokens {
+        background: Some(0x101010),
+        ..Tokens::default()
+    };
+    let one_surface = Tokens {
+        background: Some(0xFFFFFF),
+        card: Some(0xFFFFFF),
+        ..Tokens::default()
+    };
+    let mut all = Vec::new();
+    for tone in Tone::ALL {
+        for light in [true, false] {
+            for accent in Accent::ALL {
+                for own in [Tokens::default(), card, background, one_surface] {
+                    for contrast in [false, true] {
+                        all.push(Wear {
+                            tone,
+                            light,
+                            accent,
+                            contrast,
+                            own,
+                        });
+                    }
+                }
+            }
+        }
+    }
+    all
+}
+
+fn kept_wearing(wear: Wear, color: BubbleColor) -> crate::kept::Kept {
+    let mut kept = kept();
+    kept.theme = if wear.light {
+        Theme::Light
+    } else {
+        Theme::Dark
+    };
+    kept.look.tone = wear.tone;
+    kept.look.accent = wear.accent;
+    kept.look.contrast = wear.contrast;
+    kept.look.own_contrast = wear.contrast;
+    kept.look.colors = Colors {
+        light: wear.own,
+        dark: wear.own,
+    };
+    kept.look.bubble.color = color;
+    kept
+}
+
+fn rgb(color: slint::Color) -> u32 {
+    u32::from(color.red()) << 16 | u32::from(color.green()) << 8 | u32::from(color.blue())
+}
+
+fn inks_of(balloon: &Balloon) -> [u32; 4] {
+    let bubble = balloon.window.get().expect("a bubble");
+    let said = bubble.global::<crate::Balloon>();
+    [
+        said.get_paper(),
+        said.get_body(),
+        said.get_hue(),
+        said.get_edge(),
+    ]
+    .map(rgb)
+}
+
+fn dressed_in(balloon: &Balloon, panel: &Panel, wear: Wear, color: BubbleColor) -> [u32; 4] {
+    let kept = kept_wearing(wear, color);
+    balloon.show(panel, 7, &long_text(), kept.look.bubble, kept);
+    inks_of(balloon)
+}
+
+fn of_the_palette(paper: u32, body: u32, accent: u32) -> [u32; 4] {
+    [paper, body, accent, mix(accent, paper, 0.22)]
+}
+
+#[test]
+fn the_panel_bubble_takes_its_paper_inks_and_edge_from_the_palette_that_is_worn() {
+    let panel = panel_with(&[7]);
+    let balloon = Balloon::default();
+    let teal = |wear| Wear {
+        accent: Accent::Teal,
+        ..wear
+    };
+    let own = Wear {
+        own: Tokens {
+            card: Some(0xFAF3E0),
+            accent: Some(0x9A4A08),
+            border: Some(0xC8B68C),
+            text: Some(0x202020),
+            ..Tokens::default()
+        },
+        ..plain(Tone::Slate, true)
+    };
+    let only_a_background = Wear {
+        own: Tokens {
+            background: Some(0x101010),
+            ..Tokens::default()
+        },
+        ..plain(Tone::Violet, true)
+    };
+    let mut cases = vec![
+        (
+            plain(Tone::Violet, true),
+            of_the_palette(0xFFFFFF, 0x1E1C33, 0x5B4BDB),
+        ),
+        (
+            plain(Tone::Violet, false),
+            of_the_palette(0x1D1A31, 0xE7E5F7, 0xA5A1FF),
+        ),
+        (
+            plain(Tone::Slate, true),
+            of_the_palette(0xFFFFFF, 0x1B1D27, 0x4F46E5),
+        ),
+        (
+            plain(Tone::Slate, false),
+            of_the_palette(0x1A1E2E, 0xF1F2F6, 0xA5B4FC),
+        ),
+        (
+            teal(plain(Tone::Violet, true)),
+            of_the_palette(0xFFFFFF, 0x1E1C33, 0x0F766E),
+        ),
+        (
+            teal(plain(Tone::Slate, false)),
+            of_the_palette(0x1A1E2E, 0xF1F2F6, 0x5EEAD4),
+        ),
+        (own, [0xFAF3E0, 0x202020, 0x9A4A08, 0xC8B68C]),
+        (
+            only_a_background,
+            of_the_palette(0xEAEAEA, 0x1E1C33, 0x5B4BDB),
+        ),
+    ];
+    for tone in Tone::ALL {
+        for (light, inks) in [
+            (true, [0xFFFFFF, 0x15171E, 0x4F46E5, 0x4F46E5]),
+            (false, [0x1F2437, 0xF4F5F7, 0xA5B4FC, 0xA5B4FC]),
+        ] {
+            for tokens in [Tokens::default(), own.own] {
+                let strong = Wear {
+                    contrast: true,
+                    own: tokens,
+                    ..plain(tone, light)
+                };
+                cases.push((strong, inks));
+            }
+        }
+    }
+    for (wear, inks) in cases {
+        assert_eq!(
+            dressed_in(&balloon, &panel, wear, BubbleColor::Panel),
+            inks,
+            "{wear:?}"
+        );
+    }
+}
+
+#[test]
+fn the_note_indigo_and_mint_bubbles_keep_their_colours_whatever_is_worn() {
+    let panel = panel_with(&[7]);
+    let balloon = Balloon::default();
+    for wear in every_wear() {
+        for (color, inks) in FIXED {
+            assert_eq!(
+                dressed_in(&balloon, &panel, wear, color),
+                inks,
+                "{color:?} {wear:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn every_bubble_reads_and_stands_out_from_the_panel_and_its_cards() {
+    let panel = panel_with(&[7]);
+    let balloon = Balloon::default();
+    let mut faint = Vec::new();
+    for wear in every_wear() {
+        for color in [
+            BubbleColor::Panel,
+            BubbleColor::Note,
+            BubbleColor::Indigo,
+            BubbleColor::Mint,
+        ] {
+            let [paper, body, hue, edge] = dressed_in(&balloon, &panel, wear, color);
+            for (what, ink) in [("text", body), ("label", hue)] {
+                let ratio = contrast(ink, paper);
+                if ratio < READABLE {
+                    faint.push(format!("{color:?} {what} {ratio:.2} {wear:?}"));
+                }
+            }
+            let theme = balloon
+                .window
+                .get()
+                .expect("a bubble")
+                .global::<crate::Theme>();
+            for (what, ground) in [("panel", theme.get_panel()), ("card", theme.get_card())] {
+                let ground = rgb(ground);
+                if paper == ground && contrast(edge, ground) < 1.2 {
+                    faint.push(format!("{color:?} lost on the {what} {wear:?}"));
+                }
+            }
+        }
+    }
+    assert!(faint.is_empty(), "{}", faint.join("\n"));
+}
+
+#[test]
+fn a_bubble_already_made_changes_its_colours_when_dressed_in_the_other_theme() {
+    let panel = panel_with(&[7]);
+    let balloon = Balloon::default();
+    let violet = dressed_in(
+        &balloon,
+        &panel,
+        plain(Tone::Violet, false),
+        BubbleColor::Panel,
+    );
+    let made = balloon.window.get().expect("a bubble").as_weak();
+    let slate = dressed_in(
+        &balloon,
+        &panel,
+        plain(Tone::Slate, false),
+        BubbleColor::Panel,
+    );
+    assert!(made.upgrade().is_some());
+    assert_ne!(violet, slate);
+    assert_eq!(slate, of_the_palette(0x1A1E2E, 0xF1F2F6, 0xA5B4FC));
+}
+
+#[test]
+fn a_bubble_on_show_takes_the_contrast_colours_once_the_panel_settles_again() {
+    let strong = [0xFFFFFF, 0x15171E, 0x4F46E5, 0x4F46E5];
+    let cases = std::iter::once((
+        BubbleColor::Panel,
+        of_the_palette(0xFFFFFF, 0x1E1C33, 0x5B4BDB),
+        strong,
+    ))
+    .chain(FIXED.map(|(color, inks)| (color, inks, inks)));
+    for (color, before, after_it) in cases {
+        let (panel, store, id) = one_long_card();
+        let balloon = Rc::new(Balloon::default());
+        let shelf = Rc::new(std::cell::RefCell::new(kept_wearing(
+            plain(Tone::Violet, true),
+            color,
+        )));
+        let (weak, held, worn) = (panel.as_weak(), balloon.clone(), shelf.clone());
+        let store = Rc::new(store);
+        panel.on_settled(move || {
+            let Some(ui) = weak.upgrade() else {
+                return;
+            };
+            let (again, store, worn) = (held.clone(), store.clone(), worn.clone());
+            held.settled(&ui, move |ui| {
+                bubble_up(ui, &again, worn.borrow().clone(), &store, 1);
+            });
+        });
+        panel.invoke_settled();
+        after(1_000);
+        assert_eq!(balloon.showing(), Some(id), "{color:?}");
+        assert_eq!(inks_of(&balloon), before, "{color:?}");
+
+        let raised = shelf.borrow().clone().following(true);
+        shelf.replace(raised);
+        panel.invoke_settled();
+        after(1_000);
+        assert_eq!(balloon.showing(), Some(id), "{color:?}");
+        assert_eq!(inks_of(&balloon), after_it, "{color:?}");
+    }
+}

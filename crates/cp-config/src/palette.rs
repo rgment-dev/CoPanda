@@ -1,9 +1,9 @@
-use crate::look::{
-    Accent, Colors, LIGHT_SURFACE, READABLE, Surface, contrast, mix, reads_light, surface,
-};
+use crate::look::{Accent, Colors, READABLE, Surface, Tone, contrast, mix, reads_light, surface};
+use crate::tune::{TOLD, Tuned, tuned};
 
 pub const HUES: usize = 14;
 const SEEN: f64 = 3.0;
+const APART: f64 = 1.2;
 const STEP: f32 = 0.05;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -30,10 +30,11 @@ pub struct Palette {
     pub grip: u32,
     pub selected: u32,
     pub selected_edge: u32,
-    pub sheet: Sheet,
-    pub lit: Sheet,
-    pub key: Sheet,
-    pub under: u32,
+    pub lit_edge: u32,
+    pub lit_mark: u32,
+    pub menu: u32,
+    pub menu_edge: u32,
+    pub menu_accent: u32,
     pub outlined: bool,
     pub focused_edge: u32,
     pub placeholder: u32,
@@ -45,172 +46,164 @@ pub struct Palette {
     pub own_card: bool,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Sheet {
-    pub top: u32,
-    pub low: u32,
-    pub rim: [u32; 3],
-}
-
-impl Sheet {
-    fn flat(ground: u32, edge: u32) -> Self {
-        Self {
-            top: ground,
-            low: ground,
-            rim: [edge; 3],
-        }
-    }
-
-    fn outlined(self, edge: Option<u32>) -> Self {
-        Self {
-            rim: edge.map_or(self.rim, |edge| [edge; 3]),
-            ..self
-        }
-    }
-
-    fn read_as(self, card: u32) -> Self {
-        let ink = if reads_light(card) {
-            0x000000
-        } else {
-            0xFFFFFF
-        };
-        let held = |shade| {
-            if contrast(ink, shade) < READABLE {
-                card
-            } else {
-                shade
-            }
-        };
-        Self {
-            top: held(self.top),
-            low: held(self.low),
-            ..self
-        }
-    }
-
-    fn of_a_card(card: u32) -> Self {
-        let rim = |ink: u32, weights: [f32; 3]| weights.map(|weight| mix(card, ink, weight));
-        if reads_light(card) {
-            Self {
-                rim: rim(LIGHT_SURFACE.text, [0.94, 0.9, 0.85]),
-                ..Self::flat(card, card)
-            }
-        } else {
-            Self {
-                top: mix(card, 0xFFFFFF, 0.985),
-                low: mix(card, 0x000000, 0.97),
-                rim: rim(0xFFFFFF, [0.94, 0.977, 0.995]),
-            }
-        }
-    }
-
-    fn key_of_a_card(card: u32) -> Self {
-        let toward = |ink: u32, weight| mix(card, ink, weight);
-        if reads_light(card) {
-            let ink = LIGHT_SURFACE.text;
-            Self {
-                top: card,
-                low: toward(ink, 0.95),
-                rim: [toward(ink, 0.86), toward(ink, 0.8), toward(ink, 0.74)],
-            }
-        } else {
-            let ink = 0xFFFFFF;
-            Self {
-                top: toward(ink, 0.945),
-                low: toward(ink, 0.96),
-                rim: [toward(ink, 0.87), toward(ink, 0.9), toward(ink, 0.93)],
-            }
-        }
-    }
-
-    fn lit(selected: u32, accent: u32) -> Self {
-        if reads_light(selected) {
-            let rim = |weight| mix(accent, 0xFFFFFF, weight);
-            Self {
-                top: mix(0xFFFFFF, selected, 0.38),
-                low: selected,
-                rim: [rim(0.22), rim(0.31), rim(0.4)],
-            }
-        } else {
-            let rim = |weight| mix(accent, selected, weight);
-            Self {
-                top: mix(accent, selected, 0.05),
-                low: selected,
-                rim: [rim(0.27), rim(0.18), rim(0.08)],
-            }
-        }
-    }
-}
-
-const LIGHT_SHEET: Sheet = Sheet {
-    top: 0xFFFFFF,
-    low: 0xFFFFFF,
-    rim: [0xF0F1F6, 0xE6E8F0, 0xD8DBE7],
-};
-
-const DARK_SHEET: Sheet = Sheet {
-    top: 0x22273B,
-    low: 0x1E2335,
-    rim: [0x2B3145, 0x24293D, 0x202538],
-};
-
-const LIGHT_KEY: Sheet = Sheet {
-    top: 0xFFFFFF,
-    low: 0xF3F4F9,
-    rim: [0xDFE2EC, 0xD1D5E1, 0xC3C7D6],
-};
-
-const DARK_KEY: Sheet = Sheet {
-    top: 0x2B3047,
-    low: 0x272C42,
-    rim: [0x3A4058, 0x343A51, 0x2E3349],
-};
-
-fn under(panel: u32) -> u32 {
-    if reads_light(panel) {
-        mix(0x262C5C, panel, 0.07)
-    } else {
-        mix(0x000000, panel, 0.42)
-    }
-}
-
 #[derive(Clone, Copy)]
 enum Ink {
     Kept(u32),
     Lifted(u32),
 }
 
-struct Standard {
-    footer: u32,
-    card_edge: u32,
-    hover: u32,
-    field_border: u32,
-    tile: u32,
-    grip: u32,
-    muted: u32,
-    placeholder: u32,
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Ground {
+    pub background: u32,
+    pub text: u32,
+    pub card: u32,
+    pub border: u32,
+    pub accent: u32,
+    pub selected: u32,
+    pub hover: u32,
+    pub field_border: u32,
+    pub tile: u32,
+    pub menu: u32,
+    pub grip: u32,
+    pub muted: u32,
 }
 
-const LIGHT: Standard = Standard {
-    footer: 0xE5E7EE,
-    card_edge: 0xE0E2EC,
+pub const VIOLET_LIGHT: Ground = Ground {
+    background: 0xFFFFFF,
+    text: 0x1E1C33,
+    card: 0xF4F4FC,
+    border: 0xDEDEEC,
+    accent: 0x5B4BDB,
+    selected: 0xE4E4FC,
+    hover: 0xECECFA,
+    field_border: 0xCFCFE2,
+    tile: 0xEAEAF6,
+    menu: 0xFFFFFF,
+    grip: 0x7F7EA3,
+    muted: 0x5E5D7A,
+};
+
+pub const VIOLET_DARK: Ground = Ground {
+    background: 0x181628,
+    text: 0xE7E5F7,
+    card: 0x211E37,
+    border: 0x2F2B4C,
+    accent: 0xA5A1FF,
+    selected: 0x2A2650,
+    hover: 0x262240,
+    field_border: 0x3F3A63,
+    tile: 0x181628,
+    menu: 0x1D1A31,
+    grip: 0x716BA0,
+    muted: 0x9D99C0,
+};
+
+pub const SLATE_LIGHT: Ground = Ground {
+    background: 0xEEEFF4,
+    text: 0x1B1D27,
+    card: 0xFFFFFF,
+    border: 0xD5D8E5,
+    accent: 0x4F46E5,
+    selected: 0xE5EBFF,
     hover: 0xF5F6FA,
     field_border: 0xC9CCDB,
     tile: 0xF1F2F7,
+    menu: 0xFFFFFF,
     grip: 0x7C7E98,
-    muted: 0x4F515E,
-    placeholder: 0x666876,
+    muted: 0x5C5F6E,
 };
 
-const DARK: Standard = Standard {
-    footer: 0x0D101A,
-    card_edge: 0x31364D,
-    hover: 0x272C42,
+pub const SLATE_DARK: Ground = Ground {
+    background: 0x131622,
+    text: 0xF1F2F6,
+    card: 0x1B2031,
+    border: 0x2B3047,
+    accent: 0xA5B4FC,
+    selected: 0x272C4E,
+    hover: 0x20263A,
     field_border: 0x3A4058,
     tile: 0x191D2C,
+    menu: 0x1A1E2E,
     grip: 0x6E7391,
-    muted: 0xB0B2C1,
-    placeholder: 0xA0A2B2,
+    muted: 0x9A9DB0,
+};
+
+#[must_use]
+pub fn ground(tone: Tone, light: bool) -> Ground {
+    match (tone, light) {
+        (Tone::Violet, true) => VIOLET_LIGHT,
+        (Tone::Violet, false) => VIOLET_DARK,
+        (Tone::Slate, true) => SLATE_LIGHT,
+        (Tone::Slate, false) => SLATE_DARK,
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Tint {
+    pub accent: u32,
+    pub selected: u32,
+}
+
+#[must_use]
+pub fn tint(tone: Tone, accent: Accent, light: bool) -> Tint {
+    let ground = ground(tone, light);
+    if accent == Accent::Indigo {
+        return Tint {
+            accent: ground.accent,
+            selected: ground.selected,
+        };
+    }
+    let swatch = accent.swatch(light);
+    Tint {
+        accent: swatch.accent,
+        selected: if light {
+            swatch.lit
+        } else {
+            mix(swatch.lit, ground.card, 0.65)
+        },
+    }
+}
+
+struct Strong {
+    border: u32,
+    card_edge: u32,
+    field_border: u32,
+    text: u32,
+    title: u32,
+    muted: u32,
+    placeholder: u32,
+    footer: u32,
+    hover: u32,
+    tile: u32,
+    grip: u32,
+}
+
+const LIGHT: Strong = Strong {
+    border: 0xB7BACB,
+    card_edge: 0xC6C9D8,
+    field_border: 0xA7ABBE,
+    text: 0x15171E,
+    title: 0x1B1D25,
+    muted: 0x464955,
+    placeholder: 0x5E6170,
+    footer: 0xE5E7EE,
+    hover: 0xF5F6FA,
+    tile: 0xF1F2F7,
+    grip: 0x7C7E98,
+};
+
+const DARK: Strong = Strong {
+    border: 0x3B405A,
+    card_edge: 0x3C4161,
+    field_border: 0x484D6D,
+    text: 0xF4F5F7,
+    title: 0xF4F5F7,
+    muted: 0xBABCC9,
+    placeholder: 0xAEB0BE,
+    footer: 0x0D101A,
+    hover: 0x272C42,
+    tile: 0x191D2C,
+    grip: 0x6E7391,
 };
 
 const LIGHT_DANGER: u32 = 0xC0392B;
@@ -252,6 +245,16 @@ pub fn legible(ink: u32, grounds: &[u32], least: f64) -> u32 {
     said
 }
 
+fn told_from(chosen: Option<u32>, factory: [u32; 3]) -> u32 {
+    chosen
+        .and_then(|one| {
+            factory
+                .into_iter()
+                .find(|other| contrast(one, *other) >= TOLD)
+        })
+        .unwrap_or(factory[0])
+}
+
 fn beside(ground: u32, ink: u32, weight: f32) -> u32 {
     let near = mix(ground, ink, weight);
     let pole = pole(&[ground]);
@@ -284,42 +287,34 @@ fn inks(body: u32, muted: u32, accent: Ink, grounds: &[u32]) -> Inks {
 
 fn strong(accent: Accent, light: bool) -> Palette {
     let base = if light { LIGHT } else { DARK };
-    let ground = surface(light);
+    let Surface { background, card } = surface(light);
     let worn = accent.swatch(light);
-    let (panel_border, card_edge, field_border, body, title, muted, placeholder) = if light {
-        (
-            0xB7BACB, 0xC6C9D8, 0xA7ABBE, 0x15171E, 0x1B1D25, 0x464955, 0x5E6170,
-        )
-    } else {
-        (
-            0x3B405A, 0x3C4161, 0x484D6D, 0xF4F5F7, 0xF4F5F7, 0xBABCC9, 0xAEB0BE,
-        )
-    };
-    let on = |body: u32, grounds: &[u32]| inks(body, muted, Ink::Lifted(worn.accent), grounds);
+    let on = |body: u32, grounds: &[u32]| inks(body, base.muted, Ink::Lifted(worn.accent), grounds);
     Palette {
         accent: worn.accent,
-        on_accent: legible(ground.background, &[worn.accent], READABLE),
-        panel: ground.background,
-        panel_border,
+        on_accent: legible(background, &[worn.accent], READABLE),
+        panel: background,
+        panel_border: base.border,
         footer: base.footer,
-        card: ground.card,
-        card_edge,
+        card,
+        card_edge: base.card_edge,
         hover: base.hover,
-        field_border,
+        field_border: base.field_border,
         tile: base.tile,
         grip: base.grip,
         selected: worn.selected,
         selected_edge: worn.edge,
-        sheet: Sheet::flat(ground.card, card_edge),
-        lit: Sheet::flat(worn.selected, worn.accent),
-        key: Sheet::flat(ground.card, field_border),
-        under: ground.background,
+        lit_edge: worn.accent,
+        lit_mark: worn.accent,
+        menu: card,
+        menu_edge: worn.edge,
+        menu_accent: legible(worn.accent, &[card], READABLE),
         outlined: true,
         focused_edge: worn.accent,
-        placeholder,
-        on_panel: on(title, &[ground.background, base.footer]),
-        on_card: on(body, &[ground.card, base.tile, base.hover]),
-        on_lit: on(body, &[worn.selected]),
+        placeholder: base.placeholder,
+        on_panel: on(base.title, &[background, base.footer]),
+        on_card: on(base.text, &[card, base.tile, base.hover]),
+        on_lit: on(base.text, &[worn.selected]),
         light_ground: light,
         own_ground: false,
         own_card: false,
@@ -327,95 +322,95 @@ fn strong(accent: Accent, light: bool) -> Palette {
 }
 
 #[must_use]
-pub fn palette(accent: Accent, colors: &Colors, light: bool, contrast: bool) -> Palette {
+pub fn palette(
+    tone: Tone,
+    accent: Accent,
+    colors: &Colors,
+    light: bool,
+    contrast: bool,
+) -> Palette {
     if contrast {
         return strong(accent, light);
     }
-    let base = if light { LIGHT } else { DARK };
-    let Surface {
-        background,
-        text,
-        card,
-        border,
-    } = surface(light);
-    let own = colors.of(light);
-    let preset = accent.swatch(light);
+    let base = ground(tone, light);
+    let chosen = *colors.of(light);
+    let Tuned { tokens: own, moved } = tuned(chosen, light, &base);
+    let kept_text = own.text.filter(|_| !moved);
+    let preset = tint(tone, accent, light);
     let plain = accent == Accent::Indigo && own.accent.is_none();
     let accent = own.accent.unwrap_or(preset.accent);
-    let panel = own.background.unwrap_or(background);
+    let panel = own
+        .background
+        .unwrap_or_else(|| told_from(own.card, [base.background, base.card, base.tile]));
     let own_ink = own.text.is_some() || own.card.is_some();
-    let card = own.card.unwrap_or(card);
-    let body = own.text.unwrap_or_else(|| legible(text, &[card], READABLE));
+    let card = own.card.unwrap_or(base.card);
+    let body =
+        kept_text.unwrap_or_else(|| legible(own.text.unwrap_or(base.text), &[card], READABLE));
     let light_ground = reads_light(card);
 
-    let (hover, tile, card_edge) = if own.card.is_some() {
+    let (hover, tile, menu) = if own.card.is_some() {
         let near = beside(card, body, 0.93);
-        (near, near, mix(card, body, 0.88))
+        (near, near, card)
     } else {
-        (base.hover, base.tile, base.card_edge)
+        (base.hover, base.tile, base.menu)
     };
-    let (sheet, key) = match own.card {
-        Some(card) => (
-            Sheet::of_a_card(card).read_as(card),
-            Sheet::key_of_a_card(card).read_as(card),
-        ),
-        None if light => (LIGHT_SHEET, LIGHT_KEY),
-        None => (DARK_SHEET, DARK_KEY),
-    };
-    let on_card = [card, sheet.top, sheet.low, key.top, key.low, tile, hover];
-    let body = own
-        .text
-        .unwrap_or_else(|| legible(body, &on_card, READABLE));
+    let on_card = [card, tile, hover, menu];
+    let body = kept_text.unwrap_or_else(|| legible(body, &on_card, READABLE));
     let selected = own.highlight.unwrap_or_else(|| {
         if own.card.is_none() && own.accent.is_none() {
-            preset.lit
+            preset.selected
         } else {
             mix(accent, card, if light_ground { 0.12 } else { 0.16 })
         }
     });
-    let selected_edge = if own.accent.is_some() || own.card.is_some() {
-        mix(accent, card, if light_ground { 0.4 } else { 0.35 })
-    } else {
-        preset.edge
-    };
+    let on_lit = [selected];
 
-    let lit = Sheet::lit(selected, accent)
-        .read_as(selected)
-        .outlined(own.border);
-    let on_lit = [selected, lit.top];
-
-    let title = legible(own.text.unwrap_or(text), &[panel], READABLE);
-    let (footer, panel_border) = if own.background.is_some() {
-        (beside(panel, title, 0.95), mix(panel, title, 0.8))
-    } else {
-        (base.footer, border)
-    };
-    let title = legible(title, &[panel, footer], READABLE);
+    let title = legible(own.text.unwrap_or(base.text), &[panel], READABLE);
+    let panel_border = own.border.unwrap_or_else(|| {
+        if own.background.is_some() {
+            mix(panel, title, 0.8)
+        } else {
+            base.border
+        }
+    });
     let panel_muted = if own.text.is_some() || own.background.is_some() {
         mix(title, panel, 0.75)
     } else {
         base.muted
     };
-    let (muted, placeholder) = if own_ink {
-        (mix(body, card, 0.75), mix(body, card, 0.65))
+    let muted = if own_ink {
+        mix(body, card, 0.75)
     } else {
-        (base.muted, base.placeholder)
+        base.muted
     };
-    let field_border = if own.card.is_some() || own.background.is_some() {
-        mix(card, body, 0.78)
-    } else {
-        base.field_border
-    };
-    let grip = if plain && own.background.is_none() {
+    let field_border = own.border.unwrap_or_else(|| {
+        if own.card.is_some() || own.background.is_some() {
+            mix(card, body, 0.78)
+        } else {
+            base.field_border
+        }
+    });
+    let card_edge = own.border.unwrap_or_else(|| {
+        if own.card.is_some() {
+            mix(card, body, 0.88)
+        } else {
+            base.border
+        }
+    });
+    let grip = if plain && panel == base.background {
         base.grip
     } else {
         legible(mix(accent, panel, 0.5), &[panel], SEEN)
     };
-    let card_edge = own.border.unwrap_or(card_edge);
-    let card_accent = own.accent.map_or(Ink::Lifted(accent), Ink::Kept);
-    let (lit_body, lit_accent) = if own.highlight.is_some() {
+    let selected_edge = mix(accent, selected, 0.45);
+    let menu_accent = legible(accent, &[menu], READABLE);
+    let card_accent = own
+        .accent
+        .filter(|_| !moved)
+        .map_or(Ink::Lifted(accent), Ink::Kept);
+    let (lit_body, lit_accent) = if chosen.highlight.is_some() {
         (
-            own.text.unwrap_or_else(|| legible(body, &on_lit, READABLE)),
+            kept_text.unwrap_or_else(|| legible(body, &on_lit, READABLE)),
             card_accent,
         )
     } else {
@@ -425,28 +420,31 @@ pub fn palette(accent: Accent, colors: &Colors, light: bool, contrast: bool) -> 
         accent,
         on_accent: legible(panel, &[accent], READABLE),
         panel,
-        panel_border: own.border.unwrap_or(panel_border),
-        footer,
+        panel_border,
+        footer: panel,
         card,
         card_edge,
         hover,
-        field_border: own.border.unwrap_or(field_border),
+        field_border,
         tile,
         grip,
         selected,
         selected_edge,
-        sheet: sheet.outlined(own.border),
-        lit,
-        key: key.outlined(own.border),
-        under: under(panel),
-        outlined: own.border.is_some(),
-        focused_edge: if reads_light(card) {
-            accent
-        } else {
-            legible(mix(accent, card, 0.56), &[card], SEEN)
+        lit_edge: match own.border {
+            Some(edge) if own.border != chosen.border => legible(edge, &on_lit, APART),
+            Some(edge) => edge,
+            None => mix(legible(accent, &on_lit, READABLE), selected, 0.45),
         },
-        placeholder: legible(placeholder, &[card, sheet.top, tile], READABLE),
-        on_panel: inks(title, panel_muted, Ink::Lifted(accent), &[panel, footer]),
+        lit_mark: legible(accent, &on_lit, SEEN),
+        menu,
+        menu_edge: own
+            .border
+            .unwrap_or_else(|| legible(mix(menu_accent, menu, 0.22), &[menu], APART)),
+        menu_accent,
+        outlined: own.border.is_some(),
+        focused_edge: legible(mix(accent, card, 0.5), &[card], SEEN),
+        placeholder: legible(muted, &[card, tile, menu], READABLE),
+        on_panel: inks(title, panel_muted, Ink::Lifted(accent), &[panel]),
         on_card: inks(body, muted, card_accent, &on_card),
         on_lit: inks(lit_body, muted, lit_accent, &on_lit),
         light_ground,

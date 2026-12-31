@@ -1,0 +1,31 @@
+import { Theme } from "theme.slint";
+
+export component EdgeBar inherits Rectangle {
+    in property <bool> on;
+    in property <length> corner: Theme.radius-card;
+    in property <length> inset-x;
+    in property <length> inset-y;
+    in property <length> strong-width: Theme.lit-bar;
+    property <float> grown: root.on ? 1 : 0;
+    animate grown { duration: root.on ? Theme.bar-in : Theme.bar-out; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+    x: 0px;
+    y: 0px;
+    width: root.corner;
+    border-top-left-radius: root.corner;
+    border-bottom-left-radius: root.corner;
+    clip: root.grown > 0 && !Theme.contrast;
+    if root.grown > 0 && !Theme.contrast : Rectangle {
+        x: 0px;
+        width: Theme.lit-bar;
+        height: parent.height * root.grown;
+        background: Theme.lit-mark;
+    }
+    if root.on && Theme.contrast : Rectangle {
+        x: root.inset-x;
+        y: root.inset-y;
+        width: root.strong-width;
+        height: parent.height - 2 * root.inset-y;
+        border-radius: self.width / 2;
+        background: Theme.lit-mark;
+    }
+}

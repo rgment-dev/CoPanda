@@ -10,9 +10,9 @@ export component GroupHead inherits Rectangle {
         spacing: 7px;
         Text {
             text: root.said;
-            color: Theme.on-panel.body;
+            color: Theme.day;
             font-size: Theme.fs-meta;
-            font-weight: Theme.fw-title;
+            font-weight: Theme.contrast ? Theme.fw-title : Theme.fw-mid;
             vertical-alignment: center;
         }
         Rectangle { horizontal-stretch: 1; }

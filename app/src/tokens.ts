@@ -1,4 +1,5 @@
-import type { Choices, Kept, Paint } from "./core";
+import type { Accents, Choices, Kept, Paint } from "./core";
+import { TOLD, type Tuned, tuned } from "./tune";
 
 export const TOKENS = ["accent", "background", "text", "card", "border", "highlight"] as const;
 
@@ -14,15 +15,13 @@ export const MODES: Mode[] = ["light", "dark"];
 
 export const READABLE = 4.5;
 const SEEN = 3;
+const APART = 1.2;
 
 type Inks = { text: string; muted: string; hueText: string; hueCode: string };
-
-export type Sheet = { top: string; low: string; rim: [string, string, string] };
 
 export type Painted = Inks & {
   accent: string;
   background: string;
-  title: string;
   card: string;
   tile: string;
   border: string;
@@ -30,10 +29,14 @@ export type Painted = Inks & {
   placeholder: string;
   highlight: string;
   cardAccent: string;
-  sheet: Sheet;
-  litSheet: Sheet;
-  under: string;
   focusedEdge: string;
+  litEdge: string;
+  litMark: string;
+  menu: string;
+  menuEdge: string;
+  menuAccent: string;
+  rim: string | null;
+  panel: Inks;
   lit: Inks & { accent: string };
 };
 
@@ -49,41 +52,118 @@ export function readsLight(color: string): boolean {
 const BLACK = "#000000";
 const WHITE = "#FFFFFF";
 
-const PLAIN_ACCENT = {
-  light: "#4F46E5",
-  dark: "#A5B4FC",
-  lightSelected: "#E5EBFF",
-  darkSelected: "#2C3364",
-};
+type Shade = keyof Accents;
 
-const PLAIN_GROUND = {
-  light: { background: "#EEEFF4", text: "#1B1D27", card: "#FFFFFF", border: "#D0D4E2" },
-  dark: { background: "#131622", text: "#F1F2F6", card: "#1F2437", border: "#2B3047" },
-};
+type Plain = Record<
+  | "accent"
+  | "selected"
+  | "background"
+  | "text"
+  | "card"
+  | "border"
+  | "hover"
+  | "fieldBorder"
+  | "tile"
+  | "menu"
+  | "muted"
+  | "placeholder",
+  string
+>;
 
-const PLAIN_QUIET = {
-  light: {
-    footer: "#E5E7EE",
-    hover: "#F5F6FA",
-    fieldBorder: "#C9CCDB",
-    tile: "#F1F2F7",
-    muted: "#4F515E",
-    placeholder: "#666876",
+const PLAIN: Record<Shade, Record<Mode, Plain>> = {
+  violet: {
+    light: {
+      accent: "#5B4BDB",
+      selected: "#E4E4FC",
+      background: "#FFFFFF",
+      text: "#1E1C33",
+      card: "#F4F4FC",
+      border: "#DEDEEC",
+      hover: "#ECECFA",
+      fieldBorder: "#CFCFE2",
+      tile: "#EAEAF6",
+      menu: "#FFFFFF",
+      muted: "#5E5D7A",
+      placeholder: "#5E5D7A",
+    },
+    dark: {
+      accent: "#A5A1FF",
+      selected: "#2A2650",
+      background: "#181628",
+      text: "#E7E5F7",
+      card: "#211E37",
+      border: "#2F2B4C",
+      hover: "#262240",
+      fieldBorder: "#3F3A63",
+      tile: "#181628",
+      menu: "#1D1A31",
+      muted: "#9D99C0",
+      placeholder: "#9D99C0",
+    },
   },
-  dark: {
-    footer: "#0D101A",
-    hover: "#272C42",
-    fieldBorder: "#3A4058",
-    tile: "#191D2C",
-    muted: "#B0B2C1",
-    placeholder: "#A0A2B2",
+  slate: {
+    light: {
+      accent: "#4F46E5",
+      selected: "#E5EBFF",
+      background: "#EEEFF4",
+      text: "#1B1D27",
+      card: "#FFFFFF",
+      border: "#D5D8E5",
+      hover: "#F5F6FA",
+      fieldBorder: "#C9CCDB",
+      tile: "#F1F2F7",
+      menu: "#FFFFFF",
+      muted: "#5C5F6E",
+      placeholder: "#5C5F6E",
+    },
+    dark: {
+      accent: "#A5B4FC",
+      selected: "#272C4E",
+      background: "#131622",
+      text: "#F1F2F6",
+      card: "#1B2031",
+      border: "#2B3047",
+      hover: "#20263A",
+      fieldBorder: "#3A4058",
+      tile: "#191D2C",
+      menu: "#1A1E2E",
+      muted: "#9A9DB0",
+      placeholder: "#9A9DB0",
+    },
+  },
+  strong: {
+    light: {
+      accent: "#4F46E5",
+      selected: "#E9E9FB",
+      background: "#EEEFF4",
+      text: "#15171E",
+      card: "#FFFFFF",
+      border: "#B7BACB",
+      hover: "#F5F6FA",
+      fieldBorder: "#A7ABBE",
+      tile: "#F1F2F7",
+      menu: "#FFFFFF",
+      muted: "#464955",
+      placeholder: "#5E6170",
+    },
+    dark: {
+      accent: "#A5B4FC",
+      selected: "#282C46",
+      background: "#131622",
+      text: "#F4F5F7",
+      card: "#1F2437",
+      border: "#3B405A",
+      hover: "#272C42",
+      fieldBorder: "#484D6D",
+      tile: "#191D2C",
+      menu: "#1F2437",
+      muted: "#BABCC9",
+      placeholder: "#AEB0BE",
+    },
   },
 };
 
-const PLAIN_SHEET: Record<Mode, Sheet> = {
-  light: { top: "#FFFFFF", low: "#FFFFFF", rim: ["#F0F1F6", "#E6E8F0", "#D8DBE7"] },
-  dark: { top: "#22273B", low: "#1E2335", rim: ["#2B3145", "#24293D", "#202538"] },
-};
+const STRONG_RIM: Record<Mode, string> = { light: "#C6C9D8", dark: "#3C4161" };
 
 export function rgbOf(said: string | undefined | null): number | null {
   const digits = said?.trim().replace(/^#/, "") ?? "";
@@ -145,6 +225,11 @@ export function legible(ink: string, grounds: string[], least = READABLE): strin
   return said;
 }
 
+function toldFrom(chosen: string | undefined, factory: string[]): string {
+  const told = chosen && factory.find((one) => contrast(chosen, one) >= TOLD);
+  return told || factory[0];
+}
+
 function beside(ground: string, ink: string, weight: number): string {
   const near = mix(ground, ink, weight);
   const end = pole([ground]);
@@ -162,55 +247,6 @@ function inksOn(grounds: string[], text: string, muted: string): Inks {
   };
 }
 
-function readAs(card: string, shade: string): string {
-  return contrast(readsLight(card) ? BLACK : WHITE, shade) < READABLE ? card : shade;
-}
-
-function sheetOf(card: string): Sheet {
-  const rim = (ink: string, [top, mid, low]: [number, number, number]): Sheet["rim"] => [
-    mix(card, ink, top),
-    mix(card, ink, mid),
-    mix(card, ink, low),
-  ];
-  return readsLight(card)
-    ? { top: card, low: card, rim: rim(PLAIN_GROUND.light.text, [0.94, 0.9, 0.85]) }
-    : {
-        top: readAs(card, mix(card, WHITE, 0.985)),
-        low: mix(card, BLACK, 0.97),
-        rim: rim(WHITE, [0.94, 0.977, 0.995]),
-      };
-}
-
-const PLAIN_KEY: Record<Mode, [string, string]> = {
-  light: ["#FFFFFF", "#F3F4F9"],
-  dark: ["#2B3047", "#272C42"],
-};
-
-function keyOf(card: string): [string, string] {
-  return readsLight(card)
-    ? [card, mix(card, PLAIN_GROUND.light.text, 0.95)]
-    : [mix(card, WHITE, 0.945), mix(card, WHITE, 0.96)];
-}
-
-function litSheetOf(selected: string, accent: string): Sheet {
-  const [end, weights] = readsLight(selected)
-    ? [WHITE, [0.22, 0.31, 0.4]]
-    : [selected, [0.27, 0.18, 0.08]];
-  const [top, mid, low] = weights.map((weight) => mix(accent, end, weight));
-  return {
-    top: readAs(
-      selected,
-      readsLight(selected) ? mix(WHITE, selected, 0.38) : mix(accent, selected, 0.05),
-    ),
-    low: selected,
-    rim: [top, mid, low],
-  };
-}
-
-function outlined(sheet: Sheet, edge: string | undefined): Sheet {
-  return edge ? { ...sheet, rim: [edge, edge, edge] } : sheet;
-}
-
 export function ownOf(kept: Kept, mode: Mode): Tokens {
   const said = kept.colors?.[mode] ?? {};
   const own: Tokens = {};
@@ -221,86 +257,99 @@ export function ownOf(kept: Kept, mode: Mode): Tokens {
   return own;
 }
 
+export function tunedOf(kept: Kept, mode: Mode): Tuned {
+  return tuned(ownOf(kept, mode), mode, PLAIN[kept.tone ?? "violet"][mode]);
+}
+
 export function owns(kept: Kept): boolean {
   return MODES.some((mode) => Object.keys(ownOf(kept, mode)).length > 0);
 }
 
+function shadeOf(kept: Kept): Shade {
+  return kept["high-contrast"] ? "strong" : (kept.tone ?? "violet");
+}
+
+export function accentsOf(kept: Kept, choices: Choices | null): Paint[] {
+  return choices?.accents[shadeOf(kept)] ?? [];
+}
+
 export function plainOf(kept: Kept, choices: Choices | null, mode: Mode): Record<Token, string> {
-  const paint: Omit<Paint, "id"> =
-    choices?.accents.find((one) => one.id === (kept.accent ?? "indigo")) ??
-    choices?.accents[0] ??
-    PLAIN_ACCENT;
-  const selected = mode === "light" ? paint.lightSelected : paint.darkSelected;
-  const strong = mode === "light" ? paint.lightStrong : paint.darkStrong;
-  const ground = choices?.surfaces?.[mode] ?? PLAIN_GROUND[mode];
+  const plain = PLAIN[shadeOf(kept)][mode];
+  const accents = accentsOf(kept, choices);
+  const paint = accents.find((one) => one.id === (kept.accent ?? "indigo")) ?? accents[0];
+  const [accent, highlight] =
+    mode === "light" ? [paint?.light, paint?.lightSelected] : [paint?.dark, paint?.darkSelected];
   return {
-    accent: mode === "light" ? paint.light : paint.dark,
-    highlight: (kept["high-contrast"] && strong) || selected,
-    background: ground.background,
-    text: ground.text,
-    card: ground.card,
-    border: ground.border,
+    accent: accent ?? plain.accent,
+    highlight: highlight ?? plain.selected,
+    background: plain.background,
+    text: plain.text,
+    card: plain.card,
+    border: plain.border,
   };
 }
 
 // Same steps and proportions as `palette` in crates/cp-config/src/palette.rs
 export function wornOf(kept: Kept, choices: Choices | null, mode: Mode): Painted {
   const plain = plainOf(kept, choices, mode);
-  const quiet = PLAIN_QUIET[mode];
-  const own = kept["high-contrast"] ? {} : ownOf(kept, mode);
+  const base = PLAIN[shadeOf(kept)][mode];
+  const strong = kept["high-contrast"] ?? false;
+  const none: Tuned = { own: {}, moved: false, edged: false };
+  const { own, moved, edged } = strong ? none : tunedOf(kept, mode);
+  const choseHighlight = ownOf(kept, mode).highlight !== undefined;
+  const keptText = moved ? undefined : own.text;
+  const keptAccent = moved ? undefined : own.accent;
   const accent = own.accent ?? plain.accent;
-  const background = own.background ?? plain.background;
+  const background =
+    own.background ?? toldFrom(own.card, [plain.background, plain.card, base.tile]);
   const card = own.card ?? plain.card;
-  const onCard = own.text ?? legible(plain.text, [card]);
+  const onCard = keptText ?? legible(own.text ?? plain.text, [card]);
 
   const near = own.card && beside(card, onCard, 0.93);
-  const tile = near ?? quiet.tile;
-  const hover = near ?? quiet.hover;
-  const sheet = outlined(own.card ? sheetOf(own.card) : PLAIN_SHEET[mode], own.border);
-  const key = own.card ? keyOf(own.card).map((shade) => readAs(card, shade)) : PLAIN_KEY[mode];
-  const onSheet = [card, sheet.top, sheet.low, ...key, tile, hover];
-  const text = own.text ?? legible(onCard, onSheet);
+  const tile = near ?? base.tile;
+  const menu = own.card ?? base.menu;
+  const grounds = [card, tile, near ?? base.hover, menu];
+  const text = keptText ?? legible(onCard, grounds);
   const tinted = own.card || own.accent;
   const highlight =
     own.highlight ?? (tinted ? mix(accent, card, readsLight(card) ? 0.12 : 0.16) : plain.highlight);
 
-  const litSheet = outlined(litSheetOf(highlight, accent), own.border);
-  const onLit = [highlight, litSheet.top];
-
-  const onPanel = legible(own.text ?? plain.text, [background]);
-  const footer = own.background ? beside(background, onPanel, 0.95) : quiet.footer;
-  const border = own.background ? mix(background, onPanel, 0.8) : plain.border;
-  const fieldBorder = own.card || own.background ? mix(card, text, 0.78) : quiet.fieldBorder;
+  const title = legible(own.text ?? plain.text, [background]);
+  const border = own.background ? mix(background, title, 0.8) : plain.border;
+  const fieldBorder = own.card || own.background ? mix(card, text, 0.78) : base.fieldBorder;
+  const panelMuted = own.text || own.background ? mix(title, background, 0.75) : base.muted;
 
   const softer = own.text || own.card;
-  const muted = softer ? mix(text, card, 0.75) : quiet.muted;
-  const placeholder = softer ? mix(text, card, 0.65) : quiet.placeholder;
+  const muted = softer ? mix(text, card, 0.75) : base.muted;
+  const placeholder = softer ? muted : base.placeholder;
 
-  const cardAccent = own.accent ?? legible(accent, onSheet);
-  const keepsText = own.highlight && own.text;
-  const keepsAccent = own.highlight && own.accent;
+  const menuAccent = legible(accent, [menu]);
+  const keepsText = choseHighlight && keptText;
+  const keepsAccent = choseHighlight && keptAccent;
   return {
-    ...inksOn(onSheet, text, muted),
+    ...inksOn(grounds, text, muted),
     accent,
     background,
-    title: legible(onPanel, [background, footer]),
     card,
     tile,
     border: own.border ?? border,
     fieldBorder: own.border ?? fieldBorder,
-    placeholder: legible(placeholder, [card, sheet.top, tile]),
+    placeholder: legible(placeholder, [card, tile, menu]),
     highlight,
-    cardAccent,
-    sheet,
-    litSheet,
-    focusedEdge:
-      kept["high-contrast"] || readsLight(card)
-        ? accent
-        : legible(mix(accent, card, 0.56), [card], SEEN),
-    under: readsLight(background) ? mix("#262C5C", background, 0.07) : mix(BLACK, background, 0.42),
+    cardAccent: keptAccent ?? legible(accent, grounds),
+    focusedEdge: strong ? accent : legible(mix(accent, card, 0.5), [card], SEEN),
+    litEdge:
+      (edged && own.border ? legible(own.border, [highlight], APART) : own.border) ??
+      (strong ? accent : mix(legible(accent, [highlight]), highlight, 0.45)),
+    litMark: strong ? accent : legible(accent, [highlight], SEEN),
+    menu,
+    menuEdge: own.border ?? (strong ? accent : legible(mix(menuAccent, menu, 0.22), [menu], APART)),
+    menuAccent,
+    rim: own.border ?? (strong ? STRONG_RIM[mode] : null),
+    panel: inksOn([background], title, panelMuted),
     lit: {
-      ...inksOn(onLit, keepsText || legible(text, onLit), muted),
-      accent: keepsAccent || legible(accent, onLit),
+      ...inksOn([highlight], keepsText || legible(text, [highlight]), muted),
+      accent: keepsAccent || legible(accent, [highlight]),
     },
   };
 }

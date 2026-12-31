@@ -35,7 +35,11 @@ const norm = () => ({
     veil: { settings: "--veil" },
   },
   hues: ["text", "code"],
-  copies: { [TOKENS]: { "PLAIN.{mode}.text": "text", "HUES.code.{at}": "hue.code" } },
+  tones: {
+    violet: { light: "light", dark: "dark" },
+    slate: { light: "slate light", dark: "slate dark" },
+  },
+  copies: { [TOKENS]: { "PLAIN.{tone}.{mode}.text": "text", "PLAIN.strong.{mode}.text": "strong.text", "HUES.code.{at}": "hue.code" } },
   roles: {
     title: {
       panel: { size: "fs-title", weight: "fw-title", family: "font", inks: ["body"], texts: ["View.heading"] },
@@ -57,7 +61,14 @@ const norm = () => ({
   },
   contrast: {
     least: 4.5,
-    themes: { light: ":root", dark: ':root[data-theme="dark"]', "dark from the system": ':root:not([data-theme="light"])' },
+    themes: {
+      light: ":root",
+      dark: ':root[data-theme="dark"]',
+      "dark from the system": ':root:not([data-theme="light"])',
+      "slate light": ':root[data-tone="slate"]',
+      "slate dark": ':root[data-tone="slate"][data-theme="dark"]',
+      "slate dark from the system": ':root[data-tone="slate"]:not([data-theme="light"])',
+    },
     pairs: [{ ink: "--ink", on: ["--panel", "--veil over --panel"] }],
     tests: { [TESTS]: ["every_text_reads"] },
   },
@@ -107,23 +118,28 @@ const files = (over = {}) => ({
     out property <length> radius-inset: 4px;
 }`,
   [VIEW]: view(),
-  [PALETTE]: `const LIGHT: Standard = Standard {
-    muted: 0x5A5C69,
+  [PALETTE]: `const LIGHT: Strong = Strong {
+    muted: 0x464955,
 };
-const DARK: Standard = Standard {
-    muted: 0xA9ABBA,
+const DARK: Strong = Strong {
+    muted: 0xBABCC9,
 };
 const LIGHT_HUES: [u32; HUES] = [0x4F46E5, 0x0369A1];
 const DARK_HUES: [u32; HUES] = [0xA5B4FC, 0x7DD3FC];
+pub const VIOLET_LIGHT: Ground = Ground { background: 0xF1F2F8, text: 0x2C2E3A, muted: 0x5A5C69 };
+pub const VIOLET_DARK: Ground = Ground { background: 0x171925, text: 0xE3E4E8, muted: 0xA9ABBA };
+pub const SLATE_LIGHT: Ground = Ground { background: 0xEEEFF4, text: 0x1B1D27, muted: 0x5C5F6E };
+pub const SLATE_DARK: Ground = Ground { background: 0x131622, text: 0xF1F2F6, muted: 0x9A9DB0 };
 `,
-  [LOOK]: `const LIGHT_SURFACE: Surface = Surface { background: 0xF1F2F8, text: 0x2C2E3A };
-const DARK_SURFACE: Surface = Surface { background: 0x171925, text: 0xE3E4E8 };
+  [LOOK]: `const LIGHT_SURFACE: Surface = Surface { background: 0xEEEFF4, text: 0x15171E };
+const DARK_SURFACE: Surface = Surface { background: 0x131622, text: 0xF4F5F7 };
 `,
   [TESTS]: "#[test]\nfn every_text_reads() {}\n",
   [SHEET]: sheet(),
-  [TOKENS]: `const PLAIN: Record<string, { text: string }> = {
-  light: { text: "#2C2E3A" },
-  dark: { text: "#E3E4E8" },
+  [TOKENS]: `const PLAIN = {
+  violet: { light: { text: "#2C2E3A" }, dark: { text: "#E3E4E8" } },
+  slate: { light: { text: "#1B1D27" }, dark: { text: "#F1F2F6" } },
+  strong: { light: { text: "#15171E" }, dark: { text: "#F4F5F7" } },
 };
 const HUES = { code: ["#0369A1", "#7DD3FC"] };
 `,
@@ -131,7 +147,9 @@ const HUES = { code: ["#0369A1", "#7DD3FC"] };
   ...over,
 });
 
-function sheet({ root = "", dark = "", system = dark, rules = "" } = {}) {
+const SLATE_NIGHT = "--panel: #131622; --ink: #f1f2f6; --muted: #9a9db0;";
+
+function sheet({ root = "", dark = "", system = dark, rules = "", slate = "", slateDark = SLATE_NIGHT, slateSystem = slateDark } = {}) {
   const night = (more) => `--panel: #171925; --ink: #e3e4e8; --muted: #a9abba; --good: #7dd3fc; --veil: rgb(0 0 0 / 0.5); ${more}`;
   return `:root {
   --panel: #f1f2f8; --ink: #2c2e3a; --muted: #5a5c69; --good: #0369a1; --veil: rgb(0 0 0 / 0.05);
@@ -141,6 +159,9 @@ function sheet({ root = "", dark = "", system = dark, rules = "" } = {}) {
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ${night(system)} } }
 :root[data-theme="dark"] { ${night(dark)} }
+:root[data-tone="slate"] { --panel: #eeeff4; --ink: #1b1d27; --muted: #5c5f6e; ${slate} }
+@media (prefers-color-scheme: dark) { :root[data-tone="slate"]:not([data-theme="light"]) { ${slateSystem} } }
+:root[data-tone="slate"][data-theme="dark"] { ${slateDark} }
 body { font-family: var(--ui); font-size: var(--fs-body); line-height: var(--lh-text); color: var(--ink); }
 h1, .sheet-title { font-size: var(--fs-title); font-weight: var(--fw-title); }
 .card { border-radius: var(--r-card); background: var(--panel); }
@@ -407,15 +428,48 @@ test("a difference declared is accepted only while it is one", () => {
     one.colors.good.differs = { light: "#0369a2", dark: "#7dd3f0", why: "on purpose" };
     return one;
   };
-  const green = sheet().replaceAll("#0369a1", "#0369a2").replaceAll("#7dd3fc", "#7dd3f0");
+  const [violet, slate] = sheet({ slate: "--good: #0369a1;", slateDark: `${SLATE_NIGHT} --good: #7dd3fc;` }).split(/(?=:root\[data-tone)([^]*)/);
+  const green = violet.replaceAll("#0369a1", "#0369a2").replaceAll("#7dd3fc", "#7dd3f0") + slate;
   assert.deepEqual(saidBy({ [SHEET]: green }, apart), []);
   only(saidBy({ [SHEET]: green.replace("#0369a2", "#0369a3") }, apart), "--good is #0369a3", "#0369a2");
 });
 
 test("a colour that differs from the panel fails, in the sheet and in its copies", () => {
   only(saidBy({ [SHEET]: sheet().replaceAll("--good: #0369a1", "--good: #0369a2") }), "--good is #0369a2", `#0369a1, as the panel's «hue.code» in ${PALETTE}:7`);
-  only(saidBy({ [TOKENS]: files()[TOKENS].replace("#7DD3FC", "#7DD3FD") }), `${TOKENS}:5`, "HUES.code.1 is #7DD3FD", "#7DD3FC");
+  only(saidBy({ [TOKENS]: files()[TOKENS].replace("#7DD3FC", "#7DD3FD") }), `${TOKENS}:6`, "HUES.code.1 is #7DD3FD", "#7DD3FC");
   only(saidBy({ [SHEET]: sheet({ root: "--extra: #111111;" }) }), "--extra is #111111");
+});
+
+test("a colour of slate that drifts from the panel fails, in light and in dark", () => {
+  only(saidBy({ [SHEET]: sheet().replace("--muted: #5c5f6e", "--muted: #5c5f6f") }), ':root[data-tone="slate"] · --muted is #5c5f6f', `#5c5f6e, as the panel's «muted» in ${PALETTE}:11`);
+  only(saidBy({ [SHEET]: sheet({ slateDark: SLATE_NIGHT.replace("#9a9db0", "#9a9db1") }) }), ':root[data-tone="slate"][data-theme="dark"] · --muted is #9a9db1', "#9a9db0");
+});
+
+test("a dark slate that forgets a colour its light defines fails", () => {
+  const forgot = SLATE_NIGHT.replace(" --muted: #9a9db0;", "");
+  only(saidBy({ [SHEET]: sheet({ slateDark: forgot }) }), ':root[data-tone="slate"][data-theme="dark"] · --muted is #5c5f6e', "#9a9db0");
+});
+
+test("a dark slate that forgets a colour of the window alone fails", () => {
+  const framed = (one) => {
+    one.colors.edge = { settings: "--selected-edge" };
+    return one;
+  };
+  const text = sheet({ root: "--selected-edge: #b9b2f0;", dark: "--selected-edge: #615d9f;", slate: "--selected-edge: #b4b1ec;" });
+  only(saidBy({ [SHEET]: text }, framed), ':root[data-tone="slate"][data-theme="dark"] · --selected-edge is #b4b1ec', "a dark colour for «edge»");
+});
+
+test("a dark slate of the system that says other than the chosen one fails", () => {
+  const found = saidBy({ [SHEET]: sheet({ slateSystem: SLATE_NIGHT.replace("#9a9db0", "#9a9db1") }) });
+  only(found, ':root[data-tone="slate"]:not([data-theme="light"]) · --muted is #9a9db1', '#9a9db0, as in :root[data-tone="slate"][data-theme="dark"]');
+});
+
+test("a copy for each theme that drifts from the panel fails, the strong ones too", () => {
+  const drifted = (from, to) => saidBy({ [TOKENS]: files()[TOKENS].replace(from, to) });
+  only(drifted("#2C2E3A", "#2C2E3B"), "PLAIN.violet.light.text is #2C2E3B");
+  only(drifted("#1B1D27", "#1B1D28"), "PLAIN.slate.light.text is #1B1D28", "#1B1D27");
+  only(drifted("#F1F2F6", "#F1F2F7"), "PLAIN.slate.dark.text is #F1F2F7", "#F1F2F6");
+  only(drifted("#F4F5F7", "#F4F5F8"), "PLAIN.strong.dark.text is #F4F5F8", "#F4F5F7");
 });
 
 test("a bubble ink that differs from the panel's fails", () => {

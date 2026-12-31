@@ -89,8 +89,8 @@ export component ShowAll inherits Rectangle {
     height: 20px;
     border-radius: Theme.radius-inset;
     border-width: 1px;
-    border-color: touch.has-hover || root.open ? Theme.selected-edge : Theme.key.rim;
-    background: root.open ? Theme.lit-sheet.face : touch.has-hover ? Theme.field-hover : Theme.key.face;
+    border-color: touch.has-hover || root.open ? Theme.selected-edge : Theme.field-border;
+    background: root.open ? Theme.selected : touch.has-hover ? Theme.field-hover : Theme.card;
     animate background { duration: 100ms; }
     show-row := HorizontalLayout {
         padding-left: 7px;

@@ -5,6 +5,8 @@ import {
   BUBBLE_INKS,
   BUBBLE_SIZES,
   BUBBLE_TEXTS,
+  type BubbleColor,
+  type BubbleInks,
   bubbleShapeOf,
   bubbleShapes,
   type Choices,
@@ -20,10 +22,11 @@ import {
   type TextSize,
   THUMB_QUALITIES,
   type ThumbQuality,
+  TONES,
   ZOOM,
 } from "../core";
 import { t } from "../locales";
-import { MODES, owns, type Painted, type Sheet, withoutAccent, wornOf } from "../tokens";
+import { accentsOf, MODES, type Mode, owns, type Painted, withoutAccent, wornOf } from "../tokens";
 import { Band, Card, Knob, Line, Segments } from "./Bits";
 import FontPicker from "./FontPicker";
 import Tokens from "./Tokens";
@@ -31,6 +34,8 @@ import Tokens from "./Tokens";
 const LOOKS: Look[] = ["system", "light", "dark"];
 
 const LOOK_SAYS = { system: "lookTheirs", light: "lookLight", dark: "lookDark" } as const;
+
+const TONE_SAYS = { violet: "toneViolet", slate: "toneSlate" } as const;
 
 const THUMBS_SAID = {
   low: "thumbsLow",
@@ -120,6 +125,19 @@ export default function Appearance({
       <div className="look">
         <div className="first">
           <Card says={t("bandTheme")}>
+            <Line says={t("tone")}>
+              <Segments
+                name="tone"
+                says={t("tone")}
+                all={TONES}
+                chosen={kept.tone ?? "violet"}
+                label={(one) =>
+                  one === TONES[0] ? `${t(TONE_SAYS[one])} · ${t("byDefault")}` : t(TONE_SAYS[one])
+                }
+                pick={(one) => change({ tone: one })}
+              />
+            </Line>
+
             <Line says={t("look")}>
               <Segments
                 name="theme"
@@ -133,7 +151,7 @@ export default function Appearance({
 
             <Line says={t("accent")}>
               <div className="swatches" role="radiogroup" aria-label={t("accent")}>
-                {(choices?.accents ?? []).map((one, at) => (
+                {accentsOf(kept, choices).map((one, at) => (
                   <label
                     key={one.id}
                     className="swatch"
@@ -278,23 +296,19 @@ export default function Appearance({
                 <Line says={t("bubbleColorRow")}>
                   <div className="swatches" role="radiogroup" aria-label={t("bubbleColor")}>
                     {BUBBLE_COLORS.map((one, at) => (
-                      <label
-                        key={one.id}
-                        className="swatch"
-                        style={{ "--light": one.light, "--dark": one.dark } as CSSProperties}
-                      >
+                      <label key={one} className="swatch" style={bubbleSwatch(one, kept, choices)}>
                         <input
                           type="radio"
                           name="bubble-color"
-                          value={one.id}
-                          checked={bubbleColor === one.id}
-                          tabIndex={bubbleColor === one.id ? 0 : -1}
+                          value={one}
+                          checked={bubbleColor === one}
+                          tabIndex={bubbleColor === one ? 0 : -1}
                           aria-label={
                             at === 0
-                              ? `${t(BUBBLE_COLOR_SAYS[one.id])} · ${t("byDefault")}`
-                              : t(BUBBLE_COLOR_SAYS[one.id])
+                              ? `${t(BUBBLE_COLOR_SAYS[one])} · ${t("byDefault")}`
+                              : t(BUBBLE_COLOR_SAYS[one])
                           }
-                          onChange={() => change({ "bubble-color": one.id })}
+                          onChange={() => change({ "bubble-color": one })}
                         />
                       </label>
                     ))}
@@ -339,21 +353,13 @@ export default function Appearance({
   );
 }
 
-function sheetIn(name: string, rim: string, sheet: Sheet): Record<string, string> {
-  const [top, mid, low] = sheet.rim;
-  return {
-    [`${name}-top`]: sheet.top,
-    [`${rim}-top`]: top,
-    [`${rim}-mid`]: mid,
-    [`${rim}-low`]: low,
-  };
-}
-
-function surfacesOf(worn: Painted): Record<string, string> {
+function surfacesOf(worn: Painted): Record<string, string | null> {
   return {
     background: worn.background,
-    title: worn.title,
+    title: worn.panel.text,
     card: worn.card,
+    rim: worn.rim,
+    "lit-rim": worn.rim && worn.litEdge,
     tile: worn.tile,
     border: worn.border,
     edge: worn.fieldBorder,
@@ -362,13 +368,13 @@ function surfacesOf(worn: Painted): Record<string, string> {
     muted: worn.muted,
     "hue-text": worn.hueText,
     "hue-code": worn.hueCode,
+    "panel-muted": worn.panel.muted,
+    "panel-hue-text": worn.panel.hueText,
+    "panel-hue-code": worn.panel.hueCode,
     "lit-text": worn.lit.text,
     "lit-muted": worn.lit.muted,
     "lit-hue-text": worn.lit.hueText,
-    under: worn.under,
-    "card-low": worn.sheet.low,
-    ...sheetIn("card", "rim", worn.sheet),
-    ...sheetIn("lit", "lit-rim", worn.litSheet),
+    "lit-hue-code": worn.lit.hueCode,
   };
 }
 
@@ -385,12 +391,18 @@ export function previewStyle(kept: Kept, choices: Choices | null): CSSProperties
   };
   for (const mode of MODES) {
     const worn = wornOf(kept, choices, mode);
-    const plain = surfacesOf(wornOf({ ...kept, accent: "indigo", colors: null }, choices, mode));
+    const window: Kept = { ...kept, accent: "indigo", colors: null, "high-contrast": false };
+    const plain = surfacesOf(wornOf(window, choices, mode));
     style[`--${mode}`] = worn.accent;
     style[`--${mode}-selected`] = worn.highlight;
     style[`--${mode}-focused-edge`] = worn.focusedEdge;
+    if (worn.litMark !== worn.accent) style[`--${mode}-lit-mark`] = worn.litMark;
+    style[`--${mode}-menu`] = worn.menu;
+    style[`--${mode}-menu-text`] = worn.text;
+    style[`--${mode}-menu-accent`] = worn.menuAccent;
+    style[`--${mode}-menu-edge`] = worn.menuEdge;
     for (const [name, value] of Object.entries(surfacesOf(worn))) {
-      if (value !== plain[name]) style[`--${mode}-${name}`] = value;
+      if (value && value !== plain[name]) style[`--${mode}-${name}`] = value;
     }
   }
   return style as CSSProperties;
@@ -400,16 +412,26 @@ function bubbles(kept: Kept): boolean {
   return kept.bubble ?? !onMac();
 }
 
+function inksOf(color: BubbleColor): BubbleInks | null {
+  return color in BUBBLE_INKS ? BUBBLE_INKS[color as keyof typeof BUBBLE_INKS] : null;
+}
+
+function bubbleSwatch(color: BubbleColor, kept: Kept, choices: Choices | null): CSSProperties {
+  const paper = (mode: Mode) => inksOf(color)?.paper ?? wornOf(kept, choices, mode).menu;
+  return { "--light": paper("light"), "--dark": paper("dark") } as CSSProperties;
+}
+
 function PreviewBubble({ kept }: { kept: Kept }) {
-  const color = BUBBLE_COLORS.find((one) => one.id === kept["bubble-color"]) ?? BUBBLE_COLORS[0];
   const shape = bubbleShapeOf(kept);
   const { font, width } = BUBBLE_TEXTS[kept["bubble-size"] ?? "medium"];
-  const { body, hue, edge } = BUBBLE_INKS[color.id];
+  const inks = inksOf(kept["bubble-color"] ?? "panel");
   const style = {
-    "--b-paper": color.light,
-    "--b-body": body,
-    "--b-hue": hue,
-    "--b-edge": edge,
+    ...(inks && {
+      "--b-paper": inks.paper,
+      "--b-body": inks.body,
+      "--b-hue": inks.hue,
+      "--b-edge": inks.edge,
+    }),
     "--b-corner": `${BUBBLE_CORNERS[shape]}px`,
     "--b-size": `${font}px`,
     "--b-share": width / BUBBLE_TEXTS.large.width,

@@ -12,11 +12,14 @@ import {
   BUBBLE_TEXTS,
   type Kept,
   reachable,
+  type Tone,
 } from "../core";
 import { languages } from "../languages";
 import { adopt, t } from "../locales";
-import { contrast, READABLE, rgbOf } from "../tokens";
+import { contrast, mix, READABLE, rgbOf } from "../tokens";
 import Appearance, { accentSaid, previewStyle } from "../ui/Appearance";
+import { ACCENTS, fixtureAccents } from "./choices";
+import { sheet, THEMES, themeOf } from "./sheet";
 
 async function opened() {
   const who = userEvent.setup();
@@ -33,7 +36,7 @@ async function painting() {
 }
 
 const theme = (name: string) =>
-  within(screen.getByRole("radiogroup", { name: "Tema" })).getByRole("radio", { name });
+  within(screen.getByRole("radiogroup", { name: "Modo" })).getByRole("radio", { name });
 
 async function saved() {
   const { invoke } = await import("@tauri-apps/api/core");
@@ -55,22 +58,7 @@ const CHOICES = {
   code: { id: "", label: "Menlo", css: "Menlo" },
   codes: [{ id: "sf-mono", label: "SF Mono", css: "ui-monospace" }],
   plainSystem: true,
-  accents: [
-    {
-      id: "indigo",
-      light: "#4F46E5",
-      dark: "#A5B4FC",
-      lightSelected: "#E5EBFF",
-      darkSelected: "#2C3364",
-    },
-    {
-      id: "teal",
-      light: "#0F766E",
-      dark: "#5EEAD4",
-      lightSelected: "#D1F4EF",
-      darkSelected: "#1C4740",
-    },
-  ],
+  accents: ACCENTS,
 };
 
 describe("the appearance", () => {
@@ -217,7 +205,7 @@ describe("the appearance", () => {
     expect(style["--light"]).toBe("#0F766E");
     expect(style["--dark"]).toBe("#5EEAD4");
     expect(style["--light-selected"]).toBe("#D1F4EF");
-    expect(style["--dark-selected"]).toBe("#1C4740");
+    expect(style["--dark-selected"]).toBe("#1E393D");
     expect(style["--look-font"]).toBe('"Avenir Next"');
     expect(style["--look-mono"]).toBe("Menlo");
   });
@@ -226,13 +214,127 @@ describe("the appearance", () => {
     const style = previewStyle({ ...KEPT, font: "gone" }, CHOICES) as Record<string, unknown>;
     expect(style["--zoom"]).toBe(1);
     expect(style["--lines"]).toBe(2);
-    expect(style["--light"]).toBe("#4F46E5");
+    expect(style["--light"]).toBe("#5B4BDB");
     expect(style["--look-font"]).toBe("-apple-system");
   });
 
   it("names a colour it does not know by its id", () => {
     expect(accentSaid("teal", false)).toBe("Verde azulado");
     expect(accentSaid("violeta", false)).toBe("violeta");
+  });
+});
+
+describe("choosing the theme", () => {
+  beforeEach(() => {
+    adopt("es");
+    vi.clearAllMocks();
+  });
+  afterEach(() => {
+    delete document.documentElement.dataset.tone;
+  });
+
+  const tones = () => within(screen.getByRole("radiogroup", { name: "Tema" }));
+
+  it("has violet marked from the factory and named as the default", async () => {
+    await opened();
+    expect(tones().getByRole("radio", { name: "Violeta · predeterminado" })).toBeChecked();
+    expect(tones().getByRole("radio", { name: "Pizarra" })).not.toBeChecked();
+    expect(tones().getAllByRole("radio")).toHaveLength(2);
+    expect(document.documentElement.dataset.tone).toBe("violet");
+  });
+
+  it("saves slate and wears it at once, without waiting for the save", async () => {
+    const who = await opened();
+    const invoke = await saved();
+    const real = invoke.getMockImplementation() as NonNullable<
+      ReturnType<typeof invoke.getMockImplementation>
+    >;
+    invoke.mockImplementation((what, args) =>
+      what === "keep" ? new Promise(() => {}) : real(what, args),
+    );
+    try {
+      await who.click(tones().getByRole("radio", { name: "Pizarra" }));
+      expect(document.documentElement.dataset.tone).toBe("slate");
+      expect(invoke).toHaveBeenCalledWith("keep", {
+        config: expect.objectContaining({ tone: "slate" }),
+      });
+      expect(tones().getByRole("radio", { name: "Pizarra" })).toBeChecked();
+    } finally {
+      invoke.mockImplementation(real);
+    }
+  });
+
+  it("lays out theme, mode, accent, contrast and own colours in that order", async () => {
+    await opened();
+    const order = [
+      screen.getByRole("radiogroup", { name: "Tema" }),
+      screen.getByRole("radiogroup", { name: "Modo" }),
+      screen.getByRole("radiogroup", { name: t("accent") }),
+      screen.getByRole("switch", { name: "Contraste alto" }),
+      screen.getByRole("button", { name: "Personalizar" }),
+    ];
+    for (const [at, one] of order.slice(1).entries()) {
+      expect(order[at].compareDocumentPosition(one)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    }
+  });
+
+  it("goes back to violet on resetting the look, and keeps the mode", async () => {
+    const who = await opened();
+    const invoke = await saved();
+    await who.click(tones().getByRole("radio", { name: "Pizarra" }));
+    await who.click(theme("Oscuro"));
+    await who.click(screen.getByRole("button", { name: "Restablecer la apariencia" }));
+    expect(invoke.mock.calls.filter(([what]) => what === "keep").at(-1)?.[1]).toEqual({
+      config: expect.objectContaining({ tone: "violet", theme: "dark" }),
+    });
+    expect(tones().getByRole("radio", { name: "Violeta · predeterminado" })).toBeChecked();
+    expect(document.documentElement.dataset.tone).toBe("violet");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+  });
+
+  it("changes the swatch of the factory accent with the theme", async () => {
+    const who = await opened();
+    const swatch = () =>
+      screen.getByRole("radio", { name: "Índigo · predeterminado" }).closest("label")?.style;
+    expect(swatch()?.getPropertyValue("--light")).toBe("#5B4BDB");
+    expect(swatch()?.getPropertyValue("--dark")).toBe("#A5A1FF");
+    await who.click(tones().getByRole("radio", { name: "Pizarra" }));
+    expect(swatch()?.getPropertyValue("--light")).toBe("#4F46E5");
+    expect(swatch()?.getPropertyValue("--dark")).toBe("#A5B4FC");
+  });
+
+  it("repaints the preview with the theme, and with the strong colours under high contrast", async () => {
+    const who = await opened();
+    const preview = screen.getByRole("figure");
+    const said = (name: string) => preview.style.getPropertyValue(name);
+    expect(said("--light")).toBe("#5B4BDB");
+    await who.click(tones().getByRole("radio", { name: "Pizarra" }));
+    expect(said("--light")).toBe("#4F46E5");
+    expect(said("--dark-selected")).toBe("#272C4E");
+    await who.click(screen.getByRole("switch", { name: "Contraste alto" }));
+    expect(said("--light-selected")).toBe("#E9E9FB");
+    expect(said("--light-border")).toBe("#B7BACB");
+    await who.click(tones().getByRole("radio", { name: "Violeta · predeterminado" }));
+    expect(said("--light-selected")).toBe("#E9E9FB");
+    expect(said("--light-border")).toBe("#B7BACB");
+    expect(said("--light")).toBe("#4F46E5");
+  });
+
+  it("wears the theme that was saved", async () => {
+    const { invoke } = await import("@tauri-apps/api/core");
+    const real = vi.mocked(invoke).getMockImplementation() as NonNullable<
+      ReturnType<ReturnType<typeof vi.mocked<typeof invoke>>["getMockImplementation"]>
+    >;
+    vi.mocked(invoke).mockImplementation((what, args) =>
+      what === "settings" ? Promise.resolve({ ...KEPT, tone: "slate" }) : real(what, args),
+    );
+    try {
+      await opened();
+      expect(tones().getByRole("radio", { name: "Pizarra" })).toBeChecked();
+      expect(document.documentElement.dataset.tone).toBe("slate");
+    } finally {
+      vi.mocked(invoke).mockImplementation(real);
+    }
   });
 });
 
@@ -480,8 +582,7 @@ describe("the bubble drawn in the preview", () => {
     );
     try {
       await opened();
-      expect(worn("--b-paper")).toBe(BUBBLE_COLORS[0].light);
-      expect(worn("--b-body")).toBe(BUBBLE_INKS.panel.body);
+      expect(painted("light")).toEqual(bubbleOfTheSheet("violet", "light"));
     } finally {
       vi.mocked(invoke).mockImplementation(real as never);
     }
@@ -508,6 +609,132 @@ describe("the bubble drawn in the preview", () => {
       }),
     );
     expect(last()).toHaveClass("mock-row", "lit");
+  });
+});
+
+const declared = (selector: string) => {
+  const from = sheet.indexOf(`\n${selector} {`);
+  expect(from, selector).toBeGreaterThan(-1);
+  const body = sheet.slice(sheet.indexOf("{", from) + 1, sheet.indexOf("}", from));
+  return Object.fromEntries(
+    [...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value]),
+  );
+};
+
+type Place = "light" | "dark chosen" | "dark from the system";
+
+const PREVIEW_OF: Record<Place, string[]> = {
+  light: [".preview"],
+  "dark chosen": [".preview", ':root[data-theme="dark"] .preview'],
+  "dark from the system": [".preview", '  :root:not([data-theme="light"]) .preview'],
+};
+
+const PARTS = ["paper", "body", "hue", "edge"] as const;
+
+function painted(place: Place): Record<string, string | undefined> {
+  const said: Record<string, string> = Object.assign(
+    {},
+    ...PREVIEW_OF[place].map(declared),
+    declared(".mock-bubble"),
+  );
+  const resolved = (name: string): string | undefined => {
+    for (let at = drawn(); at; at = at.parentElement) {
+      const own = at.style.getPropertyValue(name);
+      if (own) return own;
+    }
+    const through = said[name]?.match(/^var\((--[\w-]+)\)$/);
+    return through ? resolved(through[1]) : said[name];
+  };
+  return Object.fromEntries(PARTS.map((part) => [part, resolved(`--b-${part}`)]));
+}
+
+function bubbleOfTheSheet(tone: Tone, mode: "light" | "dark") {
+  const row = FIXTURE.find(
+    (one) =>
+      one.tone === tone &&
+      one.accent === "indigo" &&
+      one.mode === mode &&
+      Object.keys(one.own).length === 0,
+  ) as Row;
+  return {
+    paper: row.worn.menu,
+    body: row.onCard.text,
+    hue: row.worn.menuAccent,
+    edge: row.worn.menuEdge,
+  };
+}
+
+const swatchOf = (name: string) => {
+  const style = bubbleChoice("Color de la burbuja", name).closest("label")?.style;
+  return [style?.getPropertyValue("--light"), style?.getPropertyValue("--dark")];
+};
+
+const TONE_SAYS: Record<Tone, string> = { violet: "Violeta", slate: "Pizarra" };
+
+const choose = (who: ReturnType<typeof userEvent.setup>, tone: Tone) =>
+  who.click(screen.getByRole("radio", { name: new RegExp(`^${TONE_SAYS[tone]}`) }));
+
+const PANEL = "Panel · predeterminado";
+
+const FIXED = {
+  Nota: { paper: "#FDE9B5", body: "#3A2A06", hue: "#7A4E07", edge: "#F5D07A" },
+  Índigo: { paper: "#E9E9FB", body: "#1B1D25", hue: "#4F46E5", edge: "#B4B1EC" },
+  Menta: { paper: "#DDF5E8", body: "#12301F", hue: "#1D7A4A", edge: "#9FDDBC" },
+};
+
+describe("the bubble of the colour of the panel", () => {
+  beforeEach(() => {
+    adopt("es");
+    vi.clearAllMocks();
+  });
+
+  const modeOf = (place: Place) => (place === "light" ? "light" : "dark");
+  const places = Object.keys(PREVIEW_OF) as Place[];
+
+  it("wears the colours the panel paints with, and follows the theme chosen", async () => {
+    const who = await opened();
+    for (const tone of ["violet", "slate", "violet"] as const) {
+      await choose(who, tone);
+      for (const place of places) {
+        expect(painted(place), `${tone} ${place}`).toEqual(bubbleOfTheSheet(tone, modeOf(place)));
+      }
+      expect(swatchOf(PANEL), tone).toEqual([
+        bubbleOfTheSheet(tone, "light").paper,
+        bubbleOfTheSheet(tone, "dark").paper,
+      ]);
+    }
+    expect(bubbleOfTheSheet("slate", "dark")).not.toEqual(bubbleOfTheSheet("violet", "dark"));
+  });
+
+  it("is edged with the accent under high contrast, with either theme", async () => {
+    const who = await opened();
+    await who.click(screen.getByRole("switch", { name: "Contraste alto" }));
+    const strong = {
+      light: { paper: "#FFFFFF", body: "#15171E", hue: "#4F46E5", edge: "#4F46E5" },
+      dark: { paper: "#1F2437", body: "#F4F5F7", hue: "#A5B4FC", edge: "#A5B4FC" },
+    };
+    for (const tone of ["violet", "slate"] as const) {
+      await choose(who, tone);
+      for (const place of places) {
+        expect(painted(place), `${tone} ${place}`).toEqual(strong[modeOf(place)]);
+      }
+      expect(swatchOf(PANEL), tone).toEqual(["#FFFFFF", "#1F2437"]);
+    }
+  });
+
+  it.each(Object.entries(FIXED))("leaves %s as it is under every theme", async (name, inks) => {
+    const who = await opened();
+    await who.click(bubbleChoice("Color de la burbuja", name));
+    for (const strong of [false, true]) {
+      if (strong) await who.click(screen.getByRole("switch", { name: "Contraste alto" }));
+      for (const tone of ["violet", "slate"] as const) {
+        await choose(who, tone);
+        for (const place of places) {
+          expect(painted(place), `${tone} ${place} ${strong}`).toEqual(inks);
+        }
+        expect(swatchOf(name)).toEqual([inks.paper, inks.paper]);
+      }
+    }
   });
 });
 
@@ -550,12 +777,24 @@ describe("the measures and inks of the bubble", () => {
     );
   });
 
-  it.each(BUBBLE_COLORS)("reads on the $id paper", ({ id, light, dark }) => {
-    for (const paper of [light, dark]) {
-      for (const ink of [BUBBLE_INKS[id].body, BUBBLE_INKS[id].hue]) {
-        expect(rgbOf(ink)).not.toBeNull();
-        expect(rgbOf(paper)).not.toBeNull();
-        expect(contrast(ink, paper), `${ink} on ${paper}`).toBeGreaterThanOrEqual(READABLE);
+  const fixed = BUBBLE_COLORS.filter((id) => id !== "panel");
+
+  it.each(fixed)("reads on the %s paper", (id) => {
+    const { paper, body, hue } = BUBBLE_INKS[id];
+    for (const ink of [body, hue]) {
+      expect(rgbOf(ink)).not.toBeNull();
+      expect(rgbOf(paper)).not.toBeNull();
+      expect(contrast(ink, paper), `${ink} on ${paper}`).toBeGreaterThanOrEqual(READABLE);
+    }
+  });
+
+  it.each(THEMES)("reads on the paper of the panel in $name", ({ tone, mode }) => {
+    const rows = FIXTURE.filter((one) => one.tone === tone && one.mode === mode && !one.own.text);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const one of rows) {
+      for (const ink of [one.onCard.text, one.worn.menuAccent]) {
+        const what = `${ink} on ${one.worn.menu} ${one.accent} ${JSON.stringify(one.own)}`;
+        expect(contrast(ink, one.worn.menu), what).toBeGreaterThanOrEqual(READABLE);
       }
     }
   });
@@ -569,6 +808,86 @@ function lastKept(
   return config?.config.colors;
 }
 
+type Row = {
+  tone: Tone;
+  accent: string;
+  mode: "light" | "dark";
+  own: Record<string, string>;
+  worn: Record<string, string>;
+  onPanel: Record<string, string>;
+  onCard: Record<string, string>;
+  onLit: Record<string, string>;
+};
+
+const FIXTURE: Row[] = JSON.parse(readFileSync("../fixtures/own-colors.json", "utf8"));
+
+const FIXTURE_CHOICES = {
+  ...CHOICES,
+  accents: { ...fixtureAccents(FIXTURE), strong: ACCENTS.strong },
+};
+
+function surfacesIn({ worn, onPanel, onCard, onLit }: Row): Record<string, string> {
+  return {
+    background: worn.panel,
+    title: onPanel.text,
+    card: worn.card,
+    tile: worn.tile,
+    border: worn.panelBorder,
+    edge: worn.fieldBorder,
+    placeholder: worn.placeholder,
+    text: onCard.text,
+    muted: onCard.muted,
+    "hue-text": onCard.hueText,
+    "hue-code": onCard.hueCode,
+    "panel-muted": onPanel.muted,
+    "panel-hue-text": onPanel.hueText,
+    "panel-hue-code": onPanel.hueCode,
+    "lit-text": onLit.text,
+    "lit-muted": onLit.muted,
+    "lit-hue-text": onLit.hueText,
+    "lit-hue-code": onLit.hueCode,
+  };
+}
+
+const UNSAID: Record<string, string> = {
+  background: "--panel",
+  title: "--title",
+  card: "--card",
+  tile: "--tile",
+  border: "--hair",
+  edge: "--edge",
+  placeholder: "--placeholder",
+  text: "--ink",
+  muted: "--muted",
+  "hue-text": "--hue-text",
+  "hue-code": "--hue-code",
+  "panel-muted": "--muted",
+  "panel-hue-text": "--hue-text",
+  "panel-hue-code": "--hue-code",
+  "lit-text": "--ink",
+  "lit-muted": "--muted",
+  "lit-hue-text": "--hue-text",
+  "lit-hue-code": "--hue-code",
+};
+
+function menuOf({ mode, worn, onCard }: Row) {
+  return {
+    [`--${mode}-menu`]: worn.menu,
+    [`--${mode}-menu-text`]: onCard.text,
+    [`--${mode}-menu-accent`]: worn.menuAccent,
+    [`--${mode}-menu-edge`]: worn.menuEdge,
+  };
+}
+
+function shown(kept: Kept, mode: "light" | "dark", name: string, choices = CHOICES): string {
+  const style = previewStyle(kept, choices) as Record<string, string | undefined>;
+  const said = style[`--${mode}-${name}`];
+  if (said) return said;
+  const tone = kept.tone ?? "violet";
+  const chosen = mode === "dark" ? "dark" : "light";
+  return themeOf({ tone, chosen, system: mode })(UNSAID[name]).toUpperCase();
+}
+
 describe("the colours of the panel", () => {
   beforeEach(() => {
     adopt("es");
@@ -578,201 +897,179 @@ describe("the colours of the panel", () => {
   it("the preview wears the own tokens and what they change, and none under high contrast", () => {
     const kept: Kept = {
       ...KEPT,
-      colors: { light: { background: "#102030" }, dark: { card: "#405060", text: "#EEEEEE" } },
+      colors: { light: { background: "#D8E4F0" }, dark: { card: "#405060", text: "#EEEEEE" } },
     };
     const style = previewStyle(kept, CHOICES) as Record<string, unknown>;
-    expect(style["--light-background"]).toBe("#102030");
+    expect(style["--light-background"]).toBe("#D8E4F0");
     expect(style["--dark-card"]).toBe("#405060");
     expect(style["--dark-text"]).toBe("#EEEEEE");
-    expect(style["--light-card"]).toBeUndefined();
-    expect(style["--dark-background"]).toBeUndefined();
-    expect(style["--light-border"]).toBe("#293644");
-    expect(contrast(String(style["--light-title"]), "#102030")).toBeGreaterThanOrEqual(4.5);
+    expect(style["--light-card"]).toBe("#CEDAE6");
+    expect(style["--dark-background"]).toBe("#121A22");
+    expect(style["--light-border"]).toBe(mix("#D8E4F0", "#1E1C33", 0.8));
+    expect(contrast("#1E1C33", "#D8E4F0")).toBeGreaterThanOrEqual(4.5);
     expect(style["--dark-lit-text"]).toBe("#EEEEEE");
-    const strong = previewStyle({ ...kept, "high-contrast": true }, CHOICES) as Record<
-      string,
-      unknown
-    >;
-    for (const name of ["background", "card", "text", "border", "tile", "muted"]) {
-      expect(strong[`--light-${name}`]).toBeUndefined();
-      expect(strong[`--dark-${name}`]).toBeUndefined();
-    }
-  });
-
-  it.each([
-    [
-      "accent",
-      "#FF8800",
-      {
-        "": "#FF8800",
-        "-focused-edge": "#FF8800",
-        "-selected": "#FFF1E0",
-        "-lit-top": "#FFF6EC",
-        "-lit-rim-top": "#FFE5C7",
-        "-lit-rim-mid": "#FFDAB0",
-        "-lit-rim-low": "#FFCF99",
-      },
-    ],
-    [
-      "background",
-      "#102030",
-      {
-        "": "#4F46E5",
-        "-focused-edge": "#4F46E5",
-        "-selected": "#E5EBFF",
-        "-background": "#102030",
-        "-title": "#8D8E93",
-        "-border": "#293644",
-        "-edge": "#CDCDCF",
-        "-under": "#09131C",
-      },
-    ],
-    [
-      "text",
-      "#123456",
-      {
-        "": "#4F46E5",
-        "-focused-edge": "#4F46E5",
-        "-selected": "#E5EBFF",
-        "-title": "#123456",
-        "-placeholder": "#5B6F83",
-        "-text": "#123456",
-        "-muted": "#4D6780",
-        "-lit-text": "#123456",
-        "-lit-muted": "#4D6780",
-      },
-    ],
-    [
-      "card",
-      "#405060",
-      {
-        "": "#4F46E5",
-        "-focused-edge": "#9A9BD0",
-        "-selected": "#424E75",
-        "-card": "#405060",
-        "-tile": "#495867",
-        "-edge": "#5F6C79",
-        "-placeholder": "#C9CCD0",
-        "-text": "#CFCFD1",
-        "-muted": "#CDCFD3",
-        "-hue-text": "#C5CEFD",
-        "-hue-code": "#91DAFC",
-        "-lit-text": "#CFCFD1",
-        "-lit-muted": "#C0C3C8",
-        "-lit-hue-text": "#B3BFFC",
-        "-card-top": "#435362",
-        "-card-low": "#3E4E5D",
-        "-rim-top": "#4B5B6A",
-        "-rim-mid": "#445464",
-        "-rim-low": "#415161",
-        "-lit-top": "#434E7B",
-        "-lit-rim-top": "#464C93",
-        "-lit-rim-mid": "#444D89",
-        "-lit-rim-low": "#434D7E",
-      },
-    ],
-    [
-      "border",
-      "#FF00FF",
-      {
-        "": "#4F46E5",
-        "-focused-edge": "#4F46E5",
-        "-selected": "#E5EBFF",
-        "-border": "#FF00FF",
-        "-edge": "#FF00FF",
-        "-rim-top": "#FF00FF",
-        "-rim-mid": "#FF00FF",
-        "-rim-low": "#FF00FF",
-        "-lit-rim-top": "#FF00FF",
-        "-lit-rim-mid": "#FF00FF",
-        "-lit-rim-low": "#FF00FF",
-      },
-    ],
-    [
-      "highlight",
-      "#123456",
-      {
-        "": "#4F46E5",
-        "-focused-edge": "#4F46E5",
-        "-selected": "#123456",
-        "-lit-text": "#A4A5A9",
-        "-lit-muted": "#9E9FA6",
-        "-lit-hue-text": "#A5B4FC",
-        "-lit-top": "#15355D",
-        "-lit-rim-top": "#22397D",
-        "-lit-rim-mid": "#1D3770",
-        "-lit-rim-low": "#173561",
-      },
-    ],
-  ])("the preview emits what an own %s changes, in its mode only", (token, said, light) => {
-    const style = previewStyle({ ...KEPT, colors: { light: { [token]: said } } }, CHOICES);
-    const painted = (mode: string) =>
-      Object.fromEntries(Object.entries(style).filter(([name]) => name.startsWith(`--${mode}`)));
-    expect(painted("light")).toEqual(
-      Object.fromEntries(Object.entries(light).map(([name, value]) => [`--light${name}`, value])),
+    const strong = { ...kept, "high-contrast": true };
+    expect(previewStyle(strong, CHOICES)).toEqual(
+      previewStyle({ ...strong, colors: null }, CHOICES),
     );
-    expect(painted("dark")).toEqual({
-      "--dark": "#A5B4FC",
-      "--dark-selected": "#2C3364",
-      "--dark-focused-edge": "#6A75A5",
+  });
+
+  const OWN_ROWS = FIXTURE.filter((one) => Object.keys(one.own).length > 0);
+
+  it.each(
+    OWN_ROWS.map(
+      (one) => [`${one.tone} ${one.accent} ${one.mode} ${JSON.stringify(one.own)}`, one] as const,
+    ),
+  )("the preview emits what the panel changes, in its mode only: %s", (_, one) => {
+    const usual = FIXTURE.find(
+      (row) =>
+        row.tone === one.tone &&
+        row.accent === "indigo" &&
+        row.mode === one.mode &&
+        Object.keys(row.own).length === 0,
+    ) as Row;
+    const kept = { ...KEPT, tone: one.tone, accent: one.accent };
+    const style = previewStyle({ ...kept, colors: { [one.mode]: one.own } }, FIXTURE_CHOICES);
+    const painted = (from: object, mode: string) =>
+      Object.fromEntries(Object.entries(from).filter(([name]) => name.startsWith(`--${mode}`)));
+    const usually = surfacesIn(usual);
+    const changed = Object.entries(surfacesIn(one)).filter(
+      ([name, value]) => value !== usually[name],
+    );
+    expect(painted(style, one.mode)).toEqual({
+      [`--${one.mode}`]: one.worn.accent,
+      [`--${one.mode}-selected`]: one.worn.selected,
+      [`--${one.mode}-focused-edge`]: one.worn.focusedEdge,
+      ...(one.worn.litMark === one.worn.accent
+        ? {}
+        : { [`--${one.mode}-lit-mark`]: one.worn.litMark }),
+      ...menuOf(one),
+      ...Object.fromEntries(changed.map(([name, value]) => [`--${one.mode}-${name}`, value])),
+      ...(one.own.border
+        ? {
+            [`--${one.mode}-rim`]: one.worn.panelBorder,
+            [`--${one.mode}-lit-rim`]: one.worn.litEdge,
+          }
+        : {}),
+    });
+    const other = one.mode === "light" ? "dark" : "light";
+    expect(painted(style, other)).toEqual(painted(previewStyle(kept, FIXTURE_CHOICES), other));
+  });
+
+  it.each(["violet", "slate"] as const)(
+    "under %s the preview emits only the accent, its highlight and its edge for another accent",
+    (tone) => {
+      const paint = ACCENTS[tone][1];
+      const menus = FIXTURE.filter(
+        (one) => one.tone === tone && one.accent === "teal" && Object.keys(one.own).length === 0,
+      );
+      expect(menus).toHaveLength(2);
+      expect(previewStyle({ ...KEPT, tone, accent: "teal" }, CHOICES)).toEqual({
+        "--zoom": 1,
+        "--lines": 2,
+        "--look-font": "-apple-system",
+        "--look-mono": "Menlo",
+        "--light": paint.light,
+        "--light-selected": paint.lightSelected,
+        "--light-focused-edge": tone === "violet" ? "#689191" : "#6C9692",
+        "--dark": paint.dark,
+        "--dark-selected": paint.darkSelected,
+        "--dark-focused-edge": tone === "violet" ? "#408486" : "#3D8583",
+        ...Object.assign({}, ...menus.map(menuOf)),
+      });
+    },
+  );
+
+  it("an own border is drawn around the cards of the preview, and high contrast wears its own", () => {
+    const kept: Kept = { ...KEPT, colors: { light: { border: "#654321" } } };
+    const style = previewStyle(kept, CHOICES) as Record<string, unknown>;
+    expect(style["--light-rim"]).toBe("#D7BFA9");
+    expect(style["--light-lit-rim"]).toBe("#D7BFA9");
+    expect(style["--dark-rim"]).toBeUndefined();
+    expect(sheet).toContain("--m-rim: var(--light-rim);");
+    expect(sheet).toContain("--m-rim: var(--m-lit-rim);");
+    expect(sheet).toContain("border: 1px solid var(--m-rim, transparent);");
+    const strong = previewStyle({ ...kept, "high-contrast": true }, CHOICES);
+    expect(strong).toMatchObject({
+      "--light-rim": "#C6C9D8",
+      "--light-lit-rim": "#4F46E5",
+      "--dark-rim": "#3C4161",
+      "--dark-lit-rim": "#A5B4FC",
     });
   });
 
-  it("the preview emits the accent, its highlight and the ink that highlight lifts, high contrast or not", () => {
-    const paint = {
-      "--light": "#0F766E",
-      "--light-focused-edge": "#0F766E",
-      "--light-selected": "#D1F4EF",
-      "--light-lit-top": "#E2F8F5",
-      "--light-lit-rim-top": "#CAE1DF",
-      "--light-lit-rim-mid": "#B5D5D2",
-      "--light-lit-rim-low": "#9FC8C5",
-      "--dark": "#5EEAD4",
-      "--dark-selected": "#1C4740",
-      "--dark-lit-muted": "#B4B6C4",
-      "--dark-lit-top": "#1F4F47",
-      "--dark-lit-rim-top": "#2E7368",
-      "--dark-lit-rim-mid": "#28645B",
-      "--dark-lit-rim-low": "#21544C",
-    };
-    const sheet = {
-      "--zoom": 1,
-      "--lines": 2,
-      "--look-font": "-apple-system",
-      "--look-mono": "Menlo",
-    };
-    expect(previewStyle({ ...KEPT, accent: "teal" }, CHOICES)).toEqual({
-      ...sheet,
-      ...paint,
-      "--dark-focused-edge": "#42938F",
-    });
-    const every = {
-      accent: "#FF8800",
-      background: "#102030",
-      text: "#123456",
-      card: "#405060",
-      border: "#FF00FF",
-      highlight: "#654321",
-    };
-    const strong: Kept = {
+  it.each(["light", "dark"] as const)(
+    "under high contrast the %s preview wears the strong colours with either theme",
+    (mode) => {
+      const wants =
+        mode === "light"
+          ? {
+              background: "#EEEFF4",
+              title: "#15171E",
+              card: "#FFFFFF",
+              tile: "#F1F2F7",
+              border: "#B7BACB",
+              edge: "#A7ABBE",
+              text: "#15171E",
+              muted: "#464955",
+              placeholder: "#5E6170",
+              "panel-muted": "#464955",
+              selected: "#E9E9FB",
+            }
+          : {
+              background: "#131622",
+              title: "#F4F5F7",
+              card: "#1F2437",
+              tile: "#191D2C",
+              border: "#3B405A",
+              edge: "#484D6D",
+              text: "#F4F5F7",
+              muted: "#BABCC9",
+              placeholder: "#AEB0BE",
+              "panel-muted": "#BABCC9",
+              selected: "#282C46",
+            };
+      for (const tone of ["violet", "slate"] as const) {
+        const kept: Kept = { ...KEPT, tone, "high-contrast": true };
+        const seen = Object.fromEntries(
+          Object.keys(wants).map((name) => [name, shown(kept, mode, name)]),
+        );
+        expect(seen, tone).toEqual(wants);
+      }
+    },
+  );
+
+  it.each(
+    FIXTURE.map(
+      (one) => [`${one.tone} ${one.accent} ${one.mode} ${JSON.stringify(one.own)}`, one] as const,
+    ),
+  )("the preview shows the colours of the panel for %s", (_, one) => {
+    const kept: Kept = {
       ...KEPT,
-      accent: "teal",
-      "high-contrast": true,
-      colors: { light: every, dark: every },
+      tone: one.tone,
+      accent: one.accent,
+      colors: { [one.mode]: one.own },
     };
-    expect(previewStyle(strong, CHOICES)).toEqual({
-      ...sheet,
-      ...paint,
-      "--dark-focused-edge": "#5EEAD4",
-    });
+    const wants: Record<string, string> = {
+      ...surfacesIn(one),
+      selected: one.worn.selected,
+      "focused-edge": one.worn.focusedEdge,
+    };
+    const seen = Object.fromEntries(
+      Object.keys(wants).map((name) => [name, shown(kept, one.mode, name, FIXTURE_CHOICES)]),
+    );
+    expect(seen).toEqual(wants);
   });
 
   it("the preview lifts the lit inks when the highlight of another accent needs it", () => {
     const choices = {
       ...CHOICES,
-      accents: CHOICES.accents.map((one) =>
-        one.id === "teal" ? { ...one, lightSelected: "#1C4740" } : one,
-      ),
+      accents: {
+        ...ACCENTS,
+        violet: ACCENTS.violet.map((one) =>
+          one.id === "teal" ? { ...one, lightSelected: "#1C4740" } : one,
+        ),
+      },
     };
     const style = previewStyle({ ...KEPT, accent: "teal" }, choices) as Record<string, unknown>;
     for (const name of ["text", "muted", "hue-text"]) {
@@ -805,7 +1102,8 @@ describe("the colours of the panel", () => {
         "aria-expanded",
         "true",
       );
-      expect(screen.getByLabelText("Fondo · Claro")).toHaveValue("#102030");
+      expect(screen.getByLabelText("Fondo · Claro")).toHaveValue("#edf8ff");
+      expect(screen.getByText(/se ajustaron a este modo/)).toBeInTheDocument();
     } finally {
       vi.mocked(invoke).mockImplementation(real as never);
     }
@@ -844,12 +1142,27 @@ describe("the colours of the panel", () => {
   it("an unreadable pair is warned about and the high contrast says it wins", async () => {
     const who = await painting();
     fireEvent.change(screen.getByLabelText("Texto · Claro"), { target: { value: "#ffffff" } });
-    const warning = await screen.findByText(/Texto sobre Tarjeta \(Claro\): 1\.0:1, se lee mal/);
+    const warning = await screen.findByText(/Texto sobre Tarjeta \(Claro\): 1\.1:1, se lee mal/);
     expect(warning).toBeInTheDocument();
     expect(screen.queryByText(/El contraste alto está activo/)).toBeNull();
     await who.click(screen.getByRole("switch", { name: "Contraste alto" }));
     expect(await screen.findByText(/El contraste alto está activo/)).toBeInTheDocument();
     expect(screen.queryByText(/se lee mal/)).toBeNull();
+  });
+
+  it("a colour that does not suit the mode shows the one worn and keeps the one chosen", async () => {
+    await painting();
+    const invoke = await saved();
+    const said = /se ajustaron a este modo/;
+    const picker = screen.getByLabelText("Tarjeta · Claro");
+    fireEvent.change(picker, { target: { value: "#d8f0dc" } });
+    await screen.findByRole("button", { name: "Tarjeta: quitar tu color" });
+    expect(screen.queryByText(said)).toBeNull();
+    picker.focus();
+    fireEvent.change(picker, { target: { value: "#405060" } });
+    expect(await screen.findByText(said)).toBeInTheDocument();
+    expect(picker).toHaveValue("#dee9f5");
+    expect(lastKept(invoke)).toEqual({ light: { card: "#405060" }, dark: {} });
   });
 
   it("picking a preset accent takes back your own accent and leaves the rest", async () => {

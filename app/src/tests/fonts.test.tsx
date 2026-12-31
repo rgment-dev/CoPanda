@@ -33,7 +33,7 @@ const CHOICES: Choices = {
   code: { id: "", label: "Consolas", css: "Consolas" },
   codes: [{ id: "Fira Code", label: "Fira Code", css: '"Fira Code"' }],
   plainSystem: true,
-  accents: [],
+  accents: { violet: [], slate: [], strong: [] },
 };
 
 const SYSTEM_IS_COMIC: Choices = {

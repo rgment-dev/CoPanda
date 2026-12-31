@@ -479,6 +479,17 @@ fn under(bench: &Bench, at: slint::LogicalPosition) -> i32 {
         .expect("a card under the pointer")
 }
 
+fn painted_under(bench: &Bench, at: slint::LogicalPosition) -> i32 {
+    i_slint_backend_testing::ElementHandle::find_by_element_type_name(&bench.panel, "CardView")
+        .find(|card| {
+            let top = card.absolute_position().y;
+            (top..top + card.size().height).contains(&at.y)
+        })
+        .and_then(|card| card.accessible_item_index())
+        .and_then(|at| i32::try_from(at).ok())
+        .expect("a card under the pointer")
+}
+
 #[test]
 fn the_mark_stays_on_its_card_while_the_wheel_moves_the_list_and_lands_under_the_pointer() {
     let bench = bench(200, false);
@@ -495,7 +506,7 @@ fn the_mark_stays_on_its_card_while_the_wheel_moves_the_list_and_lands_under_the
         assert_eq!(bench.panel.get_hovered(), 2, "it jumped at turn {turn}");
     }
     crate::wheel::frames(40);
-    let now = under(&bench, at);
+    let now = painted_under(&bench, at);
     assert!(now > 2, "the list did not move");
     assert_eq!(bench.panel.get_hovered(), now);
 }

@@ -18,6 +18,10 @@ export type PanelSize = "normal" | "large" | "tall";
 
 export type PasteWith = "double-click" | "single-click";
 
+export type Tone = "violet" | "slate";
+
+export const TONES: Tone[] = ["violet", "slate"];
+
 export type BubbleColor = "note" | "panel" | "indigo" | "mint";
 
 export type BubbleShape = "straight" | "rounded" | "pointed";
@@ -50,6 +54,7 @@ export type Kept = {
   density?: Density;
   font?: string | null;
   "code-font"?: string | null;
+  tone?: Tone;
   accent?: string;
   "panel-size"?: PanelSize;
   "high-contrast"?: boolean;
@@ -197,9 +202,9 @@ export type Paint = {
   dark: string;
   lightSelected: string;
   darkSelected: string;
-  lightStrong?: string;
-  darkStrong?: string;
 };
+
+export type Accents = Record<Tone | "strong", Paint[]>;
 
 export type Choices = {
   text: Offered;
@@ -207,11 +212,8 @@ export type Choices = {
   code: Offered;
   codes: Offered[];
   plainSystem: boolean;
-  accents: Paint[];
-  surfaces?: Record<"light" | "dark", Ground>;
+  accents: Accents;
 };
-
-export type Ground = { background: string; text: string; card: string; border: string };
 
 export const SIZES: TextSize[] = ["small", "normal", "large", "larger"];
 
@@ -219,18 +221,14 @@ export const DENSITIES: Density[] = ["compact", "normal", "comfortable", "list"]
 
 export const PANEL_SIZES: PanelSize[] = ["normal", "large", "tall"];
 
-export const BUBBLE_COLORS: { id: BubbleColor; light: string; dark: string }[] = [
-  { id: "panel", light: "#242840", dark: "#242840" },
-  { id: "note", light: "#FDE9B5", dark: "#FDE9B5" },
-  { id: "indigo", light: "#E9E9FB", dark: "#E9E9FB" },
-  { id: "mint", light: "#DDF5E8", dark: "#DDF5E8" },
-];
+export const BUBBLE_COLORS: BubbleColor[] = ["panel", "note", "indigo", "mint"];
 
-export const BUBBLE_INKS: Record<BubbleColor, { body: string; hue: string; edge: string }> = {
-  panel: { body: "#E6E7EB", hue: "#A5B4FC", edge: "#4A5085" },
-  note: { body: "#3A2A06", hue: "#7A4E07", edge: "#F5D07A" },
-  indigo: { body: "#1B1D25", hue: "#4F46E5", edge: "#B4B1EC" },
-  mint: { body: "#12301F", hue: "#1D7A4A", edge: "#9FDDBC" },
+export type BubbleInks = { paper: string; body: string; hue: string; edge: string };
+
+export const BUBBLE_INKS: Record<Exclude<BubbleColor, "panel">, BubbleInks> = {
+  note: { paper: "#FDE9B5", body: "#3A2A06", hue: "#7A4E07", edge: "#F5D07A" },
+  indigo: { paper: "#E9E9FB", body: "#1B1D25", hue: "#4F46E5", edge: "#B4B1EC" },
+  mint: { paper: "#DDF5E8", body: "#12301F", hue: "#1D7A4A", edge: "#9FDDBC" },
 };
 
 export const BUBBLE_CORNERS: Record<BubbleShape, number> = {
@@ -273,6 +271,7 @@ export const PLAIN_LOOK: Partial<Kept> = {
   density: "normal",
   font: null,
   "code-font": null,
+  tone: "violet",
   accent: "indigo",
   "panel-size": "normal",
   "high-contrast": false,
@@ -332,8 +331,9 @@ export function reachable(root: ParentNode) {
   }
 }
 
-export function wear(look: Look) {
+export function wear(look: Look, tone: Tone = "violet") {
   const root = document.documentElement;
+  root.dataset.tone = tone;
   if (look === "system") {
     root.removeAttribute("data-theme");
     return;
@@ -352,7 +352,7 @@ export function useKept() {
   const land = useCallback((one: Kept) => {
     held.current = one;
     setKept(one);
-    wear(one.theme);
+    wear(one.theme, one.tone);
     adopt(one.locale);
     invoke("relabel", { locale: one.locale }).catch(() => {});
   }, []);
@@ -393,8 +393,8 @@ export function useKept() {
       const next = { ...was, ...what };
       held.current = next;
       setKept(next);
-      if (what.theme) {
-        wear(what.theme);
+      if (what.theme || what.tone) {
+        wear(next.theme, next.tone);
       }
       if ("locale" in what) {
         adopt(what.locale ?? null);

@@ -166,7 +166,7 @@ describe("the window", () => {
     const who = userEvent.setup();
     render(<App />);
     await who.click(await screen.findByRole("button", { name: "Apariencia" }));
-    const theme = within(await screen.findByRole("radiogroup", { name: "Tema" }));
+    const theme = within(await screen.findByRole("radiogroup", { name: "Modo" }));
     await who.click(theme.getByRole("radio", { name: "Claro" }));
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
     await who.click(theme.getByRole("radio", { name: "El del sistema" }));
@@ -178,7 +178,7 @@ describe("the window", () => {
     const { invoke } = await import("@tauri-apps/api/core");
     render(<App />);
     await who.click(await screen.findByRole("button", { name: "Apariencia" }));
-    const theme = within(await screen.findByRole("radiogroup", { name: "Tema" }));
+    const theme = within(await screen.findByRole("radiogroup", { name: "Modo" }));
     await who.click(theme.getByRole("radio", { name: "Oscuro" }));
     expect(invoke).toHaveBeenCalledWith("keep", {
       config: expect.objectContaining({ theme: "dark" }),

@@ -1,5 +1,5 @@
-use crate::{Card, Panel};
-use cp_config::look::{Accent, Colors, READABLE, Tokens, contrast, mix};
+use crate::{Card, Chip, FormRow, Panel};
+use cp_config::look::{Accent, Colors, READABLE, Tokens, Tone, contrast, mix};
 use i_slint_backend_testing::ElementHandle;
 use i_slint_core::item_tree::ItemRc;
 use i_slint_core::items::{
@@ -7,8 +7,9 @@ use i_slint_core::items::{
 };
 use i_slint_core::lengths::{LogicalPoint, LogicalRect};
 use i_slint_core::window::WindowInner;
-use slint::platform::WindowEvent;
+use slint::platform::{PointerEventButton, WindowEvent};
 use slint::{Brush, Color, ComponentHandle, VecModel};
+use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -93,20 +94,28 @@ fn over(ground: u32, color: Color) -> u32 {
 }
 
 fn unread(panel: &Panel) -> Vec<String> {
-    let mut faint = unread_at(panel, End::First);
-    faint.extend(unread_at(panel, End::Last));
+    unread_in(panel, "CardView")
+}
+
+fn unread_in(panel: &Panel, kind: &str) -> Vec<String> {
+    let mut faint = unread_at(panel, kind, End::First);
+    faint.extend(unread_at(panel, kind, End::Last));
     faint
 }
 
-fn unread_at(panel: &Panel, end: End) -> Vec<String> {
-    let card = ElementHandle::find_by_element_type_name(panel, "CardView")
-        .next()
-        .expect("the card is there");
-    let (at, size) = (card.absolute_position(), card.size());
-    let inside = LogicalRect::new(
+fn place_of(element: &ElementHandle) -> LogicalRect {
+    let (at, size) = (element.absolute_position(), element.size());
+    LogicalRect::new(
         LogicalPoint::new(at.x, at.y),
         i_slint_core::lengths::LogicalSize::new(size.width, size.height),
-    );
+    )
+}
+
+fn unread_at(panel: &Panel, kind: &str, end: End) -> Vec<String> {
+    let inside: Vec<_> = ElementHandle::find_by_element_type_name(panel, kind)
+        .map(|one| place_of(&one))
+        .collect();
+    assert!(!inside.is_empty(), "no {kind} is there");
     let mut all = Vec::new();
     let root = ItemRc::new_root(WindowInner::from_pub(panel.window()).component());
     walk(&root, 1.0, end, &mut all);
@@ -120,7 +129,7 @@ fn unread_at(panel: &Panel, end: End) -> Vec<String> {
         for point in [LogicalPoint::new(ink.place.min_x() + 1.0, middle.y), middle] {
             let under = |one: &&Painted| one.said.is_none() && one.place.contains(point);
             let covered = all[order..].iter().filter(under).count() > 0;
-            if covered || !inside.contains(point) {
+            if covered || !inside.iter().any(|one| one.contains(point)) {
                 continue;
             }
             measured += 1;
@@ -209,12 +218,12 @@ fn cards() -> Vec<Card> {
     all
 }
 
-fn chosen(light: bool, tokens: Tokens) -> cp_config::palette::Palette {
+fn chosen(tone: Tone, light: bool, tokens: Tokens) -> cp_config::palette::Palette {
     let colors = Colors {
         light: tokens,
         dark: tokens,
     };
-    cp_config::palette::palette(Accent::Indigo, &colors, light, false)
+    cp_config::palette::palette(tone, Accent::Indigo, &colors, light, false)
 }
 
 fn looks() -> Vec<(&'static str, bool, Tokens)> {
@@ -243,6 +252,10 @@ fn cards_of_ones_own() -> Vec<(&'static str, bool, Tokens)> {
         ("light with the hardest card", true, card(0x667755)),
         ("dark with a pale card", false, card(0xF5E6C8)),
     ]
+}
+
+fn next_frame() {
+    i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(1));
 }
 
 fn settle() {
@@ -293,9 +306,12 @@ fn assert_reads(looks: &[(&str, bool, Tokens)], cards: &[Card]) {
     panel.show().expect("the panel shows");
     let theme = panel.global::<crate::Theme>();
     let mut faint = std::collections::BTreeSet::new();
-    for (name, light, tokens) in looks {
+    for (tone, (name, light, tokens)) in Tone::ALL
+        .into_iter()
+        .flat_map(|tone| looks.iter().map(move |look| (tone, look)))
+    {
         theme.set_light(*light);
-        crate::dress::paint(&theme, &chosen(*light, *tokens));
+        crate::dress::paint(&theme, &chosen(tone, *light, *tokens));
         for card in cards {
             let what = format!("{} {}", card.kind, card.face);
             let with_every_button = !card.files_badge.is_empty() || !card.alert.is_empty();
@@ -314,7 +330,9 @@ fn assert_reads(looks: &[(&str, bool, Tokens)], cards: &[Card]) {
                 settle();
                 let mut note = |on: &str| {
                     for one in unread(&panel) {
-                        faint.insert(format!("{name}, {what}, {view}, pointer on {on}: {one}"));
+                        faint.insert(format!(
+                            "{tone:?} {name}, {what}, {view}, pointer on {on}: {one}"
+                        ));
                     }
                 };
                 note("nothing");
@@ -377,7 +395,7 @@ fn three_days() -> Panel {
     };
     crate::dress::paint(
         &panel.global::<crate::Theme>(),
-        &chosen(false, Tokens::default()),
+        &chosen(Tone::default(), false, Tokens::default()),
     );
     let all = vec![day(1, "Hoy"), day(2, DAY), day(3, "Antes")];
     panel.set_cards(Rc::new(VecModel::from(all)).into());
@@ -428,4 +446,309 @@ fn only_the_day_right_under_a_sheet_goes_and_it_is_back_when_the_sheet_closes() 
     hides("Antes", "the ways to paste the second card");
     panel.set_sheet_narrow(true);
     hides("", "a narrow sheet hangs from the chips");
+}
+
+fn chips() -> Vec<Chip> {
+    let chip = |key: &str, label: &str| Chip {
+        key: key.into(),
+        label: label.into(),
+        count: "12".into(),
+        ..Default::default()
+    };
+    vec![
+        Chip {
+            selected: true,
+            ..chip("text", "Texto")
+        },
+        chip("code", "Código"),
+        chip("link", "Enlace"),
+        Chip {
+            own: true,
+            first_own: true,
+            ..chip("#factura", "Factura")
+        },
+    ]
+}
+
+#[test]
+fn the_filters_read_chosen_resting_and_under_the_pointer() {
+    let panel = three_days();
+    panel.set_chips(Rc::new(VecModel::from(chips())).into());
+    let theme = panel.global::<crate::Theme>();
+    let mut faint = std::collections::BTreeSet::new();
+    for (tone, (name, light, tokens)) in Tone::ALL
+        .into_iter()
+        .flat_map(|tone| looks().into_iter().map(move |look| (tone, look)))
+    {
+        theme.set_light(light);
+        crate::dress::paint(&theme, &chosen(tone, light, tokens));
+        settle();
+        let pills: Vec<_> = ElementHandle::find_by_element_type_name(&panel, "Pill").collect();
+        assert_eq!(pills.len(), chips().len());
+        let mut note = |on: usize| {
+            for one in unread_in(&panel, "Pill") {
+                faint.insert(format!("{tone:?} {name}, pointer on {on}: {one}"));
+            }
+        };
+        for (at, pill) in pills.iter().enumerate() {
+            let position = middle_of(place_of(pill));
+            panel
+                .window()
+                .dispatch_event(WindowEvent::PointerMoved { position });
+            settle();
+            note(at);
+        }
+    }
+    assert!(
+        faint.is_empty(),
+        "{}",
+        faint.into_iter().collect::<Vec<_>>().join("\n")
+    );
+}
+
+fn middle_of(place: LogicalRect) -> slint::LogicalPosition {
+    let middle = place.center();
+    slint::LogicalPosition::new(middle.x, middle.y)
+}
+
+fn painted(panel: &Panel) -> Vec<Painted> {
+    let root = ItemRc::new_root(WindowInner::from_pub(panel.window()).component());
+    let mut all = Vec::new();
+    walk(&root, 1.0, End::First, &mut all);
+    all
+}
+
+fn wear(panel: &Panel, tone: Tone, light: bool, contrast: bool, tokens: Tokens) {
+    let colors = Colors {
+        light: tokens,
+        dark: tokens,
+    };
+    let worn = cp_config::palette::palette(tone, Accent::Indigo, &colors, light, contrast);
+    let theme = panel.global::<crate::Theme>();
+    theme.set_light(light);
+    theme.set_contrast(contrast);
+    crate::dress::paint(&theme, &worn);
+}
+
+fn selected_cards(panel: &Panel) -> Vec<bool> {
+    ElementHandle::find_by_element_type_name(panel, "CardView")
+        .map(|card| card.accessible_item_selected() == Some(true))
+        .collect()
+}
+
+#[test]
+fn the_mark_moves_to_another_card_without_waiting_for_its_animation() {
+    let panel = three_days();
+    for contrast in [false, true] {
+        wear(&panel, Tone::Violet, false, contrast, Tokens::default());
+        panel.set_current(0);
+        settle();
+        assert_eq!(selected_cards(&panel), [true, false, false]);
+        panel.set_current(1);
+        assert_eq!(panel.get_current(), 1);
+        assert_eq!(selected_cards(&panel), [false, true, false], "{contrast}");
+    }
+}
+
+fn borders_of(item: &ItemRc, place: LogicalRect, all: &mut Vec<f32>) {
+    let geometry = item.geometry();
+    let here = LogicalRect::new(item.map_to_window(geometry.origin), geometry.size);
+    if here == place {
+        if let Some(one) = item.downcast::<BasicBorderRectangle>() {
+            all.push(one.as_pin_ref().border_width().get());
+        } else if let Some(one) = item.downcast::<BorderRectangle>() {
+            all.push(one.as_pin_ref().border_width().get());
+        }
+    }
+    let mut child = item.first_child();
+    while let Some(one) = child {
+        borders_of(&one, place, all);
+        child = one.next_sibling();
+    }
+}
+
+fn edges_of_the_cards(panel: &Panel) -> Vec<f32> {
+    let root = ItemRc::new_root(WindowInner::from_pub(panel.window()).component());
+    ElementHandle::find_by_element_type_name(panel, "CardView")
+        .flat_map(|card| {
+            let mut all = Vec::new();
+            borders_of(&root, place_of(&card), &mut all);
+            assert!(!all.is_empty(), "the card is not painted");
+            all
+        })
+        .collect()
+}
+
+#[test]
+fn a_card_has_no_edge_unless_there_is_contrast_or_an_edge_of_ones_own() {
+    let panel = three_days();
+    let edged = Tokens {
+        border: Some(0x654321),
+        ..Tokens::default()
+    };
+    for tone in Tone::ALL {
+        for light in [true, false] {
+            for (contrast, tokens, width) in [
+                (false, Tokens::default(), 0.0),
+                (false, edged, 1.0),
+                (true, Tokens::default(), 1.0),
+            ] {
+                wear(&panel, tone, light, contrast, tokens);
+                settle();
+                let edges = edges_of_the_cards(&panel);
+                assert!(
+                    edges.iter().all(|one| *one == width),
+                    "{tone:?} {light} {contrast}: {edges:?}"
+                );
+            }
+        }
+    }
+}
+
+const WAY: &str = "Texto plano";
+
+fn with_ways_to_paste() -> (Panel, Rc<RefCell<Vec<String>>>) {
+    let panel = three_days();
+    let row = |key: &str, label: &str| FormRow {
+        key: key.into(),
+        label: label.into(),
+        preview: "abc".into(),
+    };
+    let rows = vec![row("plain", WAY), row("upper", "Mayúsculas")];
+    panel.set_sheet_rows(Rc::new(VecModel::from(rows)).into());
+    let chosen = Rc::new(RefCell::new(Vec::new()));
+    let seen = chosen.clone();
+    panel.on_sheet_chosen(move |key| seen.borrow_mut().push(key.to_string()));
+    (panel, chosen)
+}
+
+fn way_place(panel: &Panel) -> Option<LogicalRect> {
+    painted(panel)
+        .into_iter()
+        .find(|one| one.said.as_deref() == Some(WAY))
+        .map(|one| one.place)
+}
+
+fn click_the_way(panel: &Panel) {
+    let position = middle_of(way_place(panel).expect("the way is painted"));
+    let window = panel.window();
+    window.dispatch_event(WindowEvent::PointerMoved { position });
+    window.dispatch_event(WindowEvent::PointerPressed {
+        position,
+        button: PointerEventButton::Left,
+    });
+    window.dispatch_event(WindowEvent::PointerReleased {
+        position,
+        button: PointerEventButton::Left,
+    });
+}
+
+#[test]
+fn a_sheet_that_is_leaving_is_still_seen_and_no_longer_takes_a_click() {
+    let (panel, chosen) = with_ways_to_paste();
+    panel.set_sheet_open(true);
+    settle();
+    click_the_way(&panel);
+    assert_eq!(*chosen.borrow(), ["plain"], "an open sheet takes the click");
+    panel.set_sheet_open(false);
+    assert!(way_place(&panel).is_some());
+    i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(50));
+    click_the_way(&panel);
+    assert_eq!(*chosen.borrow(), ["plain"]);
+    settle();
+    assert!(way_place(&panel).is_none(), "the sheet is gone");
+}
+
+fn veils(panel: &Panel) -> usize {
+    let ground = rgb(panel.global::<crate::Theme>().get_panel());
+    painted(panel)
+        .into_iter()
+        .filter(|one| {
+            one.said.is_none()
+                && rgb(one.color) == ground
+                && (140..=155).contains(&one.color.alpha())
+        })
+        .count()
+}
+
+fn motions(theme: &crate::Theme<'_>) -> [i64; 11] {
+    [
+        theme.get_appear(),
+        theme.get_rise(),
+        theme.get_light_up(),
+        theme.get_warm_up(),
+        theme.get_bar_in(),
+        theme.get_bar_out(),
+        theme.get_icons(),
+        theme.get_sheet_in(),
+        theme.get_sheet_rise(),
+        theme.get_sheet_out(),
+        theme.get_dim(),
+    ]
+}
+
+#[test]
+fn a_sheet_veils_the_other_cards_and_moves_in_its_own_time() {
+    let (panel, _) = with_ways_to_paste();
+    wear(&panel, Tone::Violet, false, false, Tokens::default());
+    assert_eq!(
+        motions(&panel.global::<crate::Theme>()),
+        [140, 140, 70, 110, 140, 90, 110, 140, 200, 110, 150]
+    );
+    settle();
+    assert_eq!(veils(&panel), 0);
+    panel.set_sheet_open(true);
+    settle();
+    assert!(veils(&panel) > 0);
+    panel.set_sheet_open(false);
+    settle();
+    assert_eq!(veils(&panel), 0);
+}
+
+#[test]
+fn a_held_arrow_marks_without_moving_and_a_single_step_moves_again() {
+    let (panel, _) = with_ways_to_paste();
+    wear(&panel, Tone::Violet, false, false, Tokens::default());
+    let theme = panel.global::<crate::Theme>();
+    let step = |to: i32, after: u64| {
+        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(after));
+        panel.set_current(to);
+        next_frame();
+        [
+            theme.get_light_up(),
+            theme.get_let_go(),
+            theme.get_bar_in(),
+            theme.get_bar_out(),
+            theme.get_icons(),
+        ]
+    };
+    let moves = [70, 110, 140, 90, 110];
+    assert_eq!(step(1, 1_000), moves);
+    assert_eq!(step(0, 33), [0; 5]);
+    assert_eq!(step(1, 33), [0; 5]);
+    settle();
+    assert_eq!(step(0, 1_000), moves);
+}
+
+#[test]
+fn with_contrast_nothing_moves_and_no_veil_is_drawn() {
+    let (panel, _) = with_ways_to_paste();
+    wear(&panel, Tone::Violet, false, true, Tokens::default());
+    let still = motions(&panel.global::<crate::Theme>());
+    assert_eq!(still[1..], [0; 10], "only the panel still fades in");
+    settle();
+    panel.set_sheet_open(true);
+    next_frame();
+    let at_once = way_place(&panel).expect("the sheet is there at once");
+    assert_eq!(veils(&panel), 0);
+    settle();
+    assert_eq!(veils(&panel), 0);
+    assert_eq!(
+        way_place(&panel),
+        Some(at_once),
+        "and it is already in its place"
+    );
+    panel.set_sheet_open(false);
+    next_frame();
+    assert!(way_place(&panel).is_none(), "the sheet is gone at once");
 }

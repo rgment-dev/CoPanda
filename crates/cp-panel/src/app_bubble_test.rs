@@ -110,9 +110,9 @@ fn a_pointer_that_jumps_after_a_copy_lands_marks_the_card_it_lands_on() {
 fn a_pointer_that_only_trembles_after_a_key_leaves_the_card_chosen_by_the_key() {
     let bench = bench();
     jump(&bench, 3);
+    let still = over(&bench, 3, 100.0);
     press(&bench.panel, &[], &Key::DownArrow.into());
     let chosen = bench.panel.get_marked();
-    let still = over(&bench, 3, 100.0);
     for step in [0.0, 1.0, 2.0, 1.0] {
         point(&bench.panel, LogicalPosition::new(still.x + step, still.y));
         frames(4);
@@ -171,5 +171,36 @@ fn a_pointer_back_from_outside_raises_the_bubble_of_the_same_card() {
     window.dispatch_event(WindowEvent::PointerExited);
     frames(60);
     jump(&bench, 2);
+    rises(&bench, 2);
+}
+
+#[test]
+fn a_change_of_contrast_under_the_panel_raises_the_bubble_on_show_anew() {
+    let bench = bench();
+    jump(&bench, 2);
+    rises(&bench, 2);
+    let shelf = bench.app.state.borrow().kept.clone();
+    let mut kept = shelf.get();
+    kept.hides = false;
+    kept.look.own_contrast = true;
+    shelf.set(kept);
+    let balloon = bench.app.state.borrow().balloon.clone();
+    let theme = bench.panel.global::<crate::Theme>();
+
+    balloon.hide();
+    let light = shelf.get().light(here::system_is_light());
+    super::dress(&bench.panel, "", light);
+    crate::dress::dress(bench.panel.global::<crate::Theme>(), shelf.get());
+    frames(60);
+    assert_eq!(up(&bench), None, "dressing alone raises nothing");
+
+    theme.set_contrast(false);
+    frames(60);
+    balloon.hide();
+    frames(60);
+    assert_eq!(up(&bench), None);
+    super::watch_leaving(&bench.panel, &bench.app.state);
+    frames(80);
+    assert!(theme.get_contrast());
     rises(&bench, 2);
 }

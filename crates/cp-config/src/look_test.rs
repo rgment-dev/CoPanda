@@ -1,5 +1,5 @@
 use super::*;
-use crate::palette::palette;
+use crate::palette::{ground, palette};
 
 const LIGHT_CARD: u32 = 0xFFFFFF;
 const LIGHT_PANEL: u32 = 0xEEEFF4;
@@ -127,11 +127,30 @@ fn a_legacy_font_is_offered_when_its_file_is_on_disk() {
     assert_eq!(ids(&offered.texts), ["avenir-next"]);
     assert_eq!(offered.text.label, "SF Pro");
     assert!(offered.codes.is_empty());
-    assert_eq!(offered.accents.len(), Accent::ALL.len());
-    assert_eq!(offered.accents[0].light, "#4F46E5");
-    assert_eq!(offered.accents[0].dark, "#A5B4FC");
-    assert_eq!(offered.accents[0].light_selected, "#E5EBFF");
-    assert_eq!(offered.accents[0].dark_selected, "#2C3364");
+    let accents = offered.accents;
+    for (offered, factory) in [
+        (
+            &accents.violet,
+            ["#5B4BDB", "#A5A1FF", "#E4E4FC", "#2A2650"],
+        ),
+        (&accents.slate, ["#4F46E5", "#A5B4FC", "#E5EBFF", "#272C4E"]),
+        (
+            &accents.strong,
+            ["#4F46E5", "#A5B4FC", "#E9E9FB", "#282C46"],
+        ),
+    ] {
+        assert_eq!(offered.len(), Accent::ALL.len());
+        let first = &offered[0];
+        assert_eq!(
+            [
+                &first.light,
+                &first.dark,
+                &first.light_selected,
+                &first.dark_selected
+            ],
+            factory
+        );
+    }
 }
 
 #[test]
@@ -394,19 +413,41 @@ fn the_fonts_offered_are_those_of_the_system_it_runs_on() {
 
 #[test]
 fn the_window_reads_the_selected_colours_in_its_own_case() {
-    let said = serde_json::to_value(&choices_here().accents[0]).expect("serializes");
-    assert_eq!(said["lightSelected"], "#E5EBFF");
-    assert_eq!(said["darkSelected"], "#2C3364");
-    assert_eq!(said["lightStrong"], "#E9E9FB");
-    assert_eq!(said["darkStrong"], "#282C46");
+    let said = serde_json::to_value(choices_here().accents).expect("serializes");
+    assert_eq!(said["violet"][0]["lightSelected"], "#E4E4FC");
+    assert_eq!(said["violet"][0]["darkSelected"], "#2A2650");
+    assert_eq!(said["slate"][0]["darkSelected"], "#272C4E");
+    assert_eq!(said["strong"][0]["lightSelected"], "#E9E9FB");
+    assert_eq!(said["strong"][0]["darkSelected"], "#282C46");
 }
 
 #[test]
 fn with_contrast_the_window_offers_the_chosen_card_the_panel_paints() {
-    for (one, offered) in Accent::ALL.into_iter().zip(choices_here().accents) {
-        let painted = |light| hex(palette(one, &Colors::default(), light, true).selected);
-        assert_eq!(offered.light_strong, painted(true), "{}", one.key());
-        assert_eq!(offered.dark_strong, painted(false), "{}", one.key());
+    for tone in Tone::ALL {
+        for (one, offered) in Accent::ALL.into_iter().zip(choices_here().accents.strong) {
+            let painted = |light| hex(palette(tone, one, &Colors::default(), light, true).selected);
+            assert_eq!(offered.light_selected, painted(true), "{}", one.key());
+            assert_eq!(offered.dark_selected, painted(false), "{}", one.key());
+        }
+    }
+}
+
+#[test]
+fn with_each_tone_the_window_offers_the_accent_and_chosen_card_the_panel_paints() {
+    let offered = choices_here().accents;
+    for (tone, offered) in [(Tone::Violet, offered.violet), (Tone::Slate, offered.slate)] {
+        for (one, offered) in Accent::ALL.into_iter().zip(offered) {
+            let painted = |light| palette(tone, one, &Colors::default(), light, false);
+            let (light, dark) = (painted(true), painted(false));
+            assert_eq!(
+                [offered.light, offered.dark],
+                [hex(light.accent), hex(dark.accent)]
+            );
+            assert_eq!(
+                [offered.light_selected, offered.dark_selected],
+                [hex(light.selected), hex(dark.selected)]
+            );
+        }
     }
 }
 
@@ -593,22 +634,25 @@ fn the_contrast_runs_from_one_to_twenty_one_and_is_symmetric() {
 
 #[test]
 fn the_defaults_never_warn_every_preset_accent_reads_on_the_default_surfaces() {
-    for accent in Accent::ALL {
-        for light in [true, false] {
-            let surface = surface(light);
-            let said = palette(accent, &Colors::default(), light, false);
-            for (what, ink, back) in [
-                ("text/background", surface.text, surface.background),
-                ("text/card", surface.text, surface.card),
-                ("text/highlight", surface.text, said.selected),
-                ("accent/card", said.accent, surface.card),
-                ("accent/highlight", said.on_lit.accent, said.selected),
-            ] {
-                let ratio = contrast(ink, back);
-                assert!(
-                    ratio >= READABLE,
-                    "{accent:?} light={light} {what}: {ratio:.2}"
-                );
+    for tone in Tone::ALL {
+        for accent in Accent::ALL {
+            for light in [true, false] {
+                let worn = ground(tone, light);
+                let said = palette(tone, accent, &Colors::default(), light, false);
+                for (what, ink, back) in [
+                    ("text/background", worn.text, worn.background),
+                    ("text/card", worn.text, worn.card),
+                    ("text/highlight", worn.text, said.selected),
+                    ("text/sheet", worn.text, worn.menu),
+                    ("accent/card", said.accent, worn.card),
+                    ("accent/highlight", said.on_lit.accent, said.selected),
+                ] {
+                    let ratio = contrast(ink, back);
+                    assert!(
+                        ratio >= READABLE,
+                        "{tone:?} {accent:?} light={light} {what}: {ratio:.2}"
+                    );
+                }
             }
         }
     }
@@ -616,18 +660,16 @@ fn the_defaults_never_warn_every_preset_accent_reads_on_the_default_surfaces() {
 
 #[test]
 fn the_default_surfaces_are_the_ones_the_panel_paints() {
-    for light in [true, false] {
-        let said = palette(Accent::Indigo, &Colors::default(), light, false);
-        let surface = surface(light);
-        assert_eq!(
-            (said.panel, said.card, said.on_card.body, said.panel_border),
-            (
-                surface.background,
-                surface.card,
-                surface.text,
-                surface.border
-            )
-        );
+    for tone in Tone::ALL {
+        for light in [true, false] {
+            let said = palette(tone, Accent::Indigo, &Colors::default(), light, false);
+            let worn = ground(tone, light);
+            assert_eq!(
+                (said.panel, said.card, said.on_card.body, said.panel_border),
+                (worn.background, worn.card, worn.text, worn.border),
+                "{tone:?} light={light}"
+            );
+        }
     }
 }
 
@@ -666,4 +708,44 @@ fn colors_in_json_still_read_as_objects() {
     let colors: Colors =
         serde_json::from_str(r##"{"light":{"accent":"#FF0000"}}"##).expect("reads");
     assert_eq!(colors.light.accent, Some(0xFF0000));
+}
+
+fn tone_of(text: &str) -> Tone {
+    toml::from_str::<crate::Config>(text).expect("reads").tone
+}
+
+#[test]
+fn a_config_without_a_tone_is_violet() {
+    assert_eq!(Tone::default(), Tone::Violet);
+    assert_eq!(tone_of("theme = \"dark\"\n"), Tone::Violet);
+}
+
+#[test]
+fn a_tone_that_is_unknown_or_of_another_type_falls_back_to_violet_alone() {
+    for odd in [
+        "\"graphite\"",
+        "\"\"",
+        "3",
+        "true",
+        "[\"slate\"]",
+        "{ a = 1 }",
+    ] {
+        let text = format!("tone = {odd}\ntheme = \"dark\"\n");
+        let kept: crate::Config = toml::from_str(&text).expect("reads");
+        assert_eq!(kept.tone, Tone::Violet, "{odd}");
+        assert_eq!(kept.theme, crate::Theme::Dark, "{odd}");
+    }
+}
+
+#[test]
+fn each_tone_goes_to_toml_and_comes_back() {
+    for (tone, said) in [(Tone::Violet, "violet"), (Tone::Slate, "slate")] {
+        let mine = crate::Config {
+            tone,
+            ..crate::Config::default()
+        };
+        let text = toml::to_string(&mine).expect("writes");
+        assert!(text.contains(&format!("tone = \"{said}\"")), "{text}");
+        assert_eq!(tone_of(&text), tone);
+    }
 }

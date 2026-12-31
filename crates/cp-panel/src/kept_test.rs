@@ -146,6 +146,7 @@ fn the_look_chosen_reaches_the_panel_and_a_missing_font_does_not() {
     let chosen = cp_config::Config {
         text_size: cp_config::TextSize::Larger,
         density: cp_config::Density::Comfortable,
+        tone: cp_config::Tone::Slate,
         accent: cp_config::Accent::Teal,
         font: Some("avenir-next".into()),
         code_font: Some("sf-mono".into()),
@@ -164,6 +165,7 @@ fn the_look_chosen_reaches_the_panel_and_a_missing_font_does_not() {
     let look = look_of(&chosen, &offered);
     assert_eq!(look.size, cp_config::TextSize::Larger);
     assert_eq!(look.density, cp_config::Density::Comfortable);
+    assert_eq!(look.tone, cp_config::Tone::Slate);
     assert_eq!(look.accent, cp_config::Accent::Teal);
     assert_eq!(look.font, "Avenir Next");
     assert_eq!(look.mono, "Menlo");
@@ -401,4 +403,35 @@ fn the_format_for_what_is_not_told_apart_is_the_one_the_settings_say() {
         assert_eq!(resolve(Some(&config), &fonts()).undetected, wanted);
     }
     assert_eq!(resolve(None, &fonts()).undetected, Undetected::Txt);
+}
+
+#[test]
+fn settings_written_by_the_former_version_dress_the_panel_in_violet_with_their_choices() {
+    let dir = tempfile::tempdir().expect("a folder");
+    let said = r##"accent = "teal"
+high-contrast = false
+bubble = true
+bubble-color = "note"
+bubble-shape = "straight"
+bubble-size = "small"
+revised = 2
+
+[colors.light]
+card = "#FFFDF5"
+"##;
+    std::fs::write(cp_config::at(dir.path()), said).expect("written");
+    let look = read_from(Some(dir.path()), &fonts()).look;
+    assert_eq!(look.tone, cp_config::Tone::Violet);
+    assert_eq!(look.accent, cp_config::Accent::Teal);
+    assert!(!look.contrast);
+    assert_eq!(look.colors.light.card, Some(0xFFFDF5));
+    assert_eq!(
+        look.bubble,
+        Bubble {
+            on: true,
+            color: cp_config::BubbleColor::Note,
+            shape: cp_config::BubbleShape::Straight,
+            size: cp_config::BubbleSize::Small,
+        }
+    );
 }
