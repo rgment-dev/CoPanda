@@ -54,7 +54,7 @@ export global Theme {
     in-out property <bool> outlined;
     in-out property <color> focused-edge;
     out property <color> focused-halo: accent.with-alpha(focused-edge == accent ? 0.2 : 0.1);
-    out property <color> window-edge: glass ? transparent : apple && !light-ground && !outlined ? panel : panel-border;
+    out property <color> window-edge: glass && !apple ? transparent : glass ? on-panel.body.with-alpha(0.12) : apple && !light-ground && !outlined ? panel : panel-border;
     out property <length> outline: outlined ? 1px : 0px;
     in-out property <color> row-hover;
     in-out property <color> field;

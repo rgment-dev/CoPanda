@@ -21,7 +21,7 @@ fn a_panel() -> crate::Panel {
 }
 
 #[test]
-fn a_panel_in_glass_lets_the_material_through_and_leaves_its_edge_to_the_system() {
+fn a_panel_in_glass_lets_the_material_through_and_draws_its_edge_only_on_a_mac() {
     let panel = a_panel();
     let theme = panel.global::<crate::Theme>();
     dress_in(&theme, in_glass(), Finish::Glass);
@@ -36,9 +36,25 @@ fn a_panel_in_glass_lets_the_material_through_and_leaves_its_edge_to_the_system(
     }
     assert_eq!(theme.get_card_solid().alpha(), 255);
     assert_eq!(theme.get_selected_solid().alpha(), 255);
-    assert_eq!(theme.get_window_edge().alpha(), 0);
+    let mac = cfg!(target_os = "macos");
+    assert_eq!(theme.get_window_edge().alpha() > 0, mac);
     assert_eq!(theme.get_radius(), 0.0);
     assert!(!light_behind(&theme));
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn the_edge_of_a_glass_panel_stands_out_from_the_panel_and_not_from_its_cards() {
+    let panel = a_panel();
+    let theme = panel.global::<crate::Theme>();
+    for (background, card) in [(0x101014, 0xFFFFFF), (0xFFFFFF, 0x101014)] {
+        let mut kept = in_glass();
+        kept.look.colors.dark.background = Some(background);
+        kept.look.colors.dark.card = Some(card);
+        dress_in(&theme, kept, Finish::Glass);
+        let edge = theme.get_window_edge().as_argb_encoded() & 0x00FF_FFFF;
+        assert_ne!(cp_config::look::reads_light(edge), light_behind(&theme));
+    }
 }
 
 #[test]

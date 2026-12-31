@@ -7,6 +7,7 @@ fn off_the_main_thread_no_panel_wears_glass() {
     }
     assert!(!wear_glass(NonNull::dangling(), true));
     assert!(!take_off_glass(NonNull::dangling()));
+    assert!(!round_the_panel(NonNull::dangling(), 14.0, [0.0; 4]));
 }
 
 #[test]
