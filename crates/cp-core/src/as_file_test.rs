@@ -46,6 +46,57 @@ fn every_picture_goes_out_as_it_is_under_the_extension_of_its_bytes() {
     }
 }
 
+fn tiff_of(side: u32) -> Vec<u8> {
+    let mut bytes = Vec::new();
+    let shades = vec![90; (side * side) as usize];
+    tiff::encoder::TiffEncoder::new(std::io::Cursor::new(&mut bytes))
+        .and_then(|mut to| to.write_image::<tiff::encoder::colortype::Gray8>(side, side, &shades))
+        .expect("a TIFF");
+    bytes
+}
+
+#[test]
+fn a_tiff_goes_out_as_a_png_and_the_row_says_so() {
+    let bytes = tiff_of(2);
+    let content = pictured(&bytes);
+    assert_eq!(found(&content), Some(Found::Picture("png")));
+    let file = file_of(&content, Undetected::Txt);
+    assert_eq!(file.extension, "png");
+    assert_eq!(file.kind, Some(Kind::Image));
+    assert_eq!(extension_of(&file.bytes), Some("png"));
+}
+
+#[test]
+fn a_tiff_whose_pixels_are_missing_makes_no_file_instead_of_a_wrong_one() {
+    let mut bytes = tiff_of(64);
+    let strips = bytes
+        .windows(4)
+        .position(|four| four == [0x11, 1, 4, 0])
+        .expect("where the pixels are");
+    bytes[strips + 8..strips + 12].copy_from_slice(&u32::MAX.to_le_bytes());
+    assert_eq!(found(&pictured(&bytes)), Some(Found::Picture("png")));
+    assert_eq!(made(&pictured(&bytes), Undetected::Txt), None);
+}
+
+#[test]
+fn a_big_tiff_costs_more_than_the_same_bytes_copied_and_a_png_does_not() {
+    let bytes = tiff_of(2_048);
+    let mut png = b"\x89PNG\r\n\x1a\n".to_vec();
+    png.resize(bytes.len(), 0);
+    assert!(making_ms(&pictured(&bytes)) > 3.0 * making_ms(&pictured(&png)));
+    assert_eq!(finding_ms(&pictured(&bytes)), 0.0);
+}
+
+#[test]
+fn a_text_that_carries_a_tiff_is_not_charged_for_drawing_it() {
+    let bytes = tiff_of(2_048);
+    let text = Content {
+        image: Some(&bytes),
+        ..worded(Some(Kind::Text), "words")
+    };
+    assert!(3.0 * making_ms(&text) < making_ms(&pictured(&bytes)));
+}
+
 #[test]
 fn a_picture_of_unknown_bytes_or_no_bytes_is_no_file() {
     for bytes in [&b""[..], b"not a picture", b"RIFF\x10\0\0\0WAVEfmt "] {

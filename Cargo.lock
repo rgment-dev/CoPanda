@@ -1340,6 +1340,7 @@ dependencies = [
  "serde_json",
  "tempfile",
  "thiserror 2.0.21",
+ "tiff",
  "tracing",
  "unicode-normalization",
  "url",
@@ -1433,6 +1434,7 @@ dependencies = [
  "symphonia",
  "sys-locale",
  "tempfile",
+ "tiff",
  "unicode-normalization",
  "unicode-segmentation",
 ]

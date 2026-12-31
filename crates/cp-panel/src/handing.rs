@@ -516,8 +516,13 @@ pub fn paste_as_soon(
     let ocr = store.ocr_text(id).ok().flatten();
     if forming::item_bytes(&item) < forming::MADE_ASIDE_FROM {
         let content = here::content_of(&item, ocr.as_deref());
-        let made = forming::product_of(form, &content, by.undetected);
-        return handed(store, by, (id, key), made);
+        // a picture that is packed small is as slow to draw as one that is not
+        let slow = form == Form::AsFile
+            && forming::paced(cp_core::as_file::making_ms(&content)) > forming::INSTANT_MS;
+        if !slow {
+            let made = forming::product_of(form, &content, by.undetected);
+            return handed(store, by, (id, key), made);
+        }
     }
     let what = forming::What::of(id, form, stamp, picked).leaving(by.undetected);
     match forming::make_aside(what, item, ocr, awaited.guessed, awaited.landed) {

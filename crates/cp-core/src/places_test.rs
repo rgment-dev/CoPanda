@@ -80,7 +80,6 @@ fn chats_mail_browsers_and_file_managers_on_windows_take_files() {
         "64gram",
         "olk",
         "outlook",
-        "thunderbird",
         "proton mail",
         "chrome",
         "msedge",
@@ -107,7 +106,6 @@ fn chats_mail_browsers_and_file_managers_on_the_mac_take_files() {
         "net.whatsapp.WhatsApp",
         "com.apple.mail",
         "com.microsoft.Outlook",
-        "org.mozilla.thunderbird",
         "com.apple.Safari",
         "com.google.Chrome",
         "org.mozilla.firefox",
@@ -172,6 +170,19 @@ fn terminals_editors_and_other_programs_do_not_take_files() {
         "com.microsoft.Word",
         "com.apple.systempreferences",
     ] {
+        assert!(!takes_files(&on_the_mac(bundle)), "{bundle} takes no file");
+    }
+}
+
+#[test]
+fn a_mail_program_that_ignores_a_pasted_file_is_asked_where_to_save_it() {
+    for process in ["thunderbird", "betterbird"] {
+        assert!(
+            !takes_files(&on_windows(process, "MozillaWindowClass")),
+            "{process} takes no file"
+        );
+    }
+    for bundle in ["org.mozilla.thunderbird", "eu.betterbird.Betterbird"] {
         assert!(!takes_files(&on_the_mac(bundle)), "{bundle} takes no file");
     }
 }

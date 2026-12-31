@@ -1,6 +1,7 @@
 use crate::code_lang;
 use crate::kind::Kind;
 use crate::paste_as::Content;
+use crate::tiff_png::{drawn_bytes, is_tiff, png_of, turns};
 use crate::word::{docx_of, docx_of_text, is_formatted};
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
@@ -22,6 +23,7 @@ impl Undetected {
 }
 
 const WORD: &str = "docx";
+const PNG: &str = "png";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Found {
@@ -76,7 +78,7 @@ pub fn found(content: &Content) -> Option<Found> {
 pub fn made(content: &Content, undetected: Undetected) -> Option<File> {
     let found = found(content)?;
     let bytes = match found {
-        Found::Picture(_) => content.image?.to_vec(),
+        Found::Picture(extension) => drawn(content.image?, extension)?,
         Found::Formatted => docx_of(content.html.as_deref(), content.rtf)?,
         Found::Unsure if undetected == Undetected::Docx => {
             Some(docx_of_text(written(content)?)).filter(|bytes| !bytes.is_empty())?
@@ -105,6 +107,7 @@ const PEEK_MS_PER_MB: f64 = 19.0;
 const LANGUAGE_MS: f64 = 2.0;
 const WORD_MS_PER_MB: f64 = 45.0;
 const COPY_MS_PER_MB: f64 = 1.0;
+const DRAWN_MS_PER_MB: f64 = 3.0;
 
 fn styled_mb(content: &Content) -> f64 {
     let html = content.html.as_deref().map_or(0, str::len);
@@ -130,7 +133,11 @@ pub fn making_ms(content: &Content) -> f64 {
         Some(Kind::Text) | None => styled_mb(content),
         _ => 0.0,
     };
-    COPY_MS_PER_MB * copied + WORD_MS_PER_MB * styled
+    let drawn = match content.kind {
+        Some(Kind::Image) => content.image.map_or(0, drawn_bytes) as f64 / MB,
+        _ => 0.0,
+    };
+    COPY_MS_PER_MB * copied + WORD_MS_PER_MB * styled + DRAWN_MS_PER_MB * drawn
 }
 
 fn written<'a>(content: &'a Content) -> Option<&'a str> {
@@ -142,17 +149,21 @@ fn written<'a>(content: &'a Content) -> Option<&'a str> {
 
 fn picture_of(bytes: &[u8]) -> Option<Found> {
     extension_of(bytes)
-        .or_else(|| is_tiff(bytes).then_some("tiff"))
+        .or_else(|| is_tiff(bytes).then(|| if turns(bytes) { PNG } else { "tiff" }))
         .map(Found::Picture)
 }
 
-fn is_tiff(bytes: &[u8]) -> bool {
-    bytes.starts_with(b"II*\0") || bytes.starts_with(b"MM\0*")
+fn drawn(bytes: &[u8], extension: &str) -> Option<Vec<u8>> {
+    if extension == PNG && is_tiff(bytes) {
+        png_of(bytes)
+    } else {
+        Some(bytes.to_vec())
+    }
 }
 
 pub fn extension_of(bytes: &[u8]) -> Option<&'static str> {
     if bytes.starts_with(&[0x89, b'P', b'N', b'G']) {
-        return Some("png");
+        return Some(PNG);
     }
     if bytes.starts_with(&[0xFF, 0xD8, 0xFF]) {
         return Some("jpg");
