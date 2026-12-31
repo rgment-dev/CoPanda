@@ -14,5 +14,6 @@ fn a_window_that_does_not_exist_is_refused_not_crashed_on() {
     for window in [0, 0x7fff_ffff] {
         assert!(!wear_acrylic(window, true));
         assert!(!take_off_acrylic(window, false));
+        assert!(!cloak(window, true));
     }
 }

@@ -1,8 +1,9 @@
 use windows::Win32::Foundation::HWND;
 use windows::Win32::Graphics::Dwm::{
-    DWM_SYSTEMBACKDROP_TYPE, DWMSBT_NONE, DWMSBT_TRANSIENTWINDOW, DWMWA_SYSTEMBACKDROP_TYPE,
-    DWMWA_USE_IMMERSIVE_DARK_MODE, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_DEFAULT, DWMWCP_ROUND,
-    DWMWINDOWATTRIBUTE, DwmExtendFrameIntoClientArea, DwmSetWindowAttribute,
+    DWM_SYSTEMBACKDROP_TYPE, DWMSBT_NONE, DWMSBT_TRANSIENTWINDOW, DWMWA_CLOAK,
+    DWMWA_SYSTEMBACKDROP_TYPE, DWMWA_USE_IMMERSIVE_DARK_MODE, DWMWA_WINDOW_CORNER_PREFERENCE,
+    DWMWCP_DEFAULT, DWMWCP_ROUND, DWMWINDOWATTRIBUTE, DwmExtendFrameIntoClientArea,
+    DwmSetWindowAttribute,
 };
 use windows::Win32::UI::Controls::MARGINS;
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -66,6 +67,11 @@ pub fn take_off_acrylic(window: isize, dark: bool) -> bool {
     set(window, DWMWA_WINDOW_CORNER_PREFERENCE, &DWMWCP_DEFAULT);
     let framed = framed(window, &NOTHING);
     backed(window, DWMSBT_NONE) && framed
+}
+
+// a cloaked window is shown, drawn and given the keys like any other, but nobody sees it
+pub fn cloak(window: isize, cloaked: bool) -> bool {
+    set(window, DWMWA_CLOAK, &BOOL::from(cloaked))
 }
 
 fn handle(window: isize) -> HWND {

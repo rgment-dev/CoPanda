@@ -26,6 +26,7 @@ fn aim_again(state: &Rc<RefCell<State>>, ahead: isize) {
 pub fn back_in_sight(ui: &Panel, state: &Rc<RefCell<State>>, ahead: isize) -> bool {
     aim_again(state, ahead);
     state.borrow_mut().behind = true;
+    crate::veil::fall(ui);
     if ui.show().is_err() {
         return false;
     }

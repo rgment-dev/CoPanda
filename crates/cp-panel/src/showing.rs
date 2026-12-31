@@ -339,6 +339,9 @@ pub fn leave_when_left(
         if let WindowEvent::Focused(focused) = event {
             focus(*focused);
         }
+        if let WindowEvent::RedrawRequested = event {
+            crate::veil::drawing();
+        }
         if let WindowEvent::KeyboardInput { event, .. } = event
             && let Some(ui) = weak.upgrade()
         {
