@@ -280,6 +280,15 @@ describe("the text on a card of your own", () => {
   });
 });
 
+describe("the bar of the chosen card", () => {
+  it("is seen on a dark card of your own in the light, and so is the edge of its button", () => {
+    const kept: Kept = { ...KEPT, colors: { light: { card: "#405060" } } };
+    const { highlight, litMark, litEdge } = wornOf(kept, null, "light");
+    expect(contrast(litMark, highlight)).toBeGreaterThanOrEqual(3);
+    expect(contrast(litEdge, highlight)).toBeGreaterThanOrEqual(1.8);
+  });
+});
+
 describe("a single colour of your own", () => {
   it.each([
     [{ card: "#FFFFFF" }, "#F4F4FC", "#FFFFFF"],
@@ -335,6 +344,7 @@ describe("the same colours as the panel", () => {
       selected: said.highlight,
       focusedEdge: said.focusedEdge,
       litEdge: said.litEdge,
+      litMark: said.litMark,
       menu: said.menu,
       menuEdge: said.menuEdge,
       menuAccent: said.menuAccent,

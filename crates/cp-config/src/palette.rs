@@ -31,6 +31,7 @@ pub struct Palette {
     pub selected: u32,
     pub selected_edge: u32,
     pub lit_edge: u32,
+    pub lit_mark: u32,
     pub menu: u32,
     pub menu_edge: u32,
     pub menu_accent: u32,
@@ -304,6 +305,7 @@ fn strong(accent: Accent, light: bool) -> Palette {
         selected: worn.selected,
         selected_edge: worn.edge,
         lit_edge: worn.accent,
+        lit_mark: worn.accent,
         menu: card,
         menu_edge: worn.edge,
         menu_accent: legible(worn.accent, &[card], READABLE),
@@ -428,7 +430,10 @@ pub fn palette(
         grip,
         selected,
         selected_edge,
-        lit_edge: own.border.unwrap_or(selected_edge),
+        lit_edge: own
+            .border
+            .unwrap_or_else(|| mix(legible(accent, &on_lit, READABLE), selected, 0.45)),
+        lit_mark: legible(accent, &on_lit, SEEN),
         menu,
         menu_edge: own
             .border

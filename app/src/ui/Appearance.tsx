@@ -396,6 +396,7 @@ export function previewStyle(kept: Kept, choices: Choices | null): CSSProperties
     style[`--${mode}`] = worn.accent;
     style[`--${mode}-selected`] = worn.highlight;
     style[`--${mode}-focused-edge`] = worn.focusedEdge;
+    if (worn.litMark !== worn.accent) style[`--${mode}-lit-mark`] = worn.litMark;
     style[`--${mode}-menu`] = worn.menu;
     style[`--${mode}-menu-text`] = worn.text;
     style[`--${mode}-menu-accent`] = worn.menuAccent;

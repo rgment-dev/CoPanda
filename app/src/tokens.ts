@@ -31,6 +31,7 @@ export type Painted = Inks & {
   cardAccent: string;
   focusedEdge: string;
   litEdge: string;
+  litMark: string;
   menu: string;
   menuEdge: string;
   menuAccent: string;
@@ -329,7 +330,8 @@ export function wornOf(kept: Kept, choices: Choices | null, mode: Mode): Painted
     highlight,
     cardAccent: own.accent ?? legible(accent, grounds),
     focusedEdge: strong ? accent : legible(mix(accent, card, 0.5), [card], SEEN),
-    litEdge: own.border ?? (strong ? accent : mix(accent, highlight, 0.45)),
+    litEdge: own.border ?? (strong ? accent : mix(legible(accent, [highlight]), highlight, 0.45)),
+    litMark: strong ? accent : legible(accent, [highlight], SEEN),
     menu,
     menuEdge: own.border ?? (strong ? accent : legible(mix(menuAccent, menu, 0.22), [menu], APART)),
     menuAccent,

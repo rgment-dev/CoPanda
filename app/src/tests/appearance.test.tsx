@@ -940,6 +940,9 @@ describe("the colours of the panel", () => {
       [`--${one.mode}`]: one.worn.accent,
       [`--${one.mode}-selected`]: one.worn.selected,
       [`--${one.mode}-focused-edge`]: one.worn.focusedEdge,
+      ...(one.worn.litMark === one.worn.accent
+        ? {}
+        : { [`--${one.mode}-lit-mark`]: one.worn.litMark }),
       ...menuOf(one),
       ...Object.fromEntries(changed.map(([name, value]) => [`--${one.mode}-${name}`, value])),
       ...(one.own.border

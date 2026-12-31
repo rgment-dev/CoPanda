@@ -2216,6 +2216,7 @@ button[aria-disabled="true"] {
   --m-card: var(--light-card);
   --m-rim: var(--light-rim);
   --m-lit-rim: var(--light-lit-rim);
+  --m-lit-mark: var(--light-lit-mark);
   --m-tile: var(--light-tile);
   --m-focused-edge: var(--light-focused-edge);
   --m-text: var(--light-text);
@@ -2247,6 +2248,7 @@ button[aria-disabled="true"] {
     --m-card: var(--dark-card);
     --m-rim: var(--dark-rim);
     --m-lit-rim: var(--dark-lit-rim);
+    --m-lit-mark: var(--dark-lit-mark);
     --m-tile: var(--dark-tile);
     --m-focused-edge: var(--dark-focused-edge);
     --m-text: var(--dark-text);
@@ -2278,6 +2280,7 @@ button[aria-disabled="true"] {
   --m-card: var(--dark-card);
   --m-rim: var(--dark-rim);
   --m-lit-rim: var(--dark-lit-rim);
+  --m-lit-mark: var(--dark-lit-mark);
   --m-tile: var(--dark-tile);
   --m-focused-edge: var(--dark-focused-edge);
   --m-text: var(--dark-text);
@@ -2560,7 +2563,7 @@ button[aria-disabled="true"] {
   top: -1px;
   bottom: -1px;
   width: 3px;
-  background: var(--paint);
+  background: var(--m-lit-mark, var(--paint));
 }
 
 .mock-head {
@@ -2642,7 +2645,7 @@ button[aria-disabled="true"] {
   top: -1px;
   bottom: -1px;
   width: 3px;
-  background: var(--paint);
+  background: var(--m-lit-mark, var(--paint));
 }
 
 .mock-row span {

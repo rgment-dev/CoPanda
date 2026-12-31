@@ -544,6 +544,7 @@ fn the_colours_shared_with_the_settings_window_are_these() {
             ("selected", said.selected),
             ("focusedEdge", said.focused_edge),
             ("litEdge", said.lit_edge),
+            ("litMark", said.lit_mark),
             ("menu", said.menu),
             ("menuEdge", said.menu_edge),
             ("menuAccent", said.menu_accent),
@@ -633,6 +634,36 @@ fn the_edge_of_the_search_in_use_is_softer_than_the_accent_and_always_seen() {
                 }
                 let said = palette(tone, accent, &Colors::default(), light, false);
                 assert_ne!(said.focused_edge, said.accent);
+            }
+        }
+    }
+}
+
+#[test]
+fn the_bar_and_the_edge_of_the_chosen_card_are_seen_on_a_card_of_any_colour() {
+    for tone in Tone::ALL {
+        for accent in Accent::ALL {
+            for light in [true, false] {
+                let plain = palette(tone, accent, &Colors::default(), light, false);
+                assert_eq!(
+                    (plain.lit_mark, plain.lit_edge),
+                    (plain.accent, plain.selected_edge)
+                );
+                for card in some_colours()
+                    .into_iter()
+                    .chain([0x405060, 0xD8F0DC, 0xFFE3D0])
+                {
+                    let mine = own(Tokens {
+                        card: Some(card),
+                        ..Tokens::default()
+                    });
+                    let said = palette(tone, accent, &mine, light, false);
+                    let what = format!("{tone:?} {} light={light} {card:06X}", accent.key());
+                    let bar = contrast(said.lit_mark, said.selected);
+                    assert!(bar >= SEEN, "{what}: bar {bar:.2}");
+                    let edge = contrast(said.lit_edge, said.selected);
+                    assert!(edge >= 1.4, "{what}: edge {edge:.2}");
+                }
             }
         }
     }

@@ -18,7 +18,7 @@ export component EdgeBar inherits Rectangle {
         x: 0px;
         width: Theme.lit-bar;
         height: parent.height * root.grown;
-        background: Theme.accent;
+        background: Theme.lit-mark;
     }
     if root.on && Theme.contrast : Rectangle {
         x: root.inset-x;
@@ -26,6 +26,6 @@ export component EdgeBar inherits Rectangle {
         width: root.strong-width;
         height: parent.height - 2 * root.inset-y;
         border-radius: self.width / 2;
-        background: Theme.accent;
+        background: Theme.lit-mark;
     }
 }

@@ -40,6 +40,7 @@ pub fn paint(theme: &crate::Theme<'_>, worn: &Palette) {
     theme.set_menu_edge(opaque(worn.menu_edge));
     theme.set_menu_accent(opaque(worn.menu_accent));
     theme.set_lit_edge(opaque(worn.lit_edge));
+    theme.set_lit_mark(opaque(worn.lit_mark));
     theme.set_outlined(worn.outlined);
     theme.set_focused_edge(opaque(worn.focused_edge));
     theme.set_on_accent(opaque(worn.on_accent));
