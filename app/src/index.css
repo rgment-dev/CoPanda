@@ -2538,6 +2538,15 @@ button[aria-disabled="true"] {
   border-color: var(--edge);
 }
 
+.finish:has(input:disabled) {
+  border-color: transparent;
+  opacity: 0.5;
+}
+
+.finish input:disabled {
+  cursor: not-allowed;
+}
+
 .finish:has(input:checked) {
   border-color: var(--accent);
 }

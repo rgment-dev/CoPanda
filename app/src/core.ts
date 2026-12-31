@@ -302,6 +302,21 @@ export function useChoices() {
   return choices;
 }
 
+export function useGlass() {
+  const [able, setAble] = useState(true);
+  useEffect(() => {
+    const ask = () => {
+      invoke<boolean>("wears_glass")
+        .then(setAble)
+        .catch(() => setAble(true));
+    };
+    ask();
+    window.addEventListener("focus", ask);
+    return () => window.removeEventListener("focus", ask);
+  }, []);
+  return able;
+}
+
 export type Worn = { text: string | null; code: string | null };
 
 export function wornFonts(kept: Kept, choices: Choices): Worn {

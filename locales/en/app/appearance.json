@@ -10,6 +10,7 @@
   "finishSolidWhy": "More solid and faster",
   "finishNote": "If your computer does not support transparency, has it turned off or uses high contrast, the panel looks Solid",
   "finishContrastWins": "High contrast is on: the panel looks Solid, and your choice is kept for when you turn it off",
+  "finishNoGlass": "Glass is not available: your computer does not support transparency or has it turned off, so the panel looks Solid",
   "tone": "Theme",
   "toneViolet": "Violet",
   "toneSlate": "Slate",

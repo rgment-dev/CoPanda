@@ -211,6 +211,22 @@ pub async fn looks() -> cp_config::look::Choices {
 }
 
 #[tauri::command]
+pub async fn wears_glass() -> bool {
+    #[cfg(windows)]
+    {
+        cp_win_sys::backdrop::acrylic_is_worn_here()
+    }
+    #[cfg(target_os = "macos")]
+    {
+        cp_mac_sys::glass::glass_is_worn_here()
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        false
+    }
+}
+
+#[tauri::command]
 pub fn keep(app: tauri::AppHandle, mut config: Config) -> Result<Config, String> {
     config.update_source = config.update_source.as_deref().and_then(crate::feed::base);
     let was = settings().ok();

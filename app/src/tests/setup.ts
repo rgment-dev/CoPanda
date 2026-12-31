@@ -8,6 +8,7 @@ Element.prototype.scrollIntoView = vi.fn();
 const asked = vi.hoisted(() => ({
   greeting: { kind: "tour", former: true } as unknown,
   bound: true,
+  glass: true,
   locale: "es",
   trust: { offered: false, pastes: false, secureInput: false, clipboard: "allowed" },
   usedBytes: 0,
@@ -73,6 +74,7 @@ vi.mock("@tauri-apps/api/core", () => ({
         accents: ACCENTS,
       });
     }
+    if (what === "wears_glass") return Promise.resolve(asked.glass);
     if (what === "relabel") return Promise.resolve(null);
     if (what === "empty") return Promise.resolve(null);
     if (what === "trouble") return Promise.resolve(null);

@@ -21,6 +21,7 @@ import { adopt, t } from "../locales";
 import { contrast, mix, READABLE, rgbOf } from "../tokens";
 import Appearance, { accentSaid, previewStyle } from "../ui/Appearance";
 import { ACCENTS, fixtureAccents } from "./choices";
+import { scene } from "./setup";
 import { sheet, THEMES, themeOf } from "./sheet";
 
 async function opened() {
@@ -305,6 +306,26 @@ describe("choosing the finish", () => {
     expect(invoke).toHaveBeenCalledWith("keep", {
       config: expect.objectContaining({ finish: "glass", "high-contrast": true }),
     });
+  });
+
+  it("wears Solid where glass cannot be seen, and goes back to the choice once it can", async () => {
+    const invoke = await keptAs("glass");
+    scene.glass = false;
+    onTestFinished(() => {
+      scene.glass = true;
+    });
+    await opened();
+    const glass = finishes().getByRole("radio", { name: "Vidrio" });
+    await waitFor(() => expect(glass).toBeDisabled());
+    expect(finishes().getByRole("radio", { name: "Ligero" })).toBeChecked();
+    expect(screen.getByRole("radiogroup", { name: "Acabado" })).toHaveAccessibleDescription(
+      t("finishNoGlass"),
+    );
+    scene.glass = true;
+    fireEvent.focus(window);
+    await waitFor(() => expect(glass).toBeEnabled());
+    expect(glass).toBeChecked();
+    expect(invoke).not.toHaveBeenCalledWith("keep", expect.anything());
   });
 });
 
