@@ -17,8 +17,8 @@ import {
   updateBase,
 } from "../core";
 import { adopt } from "../locales";
-import About from "../ui/About";
-import { candidate } from "../ui/Updates";
+import Advanced from "../ui/Advanced";
+import Updates, { candidate } from "../ui/Updates";
 
 type Invoke = (what: string, args?: never) => Promise<unknown>;
 type Heard = (event: { payload: unknown }) => void;
@@ -74,13 +74,14 @@ const sent: Partial<Kept>[] = [];
 function Holder({ start }: { start: Kept }) {
   const [kept, setKept] = useState<Kept>(start);
   return (
-    <About
+    <Updates
       kept={kept}
       change={(what) => {
         sent.push(what);
         setKept((was) => ({ ...was, ...what }));
         return Promise.resolve();
       }}
+      onAdvanced={() => {}}
     />
   );
 }
@@ -111,7 +112,7 @@ describe("updates", () => {
       sent.length = 0;
       await given(looked({ ready: { version: offered, installs: true }, ...over }));
       render(<Holder start={start as Kept} />);
-      await screen.findByText(here);
+      await screen.findByText(`Versión ${here}`);
       await screen.findByText(`La versión ${offered} ya está disponible`);
     }
 
@@ -199,7 +200,7 @@ describe("updates", () => {
       const { getVersion } = await import("@tauri-apps/api/app");
       vi.mocked(getVersion).mockResolvedValue("3.5.1");
       await given(looked({ ready: { version: "3.6.0", installs: false } }));
-      render(<About kept={{} as Kept} change={nothing} />);
+      render(<Updates kept={{} as Kept} change={nothing} onAdvanced={nothing} />);
       await screen.findByText("La versión 3.6.0 ya está disponible");
       expect(screen.queryByText(question, { exact: false })).toBeNull();
     });
@@ -231,12 +232,14 @@ describe("updates", () => {
     });
   });
 
-  describe("the switch in About", () => {
+  describe("the switch in Updates", () => {
     it("shows the state kept and flips it", async () => {
       const who = userEvent.setup();
       await given(looked({ replacesItself: true }));
       const change = vi.fn(nothing);
-      render(<About kept={{ "updates-itself": false } as Kept} change={change} />);
+      render(
+        <Updates kept={{ "updates-itself": false } as Kept} change={change} onAdvanced={nothing} />,
+      );
       const knob = await screen.findByRole("switch", { name: "Actualizar automáticamente" });
       expect(knob).toHaveAttribute("aria-checked", "false");
       await who.click(knob);
@@ -247,16 +250,39 @@ describe("updates", () => {
       const who = userEvent.setup();
       await given(looked({ replacesItself: true }));
       const change = vi.fn(nothing);
-      render(<About kept={{ "updates-itself": true } as Kept} change={change} />);
+      render(
+        <Updates kept={{ "updates-itself": true } as Kept} change={change} onAdvanced={nothing} />,
+      );
       const knob = await screen.findByRole("switch", { name: "Actualizar automáticamente" });
       expect(knob).toHaveAttribute("aria-checked", "true");
       await who.click(knob);
       expect(change).toHaveBeenCalledWith({ "updates-itself": false });
     });
 
+    it("says it sleeps while the daily check is off, and leads to where it is turned on", async () => {
+      const who = userEvent.setup();
+      await given(looked({ replacesItself: true }));
+      const asleep = "Con la revisión diaria apagada, no se actualiza sola.";
+      const off = { "updates-itself": true, "looks-for-updates": false } as Kept;
+      const onAdvanced = vi.fn();
+      const { rerender } = render(<Updates kept={off} change={nothing} onAdvanced={onAdvanced} />);
+      expect(await screen.findByText(asleep)).toBeInTheDocument();
+      expect(screen.getByText("Solo se mira cuando tú lo pides")).toBeInTheDocument();
+      await who.click(screen.getByRole("button", { name: "Enciéndela en Avanzado" }));
+      expect(onAdvanced).toHaveBeenCalled();
+      rerender(
+        <Updates
+          kept={{ ...off, "looks-for-updates": true }}
+          change={nothing}
+          onAdvanced={onAdvanced}
+        />,
+      );
+      expect(screen.queryByText(asleep)).toBeNull();
+    });
+
     it("is not there when the copy cannot replace itself", async () => {
       const said = await given(looked({ replacesItself: false }));
-      render(<About kept={{} as Kept} change={nothing} />);
+      render(<Updates kept={{} as Kept} change={nothing} onAdvanced={nothing} />);
       await waitFor(() => expect(said.asked).toContain("update_ready"));
       await screen.findByRole("button", { name: "Buscar ahora" });
       expect(screen.queryByText("Actualizar automáticamente")).toBeNull();
@@ -268,7 +294,7 @@ describe("updates", () => {
 
     it("is offered an update with its number", async () => {
       await given(store({ ready: take }));
-      render(<About kept={null} change={nothing} />);
+      render(<Updates kept={null} change={nothing} onAdvanced={nothing} />);
       expect(await screen.findByText("La versión 3.6.0 ya está disponible")).toBeInTheDocument();
       expect(
         screen.getByText("La instala la Microsoft Store, sin salir de aquí"),
@@ -278,7 +304,7 @@ describe("updates", () => {
 
     it("is offered an update without a number", async () => {
       await given(store({ ready: { version: "", installs: true } }));
-      render(<About kept={null} change={nothing} />);
+      render(<Updates kept={null} change={nothing} onAdvanced={nothing} />);
       expect(
         await screen.findByText("La Microsoft Store tiene una versión nueva"),
       ).toBeInTheDocument();
@@ -291,7 +317,7 @@ describe("updates", () => {
       ["notYet", /todavía no se la ofrece/],
     ] as const)("tells why a %s update waits and offers to open the Store", async (coming, why) => {
       await given(store({ ready: { version: "3.6.0", installs: false, coming } }));
-      render(<About kept={null} change={nothing} />);
+      render(<Updates kept={null} change={nothing} onAdvanced={nothing} />);
       expect(
         await screen.findByRole("button", { name: "Abrir Microsoft Store" }),
       ).toBeInTheDocument();
@@ -303,14 +329,14 @@ describe("updates", () => {
       const who = userEvent.setup();
       await given(store({ ready: { version: "3.6.0", installs: false, coming: "paused" } }));
       const { openUrl } = await import("@tauri-apps/plugin-opener");
-      render(<About kept={null} change={nothing} />);
+      render(<Updates kept={null} change={nothing} onAdvanced={nothing} />);
       await who.click(await screen.findByRole("button", { name: "Abrir Microsoft Store" }));
       expect(vi.mocked(openUrl)).toHaveBeenCalledWith("ms-windows-store://downloadsandupdates");
     });
 
     it("what landed has no button to press", async () => {
       await given(store({ ready: { version: "3.6.0", installs: false } }));
-      render(<About kept={null} change={nothing} />);
+      render(<Updates kept={null} change={nothing} onAdvanced={nothing} />);
       expect(
         await screen.findByText("Ya está en este equipo y entra cuando CoPanda se cierre"),
       ).toBeInTheDocument();
@@ -321,7 +347,7 @@ describe("updates", () => {
 
     it("a copy the Store did not sell has no button to look now", async () => {
       await given(store({ looked: false, notSold: true }));
-      render(<About kept={null} change={nothing} />);
+      render(<Updates kept={null} change={nothing} onAdvanced={nothing} />);
       expect(
         await screen.findByText("La Microsoft Store no actualiza esta copia"),
       ).toBeInTheDocument();
@@ -332,7 +358,7 @@ describe("updates", () => {
     it("shows the download as a bar that fills with what the Store reports", async () => {
       const who = userEvent.setup();
       const said = await given(store({ ready: take }), () => new Promise(() => {}));
-      render(<About kept={null} change={nothing} />);
+      render(<Updates kept={null} change={nothing} onAdvanced={nothing} />);
       await who.click(await screen.findByRole("button", { name: "Actualizar" }));
       await said.say("updating", { stage: "getting", far: 40 });
       const bar = await screen.findByRole("progressbar");
@@ -344,7 +370,7 @@ describe("updates", () => {
     it("says the Store is installing once the download is done", async () => {
       const who = userEvent.setup();
       const said = await given(store({ ready: take }), () => new Promise(() => {}));
-      render(<About kept={null} change={nothing} />);
+      render(<Updates kept={null} change={nothing} onAdvanced={nothing} />);
       await who.click(await screen.findByRole("button", { name: "Actualizar" }));
       await said.say("updating", { stage: "installing", far: 100 });
       expect(
@@ -356,7 +382,7 @@ describe("updates", () => {
     it("says the update was stopped when the person canceled it in the Store", async () => {
       const who = userEvent.setup();
       await given(store({ ready: take }), () => Promise.reject("stopped"));
-      render(<About kept={null} change={nothing} />);
+      render(<Updates kept={null} change={nothing} onAdvanced={nothing} />);
       await who.click(await screen.findByRole("button", { name: "Actualizar" }));
       expect(await screen.findByText("La actualización se detuvo.")).toBeInTheDocument();
     });
@@ -364,7 +390,7 @@ describe("updates", () => {
     it("says the Store did not answer", async () => {
       const who = userEvent.setup();
       await given(store({ ready: take }), () => Promise.reject("unanswered"));
-      render(<About kept={null} change={nothing} />);
+      render(<Updates kept={null} change={nothing} onAdvanced={nothing} />);
       await who.click(await screen.findByRole("button", { name: "Actualizar" }));
       expect(
         await screen.findByText("La Microsoft Store no respondió. Vuelve a intentarlo en un rato."),
@@ -375,14 +401,14 @@ describe("updates", () => {
   describe("outside the Store", () => {
     it("a copy with something it cannot install goes back to offering to look now", async () => {
       await given(looked({ ready: { version: "3.6.0", installs: false } }));
-      render(<About kept={null} change={nothing} />);
+      render(<Updates kept={null} change={nothing} onAdvanced={nothing} />);
       expect(await screen.findByRole("button", { name: "Buscar ahora" })).toBeInTheDocument();
     });
 
     it("after installing, looks again only when the Store did it", async () => {
       const who = userEvent.setup();
       const said = await given(looked({ ready: take }));
-      render(<About kept={null} change={nothing} />);
+      render(<Updates kept={null} change={nothing} onAdvanced={nothing} />);
       await who.click(await screen.findByRole("button", { name: "Actualizar" }));
       await waitFor(() => expect(said.asked).toContain("update_install"));
       expect(said.asked.filter((one) => one === "update_ready")).toHaveLength(1);
@@ -391,7 +417,7 @@ describe("updates", () => {
     it("after the Store installs, looks again", async () => {
       const who = userEvent.setup();
       const said = await given({ ...looked({ ready: take }), route: "store" });
-      render(<About kept={null} change={nothing} />);
+      render(<Updates kept={null} change={nothing} onAdvanced={nothing} />);
       await who.click(await screen.findByRole("button", { name: "Actualizar" }));
       await waitFor(() =>
         expect(said.asked.filter((one) => one === "update_ready")).toHaveLength(2),
@@ -401,7 +427,7 @@ describe("updates", () => {
     it("shows the bar for the download and installing for the rest", async () => {
       const who = userEvent.setup();
       const said = await given(looked({ ready: take }), () => new Promise(() => {}));
-      render(<About kept={null} change={nothing} />);
+      render(<Updates kept={null} change={nothing} onAdvanced={nothing} />);
       await who.click(await screen.findByRole("button", { name: "Actualizar" }));
       await said.say("updating", { stage: "getting", far: 10 });
       expect(await screen.findByRole("progressbar")).toHaveAttribute("value", "10");
@@ -433,7 +459,7 @@ describe("updates", () => {
     async function failing(why: string, over: Partial<Looked> = {}) {
       const who = userEvent.setup();
       await given(looked({ ready: take, ...over }), () => Promise.reject(why));
-      render(<About kept={null} change={nothing} />);
+      render(<Updates kept={null} change={nothing} onAdvanced={nothing} />);
       await who.click(await screen.findByRole("button", { name: "Actualizar" }));
       return who;
     }
@@ -466,7 +492,7 @@ describe("updates", () => {
         tries += 1;
         return tries === 1 ? Promise.reject("failed") : new Promise(() => {});
       });
-      render(<About kept={null} change={nothing} />);
+      render(<Updates kept={null} change={nothing} onAdvanced={nothing} />);
       await who.click(await screen.findByRole("button", { name: "Actualizar" }));
       await screen.findByRole("button", { name: web });
       await who.click(screen.getByRole("button", { name: "Actualizar" }));
@@ -522,8 +548,8 @@ describe("updates", () => {
     });
   });
 
-  describe("the own source and the looking alone in About", () => {
-    const alone = "Buscar actualizaciones por mi cuenta";
+  describe("the own source and the looking alone in Advanced", () => {
+    const alone = "Revisar si hay versiones nuevas";
     const own = "Tu propia fuente de actualizaciones";
     const setUp = () => screen.findByRole("button", { name: "Configurar" });
 
@@ -531,7 +557,7 @@ describe("updates", () => {
       const who = userEvent.setup();
       await given(looked({}));
       const change = vi.fn(nothing);
-      render(<About kept={{} as Kept} change={change} />);
+      render(<Advanced kept={{} as Kept} change={change} />);
       const knob = await screen.findByRole("switch", { name: alone });
       expect(knob).toHaveAttribute("aria-checked", "true");
       await who.click(knob);
@@ -542,7 +568,7 @@ describe("updates", () => {
       const who = userEvent.setup();
       await given(looked({}));
       const change = vi.fn(nothing);
-      render(<About kept={{ "looks-for-updates": false } as Kept} change={change} />);
+      render(<Advanced kept={{ "looks-for-updates": false } as Kept} change={change} />);
       const knob = await screen.findByRole("switch", { name: alone });
       expect(knob).toHaveAttribute("aria-checked", "false");
       await who.click(knob);
@@ -550,9 +576,10 @@ describe("updates", () => {
     });
 
     it("is not there for a copy the Store updates", async () => {
-      const said = await given(looked({ route: "store" }));
-      render(<About kept={{} as Kept} change={nothing} />);
-      await waitFor(() => expect(said.asked).toContain("update_ready"));
+      await given(looked({ route: "store" }));
+      render(<Advanced kept={{} as Kept} change={nothing} />);
+      const { invoke } = await import("@tauri-apps/api/core");
+      await waitFor(() => expect(vi.mocked(invoke)).toHaveBeenCalledWith("install_route"));
       expect(screen.queryByRole("switch", { name: alone })).toBeNull();
       expect(screen.queryByLabelText(own)).toBeNull();
     });
@@ -560,7 +587,7 @@ describe("updates", () => {
     it("keeps the own source folded until it is set up", async () => {
       const who = userEvent.setup();
       await given(looked({}));
-      render(<About kept={{} as Kept} change={nothing} />);
+      render(<Advanced kept={{} as Kept} change={nothing} />);
       const button = await setUp();
       expect(button).toHaveAttribute("aria-expanded", "false");
       expect(screen.queryByLabelText(own)).toBeNull();
@@ -573,7 +600,7 @@ describe("updates", () => {
       const who = userEvent.setup();
       await given(looked({}));
       const change = vi.fn(nothing);
-      render(<About kept={{} as Kept} change={change} />);
+      render(<Advanced kept={{} as Kept} change={change} />);
       await who.click(await setUp());
       const field = await screen.findByLabelText(own);
       await who.type(field, "http://mirror.example.org/");
@@ -587,7 +614,7 @@ describe("updates", () => {
       const { invoke } = await import("@tauri-apps/api/core");
       await given(looked({}));
       const change = vi.fn(nothing);
-      render(<About kept={{} as Kept} change={change} />);
+      render(<Advanced kept={{} as Kept} change={change} />);
       await who.click(await setUp());
       const field = await screen.findByLabelText(own);
       vi.mocked(invoke).mockClear();
@@ -607,7 +634,7 @@ describe("updates", () => {
       await given(looked({}));
       const change = vi.fn(nothing);
       const { rerender } = render(
-        <About kept={{ "update-source": "https://a.example.org/" } as Kept} change={change} />,
+        <Advanced kept={{ "update-source": "https://a.example.org/" } as Kept} change={change} />,
       );
       const field = await screen.findByLabelText(own);
       expect(field).toHaveValue("https://a.example.org/");
@@ -617,16 +644,27 @@ describe("updates", () => {
       await who.click(screen.getByRole("button", { name: "Guardar" }));
       expect(change).toHaveBeenCalledWith({ "update-source": null });
       rerender(
-        <About kept={{ "update-source": "https://b.example.org/" } as Kept} change={change} />,
+        <Advanced kept={{ "update-source": "https://b.example.org/" } as Kept} change={change} />,
       );
       await waitFor(() => expect(field).toHaveValue("https://b.example.org/"));
+    });
+
+    it("tells when the look after saving the source fails", async () => {
+      const who = userEvent.setup();
+      const { invoke } = await import("@tauri-apps/api/core");
+      await given(looked({}));
+      render(<Advanced kept={{} as Kept} change={nothing} />);
+      await who.click(await setUp());
+      vi.mocked(invoke).mockRejectedValueOnce("offline");
+      await who.type(await screen.findByLabelText(own), "https://mirror.example.org/{Enter}");
+      expect(await screen.findByText(/^No se pudo comprobar ahora/)).toBeInTheDocument();
     });
 
     it("saves with Enter too", async () => {
       const who = userEvent.setup();
       await given(looked({}));
       const change = vi.fn(nothing);
-      render(<About kept={{} as Kept} change={change} />);
+      render(<Advanced kept={{} as Kept} change={change} />);
       await who.click(await setUp());
       const field = await screen.findByLabelText(own);
       await who.type(field, "https://mirror.example.org/{Enter}");
@@ -634,7 +672,7 @@ describe("updates", () => {
     });
   });
 
-  describe("the candidates line in About", () => {
+  describe("the candidates line in Updates", () => {
     const name = "Recibir versiones candidatas";
 
     async function shown(here: string, seen: Partial<Looked>, start: Partial<Kept> = {}) {
@@ -643,7 +681,7 @@ describe("updates", () => {
       sent.length = 0;
       const said = await given(looked(seen));
       render(<Holder start={start as Kept} />);
-      await screen.findByText(here);
+      await screen.findByText(`Versión ${here}`);
       return said;
     }
 

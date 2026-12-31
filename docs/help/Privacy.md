@@ -53,13 +53,13 @@ If something sensitive slipped in, select it and delete it with `Delete` (`⌘�
 
 On its own, CoPanda makes one kind of request, to find out whether a newer version exists:
 
-- **When**: once a day while CoPanda is running, in the background: it looks shortly after it starts and then every hour, but only asks again when its last answer is a day old, or the next hour if the last look failed. Also when you press **Check now**, switch **Get release candidates** or save **Your own update source**. With **Look for updates on its own** off, it asks only when you do one of those things or press **Update**.
+- **When**: once a day while CoPanda is running, in the background: it looks shortly after it starts and then every hour, but only asks again when its last answer is a day old, or the next hour if the last look failed. Also when you press **Check now**, switch **Get release candidates** or save **Your own update source**. With **Check for new versions** off, it asks only when you do one of those things or press **Update**.
 - **What**: it downloads a small public file with the number of the latest version. Besides standard headers, the request carries only the version you run (`copypaste/` and the number). **No data of yours is sent.**
 - **Where, in order**: your own source if you set one, `www.copanda.app/update/`, `rgment.dev/update/copanda/`, GitHub (`raw.githubusercontent.com`), and the addresses a signed answer announced. It moves to the next one when a source does not answer, its file is not signed by us, or it is older than the last one CoPanda accepted. The two domains are served by Cloudflare and hand the request on to GitHub, so Cloudflare and GitHub see your IP address, as any website you visit does; the download itself comes from GitHub. Whoever maintains CoPanda sees how many version checks arrive, by version and country.
 - **Signed**: every file of the feed carries our SLH-DSA signature, checked against a key built into the app. A source that changes it, or serves an old one, is skipped, so a wrong or hostile address can make a look fail and never install anything.
 - **Update**: the installer is downloaded only when you press **Update**, or on its own if you turned on **Update automatically**, which installs it the next time CoPanda starts, never while you use it. Its signature is checked against a public key built into the app before anything is installed.
 - **Microsoft Store**: nothing runs in the background. While **Settings** is open, at most every half hour or when you press **Check now**, it asks the Store, and reads that same file, to know whether there's an update; the Store delivers it.
-- **Turning it off**: **Settings › About › Look for updates on its own** stops the background look and the early download. **Your own update source** lets you point CoPanda at a copy of the feed you trust; it is believed only with our signature.
+- **Turning it off**: **Settings › Advanced › Check for new versions** stops the background look and the early download. **Your own update source** lets you point CoPanda at a copy of the feed you trust; it is believed only with our signature.
 
 The links in **Settings › About** (repository, sponsoring, etc.) and the ones you open from a card are opened by your browser because you clicked them; CoPanda does not make those requests.
 
@@ -71,7 +71,7 @@ The text in your screenshots is read by the operating system itself: Windows OCR
 
 The logs (`logs/cp-gui.log` and `logs/cp-panel.log`) hold application events and errors, **never what you copied**, and are not sent anywhere.
 
-**Settings › About › Save a report…** puts the log, the version, your system and your settings into one file, with your user name and home folder blanked out. The names of the tags you created, without the text of their rules, and your own update source are in it, so read it first. It is saved wherever you choose, and you attach it to a bug report only if you want to.
+**Settings › Advanced › Save a report…** puts the log, the version, your system and your settings into one file, with your user name and home folder blanked out. The names of the tags you created, without the text of their rules, and your own update source are in it, so read it first. It is saved wherever you choose, and you attach it to a bug report only if you want to.
 
 ## Windows clipboard history (Win+V)
 

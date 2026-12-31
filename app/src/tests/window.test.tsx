@@ -110,7 +110,7 @@ describe("the window", () => {
     expect(after).toBe(before);
   });
 
-  it("offers six sections and About, in this order, and nothing else", () => {
+  it("offers the six sections and then Updates, Advanced and About, in this order, and nothing else", () => {
     render(<App />);
     const rail = screen.getByRole("navigation", { name: "Secciones" });
     const says = buttonsIn(rail).map((one) => one.textContent);
@@ -121,6 +121,8 @@ describe("the window", () => {
       "Filtros",
       "Historial",
       "Copia de seguridad",
+      "Actualizaciones",
+      "Avanzado",
       "Acerca de",
     ]);
   });
@@ -128,6 +130,8 @@ describe("the window", () => {
   it("lands on the section asked for, and on General when there is no such one", () => {
     expect(landing("#filters")).toBe("filters");
     expect(landing("#about")).toBe("about");
+    expect(landing("#updates")).toBe("updates");
+    expect(landing("#advanced")).toBe("advanced");
     expect(landing("#nowhere")).toBe("general");
   });
 
@@ -741,7 +745,7 @@ describe("the window", () => {
     try {
       const who = userEvent.setup();
       render(<App />);
-      await who.click(screen.getByRole("button", { name: "Acerca de" }));
+      await who.click(screen.getByRole("button", { name: "Actualizaciones" }));
       expect(await screen.findByText(/Se mira una vez al día/)).toBeDefined();
       expect(screen.queryByText("Estás en la última versión")).toBeNull();
       expect(document.querySelector(".newer")).toBeNull();
@@ -786,7 +790,7 @@ describe("the window", () => {
     });
     try {
       render(<App />);
-      await userEvent.click(screen.getByRole("button", { name: "Acerca de" }));
+      await userEvent.click(screen.getByRole("button", { name: "Actualizaciones" }));
       expect(await screen.findByText("La Microsoft Store se encarga")).toBeDefined();
       expect(screen.queryByText("Estás en la última versión")).toBeNull();
       expect(document.querySelector(".newer")).toBeNull();
@@ -799,7 +803,7 @@ describe("the window", () => {
   it("says you are up to date only after having looked", async () => {
     const who = userEvent.setup();
     render(<App />);
-    await who.click(screen.getByRole("button", { name: "Acerca de" }));
+    await who.click(screen.getByRole("button", { name: "Actualizaciones" }));
     expect(await screen.findByText("Estás en la última versión")).toBeDefined();
     expect(document.querySelector(".newer")).toBeNull();
   });
@@ -820,7 +824,7 @@ describe("the window", () => {
     try {
       const who = userEvent.setup();
       render(<App />);
-      await who.click(screen.getByRole("button", { name: "Acerca de" }));
+      await who.click(screen.getByRole("button", { name: "Actualizaciones" }));
       expect(await screen.findByText("La versión 3.1.0 ya está disponible")).toBeDefined();
       expect(document.querySelector(".newer")).not.toBeNull();
       await who.click(screen.getByRole("button", { name: "Actualizar" }));
@@ -849,7 +853,7 @@ describe("the window", () => {
     try {
       const who = userEvent.setup();
       render(<App />);
-      await who.click(screen.getByRole("button", { name: "Acerca de" }));
+      await who.click(screen.getByRole("button", { name: "Actualizaciones" }));
       await who.click(await screen.findByRole("button", { name: "Actualizar" }));
       expect(await screen.findByText(/ya no está disponible/)).toBeDefined();
       expect(screen.queryByRole("button", { name: "Actualizar" })).toBeNull();
@@ -867,7 +871,7 @@ describe("the window", () => {
     });
     try {
       render(<App />);
-      await userEvent.click(screen.getByRole("button", { name: "Acerca de" }));
+      await userEvent.click(screen.getByRole("button", { name: "Actualizaciones" }));
       expect(await screen.findByText(/Revisa tu conexión/)).toBeDefined();
       expect(screen.queryByText("Estás en la última versión")).toBeNull();
       expect(document.querySelector(".newer")).toBeNull();
@@ -963,12 +967,11 @@ describe("the window", () => {
     expect(invoke).toHaveBeenCalledWith("relabel", { locale: "en" });
   });
 
-  it("About puts updates first and can show the welcome again", async () => {
+  it("About can show the welcome again", async () => {
     const who = userEvent.setup();
     const { invoke } = await import("@tauri-apps/api/core");
     render(<App />);
     await who.click(screen.getByRole("button", { name: "Acerca de" }));
-    expect(screen.getAllByRole("heading", { level: 2 })[0]).toHaveTextContent("Actualizaciones");
     await who.click(screen.getByRole("button", { name: "Ver la bienvenida" }));
     expect(invoke).toHaveBeenCalledWith("tour");
   });

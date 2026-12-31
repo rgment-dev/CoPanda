@@ -89,7 +89,7 @@ fn heard_from_panel<R: Runtime>(app: &AppHandle<R>, said: &str) {
         return;
     }
     if said == "update" {
-        crate::tray::surface_at(app, Some("about"));
+        crate::tray::surface_at(app, Some("updates"));
         return;
     }
     if let Some(what) = said.strip_prefix("well ") {

@@ -35,17 +35,17 @@ describe("a newer version", () => {
     }
   });
 
-  it("is told in the rail without opening About, and the pill leads there", async () => {
+  it("is told in the rail without opening Updates, and the pill leads there", async () => {
     adopt("es");
     undo.push(await offering("3.0.4"));
     const who = userEvent.setup();
     render(<App />);
     const pill = await screen.findByRole("button", {
-      name: "Acerca de · hay una versión nueva",
+      name: "Actualizaciones · hay una versión nueva",
     });
     expect(pill).toHaveTextContent("Ver la 3.0.4 disponible");
     await who.click(pill);
-    expect(screen.getByRole("heading", { level: 1 })).not.toHaveTextContent("General");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Actualizaciones");
     expect(screen.queryByRole("button", { name: /hay una versión nueva/ })).toBeNull();
   });
 
@@ -59,12 +59,12 @@ describe("a newer version", () => {
     });
   });
 
-  it("the panel can send the window straight to About", async () => {
+  it("the panel can send the window straight to Updates", async () => {
     adopt("es");
     render(<App />);
     await screen.findByLabelText("Idioma");
     const rail = await heardOn("rail");
-    rail({ payload: "about" });
-    expect(await screen.findByText("Todo local")).toBeDefined();
+    rail({ payload: "updates" });
+    expect(await screen.findByRole("button", { name: "Buscar ahora" })).toBeDefined();
   });
 });

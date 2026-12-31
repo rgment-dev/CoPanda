@@ -53,13 +53,13 @@ Si se te coló algo sensible, selecciónalo y bórralo con `Supr` (`⌘⌫` en M
 
 Por su cuenta, CoPanda hace un solo tipo de petición, para saber si hay una versión nueva:
 
-- **Cuándo**: una vez al día mientras CoPanda está abierto, en segundo plano: mira poco después de arrancar y luego cada hora, pero solo vuelve a preguntar cuando su última respuesta tiene un día, o a la hora siguiente si la última vez falló. También cuando presionas **Buscar ahora**, cambias **Recibir versiones candidatas** o guardas **Tu propia fuente de actualizaciones**. Con **Buscar actualizaciones por mi cuenta** desactivado, solo pregunta cuando haces una de esas cosas o presionas **Actualizar**.
+- **Cuándo**: una vez al día mientras CoPanda está abierto, en segundo plano: mira poco después de arrancar y luego cada hora, pero solo vuelve a preguntar cuando su última respuesta tiene un día, o a la hora siguiente si la última vez falló. También cuando presionas **Buscar ahora**, cambias **Recibir versiones candidatas** o guardas **Tu propia fuente de actualizaciones**. Con **Revisar si hay versiones nuevas** desactivado, solo pregunta cuando haces una de esas cosas o presionas **Actualizar**.
 - **Qué**: descarga un archivo público pequeño con el número de la última versión. Además de las cabeceras estándar, la petición lleva solo la versión que usas (`copypaste/` y el número). **No envía ningún dato tuyo.**
 - **Dónde, en orden**: tu propia fuente si pusiste una, `www.copanda.app/update/`, `rgment.dev/update/copanda/`, GitHub (`raw.githubusercontent.com`) y las direcciones que anunció una respuesta firmada. Pasa a la siguiente si una fuente no responde, si su archivo no lleva nuestra firma o si es más viejo que el último que CoPanda aceptó. Los dos dominios los sirve Cloudflare y pasan la petición a GitHub, así que Cloudflare y GitHub ven tu dirección IP, como cualquier sitio que visitas; la descarga misma viene de GitHub. Quien mantiene CoPanda ve cuántas consultas de versión llegan, por versión y país.
 - **Firmado**: cada archivo del feed lleva nuestra firma SLH-DSA, que se verifica contra una llave que va dentro de la app. Una fuente que lo cambia o sirve uno viejo se salta, así que una dirección equivocada o maliciosa solo puede hacer que una búsqueda falle, nunca instalar nada.
 - **Actualizar**: el instalador se descarga solo cuando presionas **Actualizar**, o por su cuenta si activaste **Actualizar automáticamente**, que lo instala la próxima vez que CoPanda arranca, nunca mientras lo usas. Su firma se verifica contra una llave pública que va dentro de la app antes de instalar nada.
 - **Microsoft Store**: nada corre en segundo plano. Con **Ajustes** abierto, como máximo cada media hora o cuando presionas **Buscar ahora**, le pregunta a la Store, y lee ese mismo archivo, para saber si hay una actualización; la Store la entrega.
-- **Desactivarlo**: **Ajustes › Acerca de › Buscar actualizaciones por mi cuenta** detiene la búsqueda en segundo plano y la descarga por adelantado. **Tu propia fuente de actualizaciones** te deja apuntar CoPanda a una copia del feed en la que confías; solo se cree con nuestra firma.
+- **Desactivarlo**: **Ajustes › Avanzado › Revisar si hay versiones nuevas** detiene la búsqueda en segundo plano y la descarga por adelantado. **Tu propia fuente de actualizaciones** te deja apuntar CoPanda a una copia del feed en la que confías; solo se cree con nuestra firma.
 
 Los enlaces de **Ajustes › Acerca de** (repositorio, patrocinio, etc.) y los que abres desde una tarjeta los abre tu navegador porque tú hiciste clic; CoPanda no hace esas peticiones.
 
@@ -71,7 +71,7 @@ El texto de tus capturas lo lee el propio sistema operativo: el OCR de Windows o
 
 Los registros (`logs/cp-gui.log` y `logs/cp-panel.log`) guardan eventos y errores de la app, **nunca lo que copiaste**, y no se envían a ninguna parte.
 
-**Ajustes › Acerca de › Guardar informe…** junta el registro, la versión, tu sistema y tus ajustes en un archivo, con tu nombre de usuario y tu carpeta personal tapados. Lleva los nombres de las etiquetas que creaste, sin el texto de sus reglas, y tu propia fuente de actualizaciones, así que léelo antes. Se guarda donde tú elijas y solo lo adjuntas a un reporte si quieres.
+**Ajustes › Avanzado › Guardar informe…** junta el registro, la versión, tu sistema y tus ajustes en un archivo, con tu nombre de usuario y tu carpeta personal tapados. Lleva los nombres de las etiquetas que creaste, sin el texto de sus reglas, y tu propia fuente de actualizaciones, así que léelo antes. Se guarda donde tú elijas y solo lo adjuntas a un reporte si quieres.
 
 ## El historial de Windows (Win+V)
 

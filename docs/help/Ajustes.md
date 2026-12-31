@@ -129,19 +129,20 @@ Una regla para una aplicación, para todos sus tipos o solo uno, que gana a la d
 
 Todo esto se explica en [[Respaldo y migración|Respaldo-y-migración]].
 
-## Acerca de
-
-**Actualizaciones**
+## Actualizaciones
 
 - La versión que tienes y si hay una más nueva: **Buscar ahora** y **Actualizar**, con el avance de la descarga. La copia de la Microsoft Store la actualiza la Store.
 - **Actualizar automáticamente**: la versión nueva se instala al arrancar, nunca mientras la usas.
 - **Recibir versiones candidatas**: **Actualizar** te ofrece también las versiones de prueba, que salen antes de que una versión esté terminada. Viene activado si la copia que tienes es de prueba. Si lo desactivas, la que tienes se queda hasta que la reemplace la siguiente versión estable. No está en la copia de la Microsoft Store.
-- **Buscar actualizaciones por mi cuenta**: viene activado. Si lo desactivas, CoPanda no pregunta nada en segundo plano ni descarga nada por adelantado; **Buscar ahora** sigue funcionando. No está en la copia de la Microsoft Store.
-- **Tu propia fuente de actualizaciones**: una opción avanzada, detrás de **Configurar**. Una dirección https que sirve el feed firmado de CoPanda y se consulta antes que las nuestras; lo que dice solo se cree con nuestra firma. Déjala vacía para usar las nuestras. Mira [[Privacidad|Privacidad#la-única-petición-de-red]].
 
-**Lo demás**
+## Avanzado
 
 - **Si algo va mal**: **Guardar informe…** y **Abrir el registro**. Ver [[Solución de problemas|Solución-de-problemas#armar-un-informe]].
+- **Revisar si hay versiones nuevas**: una vez al día, viene activado. Si lo desactivas, CoPanda no pregunta nada en segundo plano ni descarga nada por adelantado, así que **Actualizar automáticamente** no tiene nada que instalar; **Buscar ahora** sigue funcionando. No está en la copia de la Microsoft Store.
+- **Tu propia fuente de actualizaciones**: una opción avanzada, detrás de **Configurar**. Una dirección https que sirve el feed firmado de CoPanda y se consulta antes que las nuestras; lo que dice solo se cree con nuestra firma. Déjala vacía para usar las nuestras. Mira [[Privacidad|Privacidad#la-única-petición-de-red]].
+
+## Acerca de
+
 - **Apoyar**: dar una estrella, valorarla en la Store, patrocinar el proyecto o invitar un café.
 - **Ver la bienvenida**, y enlaces al repositorio, la política de privacidad, los avisos de terceros y los textos de las licencias.
 
