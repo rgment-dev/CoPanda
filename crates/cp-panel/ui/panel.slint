@@ -22,7 +22,7 @@ export component Panel inherits Window {
     height: Theme.height;
     no-frame: true;
     always-on-top: true;
-    background: Theme.apple ? Theme.panel : transparent;
+    background: Theme.apple && !Theme.glass ? Theme.panel : transparent;
     default-font-family: Theme.font;
     default-font-weight: Theme.fw-body;
     title: "CoPanda";
