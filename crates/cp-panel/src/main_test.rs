@@ -688,6 +688,43 @@ fn contrast_darkens_the_text_outlines_the_cards_and_thickens_the_type() {
 }
 
 #[test]
+fn the_sheets_cast_a_soft_shade_only_in_the_light_and_without_high_contrast() {
+    let bench = bench(1);
+    let theme = theme_of(&bench.panel);
+    let deep = slint::Color::from_argb_encoded(0xA600_0000);
+    let soft = slint::Color::from_argb_encoded(0x3300_0000);
+    for tone in cp_config::Tone::ALL {
+        for (light, contrast, shade) in [
+            (true, false, soft),
+            (false, false, deep),
+            (true, true, deep),
+            (false, true, deep),
+        ] {
+            let worn = cp_config::palette::palette(
+                tone,
+                cp_config::look::Accent::Indigo,
+                &cp_config::look::Colors::default(),
+                light,
+                contrast,
+            );
+            theme.set_light(light);
+            theme.set_contrast(contrast);
+            crate::dress::paint(&theme, &worn);
+            assert_eq!(
+                theme.get_sheet_shade(),
+                shade,
+                "{tone:?} {light} {contrast}"
+            );
+            assert_eq!(
+                theme.get_scrim(),
+                deep,
+                "the ground of the text over a picture"
+            );
+        }
+    }
+}
+
+#[test]
 fn the_gap_between_rows_follows_listing() {
     let bench = bench(1);
     let theme = theme_of(&bench.panel);
