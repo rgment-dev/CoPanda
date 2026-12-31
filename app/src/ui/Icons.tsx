@@ -10,10 +10,7 @@ export function Gear() {
   return (
     <Stroke>
       <circle cx="12" cy="12" r="3" />
-      <path d="M4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9" />
-      <path d="M19.4 15a1.65 1.65 0 0 1 1.51-1H21a2 2 0 1 0 0-4h-.09A1.65 1.65 0 0 1 19.4 9" />
-      <path d="M9 4.6A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09A1.65 1.65 0 0 0 15 4.6" />
-      <path d="M9 19.4a1.65 1.65 0 0 1 1 1.51V21a2 2 0 1 0 4 0v-.09a1.65 1.65 0 0 1 1-1.51" />
+      <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" />
     </Stroke>
   );
 }
@@ -60,7 +57,8 @@ export function Info() {
 export function Key() {
   return (
     <Stroke>
-      <path d="M21 2l-2 2m-7.6 7.6a5 5 0 1 1-7.1 7.1 5 5 0 0 1 7.1-7.1zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3" />
+      <rect x="3" y="6" width="18" height="12" rx="3" />
+      <path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8" />
     </Stroke>
   );
 }
@@ -86,24 +84,6 @@ export function CloudOff() {
   return (
     <Stroke>
       <path d="M22.6 16.9A5 5 0 0 0 18 10h-1.3A8 8 0 0 0 4 7.4M1 1l22 22M16 16H8a4 4 0 0 1-.6-8" />
-    </Stroke>
-  );
-}
-
-export function Eye() {
-  return (
-    <Stroke>
-      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-      <circle cx="12" cy="12" r="3" />
-    </Stroke>
-  );
-}
-
-export function EyeOff() {
-  return (
-    <Stroke>
-      <path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.9 3.8M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M1 1l22 22" />
-      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
     </Stroke>
   );
 }

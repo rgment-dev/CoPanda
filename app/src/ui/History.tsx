@@ -68,6 +68,7 @@ export default function History({ kept, change }: { kept: Kept; change: Change }
           <span className="total">{heldSaid({ items: sum(rows).items, bytes: used })}</span>
         )}
       </div>
+      <p className="sub">{t("historyWhat")}</p>
 
       <Limits kept={kept} used={used} />
 

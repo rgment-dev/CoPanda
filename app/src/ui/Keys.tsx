@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import {
   asKeys,
   combination,
@@ -29,17 +29,17 @@ export default function Keys({
   const mac = onMac();
 
   const rows = panelKeys(mac, (kept["paste-with"] ?? "single-click") === "single-click");
-  const half = Math.ceil(rows.length / 2);
 
   return (
     <>
       <h1>{t("railKeys")}</h1>
+      <p className="sub">{t("keysWhy")}</p>
 
       <Card says={t("bandAnywhere")}>
-        <Shortcut which="panel" says={t("keys")} why={t("keysWhy")} kept={kept} change={change} />
+        <Shortcut which="panel" says={t("keys")} kept={kept} change={change} />
 
         <Line says={t("keysAsCopied")}>
-          <span className="keys">{asKeys(mac ? "Cmd+V" : "Ctrl+V", mac)}</span>
+          <Caps keys={asKeys(mac ? "Cmd+V" : "Ctrl+V", mac)} />
         </Line>
 
         <Shortcut
@@ -60,24 +60,40 @@ export default function Keys({
       </Card>
 
       <Card says={t("keysTable")}>
-        <div className="two bindings-two">
-          {[rows.slice(0, half), rows.slice(half)].map((some) => (
-            <table key={some[0].id} className="bindings">
-              <tbody>
-                {some.map((one) => (
-                  <tr key={one.id}>
-                    <th scope="row" aria-label={one.said}>
-                      {one.keys}
-                    </th>
-                    <td>{one.does}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ))}
-        </div>
+        <table className="bindings">
+          <tbody>
+            {rows.map((one) => (
+              <tr key={one.id}>
+                <th scope="row">{one.does}</th>
+                <td>
+                  <Caps keys={one.keys} said={one.said} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </Card>
     </>
+  );
+}
+
+function Caps({ keys, said = keys, taken }: { keys: string; said?: string; taken?: boolean }) {
+  return (
+    <span className={taken ? "keys taken" : "keys"}>
+      <span className="keys-said">{said}</span>
+      <span className="caps" aria-hidden="true">
+        {keys.split(" · ").map((way, at) => (
+          <Fragment key={way}>
+            {at > 0 && <i>·</i>}
+            {way.split(" + ").map((cap) => (
+              <span key={cap} className="cap">
+                {cap}
+              </span>
+            ))}
+          </Fragment>
+        ))}
+      </span>
+    </span>
   );
 }
 
@@ -104,7 +120,7 @@ function Shortcut({
 }: {
   which: Role;
   says: string;
-  why: string;
+  why?: string;
   kept: Kept;
   change: (what: Partial<Kept>) => Promise<void>;
 }) {
@@ -161,9 +177,11 @@ function Shortcut({
         ) : null
       }
     >
-      <span className={taken ? "keys taken" : off ? "keys off" : "keys"}>
-        {off ? t("keysOff") : asKeys(said, mac)}
-      </span>
+      {off ? (
+        <span className="keys off">{t("keysOff")}</span>
+      ) : (
+        <Caps keys={asKeys(said, mac)} taken={taken} />
+      )}
       <button
         ref={main}
         type="button"

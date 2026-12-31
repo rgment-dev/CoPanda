@@ -104,7 +104,6 @@ export default function App() {
             const Icon = one.icon;
             return (
               <Fragment key={one.key}>
-                {one.key === "filters" && <span className="gap" />}
                 {one.key === "updates" && <span className="spacer" />}
                 {one.key === "updates" && named && where !== "updates" && (
                   <button
@@ -114,16 +113,17 @@ export default function App() {
                     onClick={() => setWhere("updates")}
                   >
                     <i />
-                    {t("updateGoTo", { name: named })}
+                    <span>{t("updateGoTo", { name: named })}</span>
                   </button>
                 )}
                 <button
                   type="button"
                   aria-current={where === one.key}
+                  title={t(one.says)}
                   onClick={() => setWhere(one.key)}
                 >
                   <Icon />
-                  {t(one.says)}
+                  <span>{t(one.says)}</span>
                 </button>
               </Fragment>
             );

@@ -1,4 +1,5 @@
 {
+  "historyWhat": "Cuánto guarda CoPanda y por cuánto tiempo.",
   "bandKeeps": "Límites",
   "keeps": "Conservar",
   "keepsWhy": "Lo más antiguo se borra solo. Lo anclado nunca caduca",
@@ -66,7 +67,7 @@
   "screenshotsOpen": "Abrir Privacidad",
   "screenshotsMissing": "No se encuentra o no se puede leer la carpeta donde macOS guarda las capturas.",
   "screenshotsOff": "Desactivar",
-  "chipsWhy": "Ocultar un filtro no borra nada.",
+  "chipsWhy": "Qué botones salen arriba del panel. Ocultar uno no borra nada.",
   "chipsPreview": "Así se verá",
   "chipsAll": "Todo",
   "chipsNothing": "Aún no hay nada que filtrar",
@@ -83,7 +84,6 @@
   "chipsTaken": "Ese nombre es de un tipo o un color de CoPanda; elige otro",
   "chipsUp": "Subir {{name}}",
   "chipsDown": "Bajar {{name}}",
-  "chipsHide": "Ocultar {{name}}",
   "chipsShow": "Mostrar {{name}}",
   "chipsForget": "Quitar {{name}}, que ningún recorte tiene",
   "tagRuleOf": "Regla de {{name}}",

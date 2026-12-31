@@ -68,7 +68,7 @@ describe("a shortcut that types a character with AltGr", () => {
   it("is said, with the character it costs, and is not shown as one that fails", async () => {
     render(<Settings change={vi.fn()} />);
     expect(await screen.findByText(/types @ with AltGr/)).toBeInTheDocument();
-    expect(screen.getByText("Ctrl + Alt + V")).not.toHaveClass("taken");
+    expect(screen.getByText("Ctrl + Alt + V").closest(".keys")).not.toHaveClass("taken");
     expect(screen.queryByText(/Another program already uses/)).toBeNull();
   });
 

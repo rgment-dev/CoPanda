@@ -1,7 +1,8 @@
 {
+  "backupWhat": "Un archivo con todo: textos, imágenes y lo anclado.",
   "bandCopies": "Exportar e importar",
   "out": "Exportar",
-  "outWhy": "Un archivo .cpbackup con todo: textos, imágenes y lo anclado",
+  "outWhy": "Se guarda como un archivo .cpbackup, donde tú elijas",
   "outDo": "Exportar…",
   "in": "Importar",
   "inWhy": "Agrega lo que haya en el archivo. Nada de lo que ya tienes se pierde",

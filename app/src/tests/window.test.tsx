@@ -38,7 +38,7 @@ describe("the window", () => {
     await who.click(screen.getByRole("button", { name: "Atajos de teclado" }));
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Atajos de teclado");
     expect(await screen.findByText("Ctrl + Alt + V")).toBeDefined();
-    expect(screen.getByText("Clic")).toBeDefined();
+    expect(screen.getByRole("cell", { name: "Clic" })).toBeDefined();
   });
 
   it("lists every shortcut that works anywhere, the usual paste only as a reminder", async () => {
@@ -143,19 +143,18 @@ describe("the window", () => {
     expect(await screen.findByRole("list", { name: "Tipos" })).toBeInTheDocument();
   });
 
-  it("lists what the panel answers in two tables, with nothing lost or said twice", async () => {
+  it("lists what the panel answers in one table, with nothing lost or said twice", async () => {
     const who = userEvent.setup();
     render(<App />);
     await who.click(screen.getByRole("button", { name: "Atajos de teclado" }));
     await screen.findByText("Con el panel abierto");
-    const tables = screen.getAllByRole("table");
-    expect(tables).toHaveLength(2);
-    const said = tables.flatMap((one) =>
-      within(one)
-        .getAllByRole("row")
-        .map((row) => row.textContent),
-    );
-    expect(said).toEqual(panelKeys(false, true).map((one) => `${one.keys}${one.does}`));
+    const said = within(screen.getByRole("table"))
+      .getAllByRole("row")
+      .map((row) => [
+        row.querySelector("th")?.textContent,
+        row.querySelector(".keys-said")?.textContent,
+      ]);
+    expect(said).toEqual(panelKeys(false, true).map((one) => [one.does, one.said]));
   });
 
   it("switches section when one is chosen", async () => {

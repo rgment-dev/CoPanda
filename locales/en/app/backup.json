@@ -1,7 +1,8 @@
 {
+  "backupWhat": "One file with everything: text, images and what you pinned.",
   "bandCopies": "Export and import",
   "out": "Export",
-  "outWhy": "A .cpbackup file with everything: text, images and what you pinned",
+  "outWhy": "Saved as one .cpbackup file, wherever you choose",
   "outDo": "Export…",
   "in": "Import",
   "inWhy": "Adds whatever the file holds. Nothing you already have is lost",

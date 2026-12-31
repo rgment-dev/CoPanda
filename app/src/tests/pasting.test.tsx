@@ -20,21 +20,20 @@ describe("pasting with a click", () => {
   it("is a single click while the file says nothing about it", async () => {
     adopt("en");
     render(<General kept={kept} change={vi.fn()} />);
-    const select = await screen.findByLabelText("Paste with");
-    expect(select).toHaveValue("single-click");
+    expect(await screen.findByRole("radio", { name: "Single click" })).toBeChecked();
   });
 
   it("shows what the file chose", async () => {
     adopt("en");
     render(<General kept={{ ...kept, "paste-with": "double-click" }} change={vi.fn()} />);
-    expect(await screen.findByLabelText("Paste with")).toHaveValue("double-click");
+    expect(await screen.findByRole("radio", { name: "Double click" })).toBeChecked();
   });
 
   it("is saved as double-click when it is chosen", async () => {
     adopt("en");
     const change = vi.fn(() => Promise.resolve());
     render(<General kept={kept} change={change} />);
-    await userEvent.selectOptions(await screen.findByLabelText("Paste with"), "double-click");
+    await userEvent.click(await screen.findByRole("radio", { name: "Double click" }));
     await waitFor(() => expect(change).toHaveBeenCalledWith({ "paste-with": "double-click" }));
   });
 });

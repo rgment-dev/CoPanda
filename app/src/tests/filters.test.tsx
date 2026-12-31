@@ -202,11 +202,13 @@ describe("the panel filters in Settings", () => {
     expect(tags.map((one) => one.textContent)).toEqual(["#WorkSolo a mano4", "#casaSolo a mano1"]);
   });
 
-  it("hides a chip with its eye and shows it again", async () => {
+  it("hides a chip with its switch and shows it again", async () => {
     const { change } = await shown({ ...base, "hidden-chips": ["#casa"] });
-    await userEvent.click(screen.getByRole("button", { name: "Ocultar Enlace" }));
+    await userEvent.click(screen.getByRole("switch", { name: "Mostrar Enlace" }));
     expect(change).toHaveBeenCalledWith({ "hidden-chips": ["#casa", "link"] });
-    await userEvent.click(screen.getByRole("button", { name: "Mostrar #casa" }));
+    const casa = screen.getByRole("switch", { name: "Mostrar #casa" });
+    expect(casa).not.toBeChecked();
+    await userEvent.click(casa);
     expect(change).toHaveBeenCalledWith({ "hidden-chips": [] });
   });
 

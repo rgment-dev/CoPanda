@@ -10,7 +10,7 @@ import {
   useWaking,
 } from "../core";
 import { languages, resolved, t } from "../locales";
-import { Card, Knob, Line } from "./Bits";
+import { Card, Knob, Line, Segments } from "./Bits";
 
 export default function General({
   kept,
@@ -25,6 +25,7 @@ export default function General({
   return (
     <>
       <h1>{t("railGeneral")}</h1>
+      <p className="sub">{t("generalWhat")}</p>
 
       <Card says={t("bandSystem")}>
         <Line says={t("tongue")}>
@@ -113,14 +114,14 @@ export default function General({
         </Line>
 
         <Line says={t("pasteWith")} why={t("pasteWithWhy")}>
-          <select
-            aria-label={t("pasteWith")}
-            value={kept["paste-with"] ?? "single-click"}
-            onChange={(event) => change({ "paste-with": event.target.value as PasteWith })}
-          >
-            <option value="double-click">{t("pasteWithDouble")}</option>
-            <option value="single-click">{t("pasteWithSingle")}</option>
-          </select>
+          <Segments<PasteWith>
+            name="paste-with"
+            says={t("pasteWith")}
+            all={["double-click", "single-click"]}
+            chosen={kept["paste-with"] ?? "single-click"}
+            label={(one) => t(one === "double-click" ? "pasteWithDouble" : "pasteWithSingle")}
+            pick={(one) => change({ "paste-with": one })}
+          />
         </Line>
 
         <Line says={t("undetectedAs")} why={t("undetectedAsWhy")}>
