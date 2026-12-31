@@ -644,7 +644,7 @@
     "badge": {
       "panel": {
         "radius": "radius-badge",
-        "shapes": ["FilesPill", "CardLine/tile", "CardLine/alert-back", "CardView/tile", "CardView/alert-back", "CardView/scrim", "JsonBody/card", "MediaBody/card", "Check"]
+        "shapes": ["FilesPill", "CardLine/tile", "CardLine/alert-back", "CardView/tile", "CardView/alert-back", "CardView/scrim", "JsonBody/field", "MediaBody/field", "Check"]
       }
     },
     "mark": {
