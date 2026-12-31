@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "latest": "3.18.0",
-  "latestPrerelease": "3.19.0-rc2",
-  "published": "2026-12-31T04:52:01Z",
+  "latestPrerelease": "3.19.0-rc3",
+  "published": "2026-12-31T13:39:31Z",
   "feeds": [
     "https://www.copanda.app/update/",
     "https://rgment.dev/update/copanda/",
