@@ -705,9 +705,10 @@
     },
     "settings": {
       "frame": { "names": ["App.App", "Chrome.Chrome"] },
-      "section": { "holds": "h1", "names": ["General.General", "Appearance.Appearance", "Keys.Keys", "Filters.Filters", "History.History", "Backup.Backup", "Updates.Updates", "Advanced.Advanced", "About.About"] },
+      "section": { "holds": "h1", "names": ["General.General", "Appearance.Appearance", "Keys.Keys", "Filters.Filters", "History.History", "Backup.Backup", "Advanced.Advanced", "About.About"] },
       "part of a section": {
         "names": [
+          "Updates.Updates",
           "Updates.AsksItself",
           "OwnSource.OwnSource",
           "About.Notices",

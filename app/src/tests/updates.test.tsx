@@ -269,7 +269,7 @@ describe("updates", () => {
     });
   });
 
-  describe("the switch in Updates", () => {
+  describe("the switch that updates on its own", () => {
     it("shows the state kept and flips it", async () => {
       const who = userEvent.setup();
       await given(looked({}), undefined, true);
@@ -722,7 +722,7 @@ describe("updates", () => {
     });
   });
 
-  describe("the candidates line in Updates", () => {
+  describe("the candidates line", () => {
     const name = "Recibir versiones candidatas";
 
     async function shown(here: string, seen: Partial<Looked>, start: Partial<Kept> = {}) {

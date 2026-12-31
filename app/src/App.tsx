@@ -19,9 +19,8 @@ import EraseRoom from "./ui/Erasing";
 import Filters from "./ui/Filters";
 import General from "./ui/General";
 import History from "./ui/History";
-import { Brush, Clock, Funnel, Gear, Info, Key, Newer, Sliders, Vault } from "./ui/Icons";
+import { Brush, Clock, Funnel, Gear, Info, Key, Sliders, Vault } from "./ui/Icons";
 import Keys from "./ui/Keys";
-import Updates from "./ui/Updates";
 
 const WHERE = [
   { key: "general", says: "railGeneral", icon: Gear },
@@ -30,16 +29,19 @@ const WHERE = [
   { key: "filters", says: "railFilters", icon: Funnel },
   { key: "history", says: "railHistory", icon: Clock },
   { key: "backup", says: "railBackup", icon: Vault },
-  { key: "updates", says: "railUpdates", icon: Newer },
   { key: "advanced", says: "railAdvanced", icon: Sliders },
   { key: "about", says: "railAbout", icon: Info },
 ] as const;
 
 type Where = (typeof WHERE)[number]["key"];
 
+function named(asked: string): Where | undefined {
+  const section = asked === "updates" ? "about" : asked;
+  return WHERE.find((one) => one.key === section)?.key;
+}
+
 export function landing(hash: string): Where {
-  const asked = hash.replace(/^#/, "");
-  return WHERE.find((one) => one.key === asked)?.key ?? "general";
+  return named(hash.replace(/^#/, "")) ?? "general";
 }
 
 export default function App() {
@@ -63,7 +65,7 @@ export default function App() {
 
   const panelTrouble = useTrouble();
   const waiting = useWaiting();
-  const named = waiting?.ready?.version || null;
+  const newer = waiting?.ready?.version || null;
   const [away, setAway] = useState<string | null>(null);
 
   useEffect(() => {
@@ -87,8 +89,8 @@ export default function App() {
 
   useEffect(() => {
     const asked = listen<string>("rail", (event) => {
-      const section = WHERE.find((one) => one.key === event.payload);
-      if (section) setWhere(section.key);
+      const section = named(event.payload);
+      if (section) setWhere(section);
     });
     return () => {
       void asked.then((drop) => drop());
@@ -104,16 +106,16 @@ export default function App() {
             const Icon = one.icon;
             return (
               <Fragment key={one.key}>
-                {one.key === "updates" && <span className="spacer" />}
-                {one.key === "updates" && named && where !== "updates" && (
+                {one.key === "advanced" && <span className="spacer" />}
+                {one.key === "about" && newer && where !== "about" && (
                   <button
                     type="button"
                     className="waiting"
-                    aria-label={`${t("railUpdates")} · ${t("updateWaiting")}`}
-                    onClick={() => setWhere("updates")}
+                    aria-label={`${t("railAbout")} · ${t("updateWaiting")}`}
+                    onClick={() => setWhere("about")}
                   >
                     <i />
-                    <span>{t("updateGoTo", { name: named })}</span>
+                    <span>{t("updateGoTo", { name: newer })}</span>
                   </button>
                 )}
                 <button
@@ -159,11 +161,10 @@ export default function App() {
                 {kept && where === "filters" && <Filters kept={kept} change={change} />}
                 {kept && where === "history" && <History kept={kept} change={change} />}
                 {where === "backup" && <Backup kept={kept} />}
-                {where === "updates" && (
-                  <Updates kept={kept} change={change} onAdvanced={() => setWhere("advanced")} />
-                )}
                 {where === "advanced" && <Advanced kept={kept} change={change} />}
-                {where === "about" && <About />}
+                {where === "about" && (
+                  <About kept={kept} change={change} onAdvanced={() => setWhere("advanced")} />
+                )}
               </div>
             </main>
           </EraseRoom>

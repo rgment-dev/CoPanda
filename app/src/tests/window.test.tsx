@@ -110,7 +110,7 @@ describe("the window", () => {
     expect(after).toBe(before);
   });
 
-  it("offers the six sections and then Updates, Advanced and About, in this order, and nothing else", () => {
+  it("offers the six sections and then Advanced and About, in this order, and nothing else", () => {
     render(<App />);
     const rail = screen.getByRole("navigation", { name: "Secciones" });
     const says = buttonsIn(rail).map((one) => one.textContent);
@@ -121,7 +121,6 @@ describe("the window", () => {
       "Filtros",
       "Historial",
       "Copia de seguridad",
-      "Actualizaciones",
       "Avanzado",
       "Acerca de",
     ]);
@@ -130,7 +129,7 @@ describe("the window", () => {
   it("lands on the section asked for, and on General when there is no such one", () => {
     expect(landing("#filters")).toBe("filters");
     expect(landing("#about")).toBe("about");
-    expect(landing("#updates")).toBe("updates");
+    expect(landing("#updates")).toBe("about");
     expect(landing("#advanced")).toBe("advanced");
     expect(landing("#nowhere")).toBe("general");
   });
@@ -744,7 +743,7 @@ describe("the window", () => {
     try {
       const who = userEvent.setup();
       render(<App />);
-      await who.click(screen.getByRole("button", { name: "Actualizaciones" }));
+      await who.click(screen.getByRole("button", { name: "Acerca de" }));
       expect(await screen.findByText(/Se mira una vez al día/)).toBeDefined();
       expect(screen.queryByText("CoPanda está al día")).toBeNull();
       expect(document.querySelector(".newer")).toBeNull();
@@ -789,7 +788,7 @@ describe("the window", () => {
     });
     try {
       render(<App />);
-      await userEvent.click(screen.getByRole("button", { name: "Actualizaciones" }));
+      await userEvent.click(screen.getByRole("button", { name: "Acerca de" }));
       expect(await screen.findByText("La Microsoft Store se encarga")).toBeDefined();
       expect(screen.queryByText("CoPanda está al día")).toBeNull();
       expect(document.querySelector(".newer")).toBeNull();
@@ -802,7 +801,7 @@ describe("the window", () => {
   it("says you are up to date only after having looked", async () => {
     const who = userEvent.setup();
     render(<App />);
-    await who.click(screen.getByRole("button", { name: "Actualizaciones" }));
+    await who.click(screen.getByRole("button", { name: "Acerca de" }));
     expect(await screen.findByText("CoPanda está al día")).toBeDefined();
     expect(document.querySelector(".newer")).toBeNull();
   });
@@ -823,7 +822,7 @@ describe("the window", () => {
     try {
       const who = userEvent.setup();
       render(<App />);
-      await who.click(screen.getByRole("button", { name: "Actualizaciones" }));
+      await who.click(screen.getByRole("button", { name: "Acerca de" }));
       expect(await screen.findByText("La versión 3.1.0 ya está disponible")).toBeDefined();
       expect(document.querySelector(".newer")).not.toBeNull();
       await who.click(screen.getByRole("button", { name: "Actualizar" }));
@@ -852,7 +851,7 @@ describe("the window", () => {
     try {
       const who = userEvent.setup();
       render(<App />);
-      await who.click(screen.getByRole("button", { name: "Actualizaciones" }));
+      await who.click(screen.getByRole("button", { name: "Acerca de" }));
       await who.click(await screen.findByRole("button", { name: "Actualizar" }));
       expect(await screen.findByText(/ya no está disponible/)).toBeDefined();
       expect(screen.queryByRole("button", { name: "Actualizar" })).toBeNull();
@@ -870,7 +869,7 @@ describe("the window", () => {
     });
     try {
       render(<App />);
-      await userEvent.click(screen.getByRole("button", { name: "Actualizaciones" }));
+      await userEvent.click(screen.getByRole("button", { name: "Acerca de" }));
       expect(await screen.findByText(/Revisa tu conexión/)).toBeDefined();
       expect(screen.queryByText("CoPanda está al día")).toBeNull();
       expect(document.querySelector(".newer")).toBeNull();

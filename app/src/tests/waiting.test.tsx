@@ -35,17 +35,19 @@ describe("a newer version", () => {
     }
   });
 
-  it("is told in the rail without opening Updates, and the pill leads there", async () => {
+  it("is told in the rail without opening About, and the pill leads to where it is offered", async () => {
     adopt("es");
     undo.push(await offering("3.0.4"));
     const who = userEvent.setup();
     render(<App />);
     const pill = await screen.findByRole("button", {
-      name: "Actualizaciones · hay una versión nueva",
+      name: "Acerca de · hay una versión nueva",
     });
     expect(pill).toHaveTextContent("Ver la 3.0.4 disponible");
     await who.click(pill);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Actualizaciones");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Acerca de");
+    expect(await screen.findByText("La versión 3.0.4 ya está disponible")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Actualizar" })).toBeDefined();
     expect(screen.queryByRole("button", { name: /hay una versión nueva/ })).toBeNull();
   });
 
@@ -59,12 +61,13 @@ describe("a newer version", () => {
     });
   });
 
-  it("the panel can send the window straight to Updates", async () => {
+  it.each(["about", "updates"])("the panel asking for %s lands on About", async (section) => {
     adopt("es");
     render(<App />);
     await screen.findByLabelText("Idioma");
     const rail = await heardOn("rail");
-    rail({ payload: "updates" });
+    rail({ payload: section });
     expect(await screen.findByRole("button", { name: "Buscar ahora" })).toBeDefined();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Acerca de");
   });
 });

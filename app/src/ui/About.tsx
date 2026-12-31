@@ -1,7 +1,15 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useRef, useState } from "react";
-import { CHANGELOG, CHANGELOG_ES, licences, notices, RELEASES, RELEASES_ES } from "../core";
-import { useRoute, useVersion } from "../installed";
+import {
+  CHANGELOG,
+  CHANGELOG_ES,
+  type Kept,
+  licences,
+  notices,
+  RELEASES,
+  RELEASES_ES,
+} from "../core";
+import { useRoute } from "../installed";
 import { SHELF, useLinks } from "../links";
 import { t } from "../locales";
 import { composed } from "../markdown";
@@ -9,6 +17,7 @@ import panda from "../panda.svg";
 import tabear from "../tabear.svg";
 import tisty from "../tisty.svg";
 import { Band } from "./Bits";
+import Updates from "./Updates";
 
 const STARS = "https://github.com/rgment-dev/CoPanda";
 const SPONSOR = "https://github.com/sponsors/rgment-dev";
@@ -76,9 +85,16 @@ export const LINKS = [
   CHANGELOG_ES,
 ];
 
-export default function About() {
+export default function About({
+  kept,
+  change,
+  onAdvanced,
+}: Readonly<{
+  kept: Kept | null;
+  change: (what: Partial<Kept>) => Promise<void>;
+  onAdvanced: () => void;
+}>) {
   const { trouble, setTrouble, go } = useLinks();
-  const version = useVersion();
   const [unbound, setUnbound] = useState(false);
   const fromStore = useRoute() === "store";
   const [said, setSaid] = useState<string | null>(null);
@@ -99,9 +115,7 @@ export default function About() {
         <img className="mark" src={panda} alt="" />
         <div className="who">
           <p className="name">CoPanda</p>
-          <p>
-            <span>{version ? t("updateHere", { version }) : "—"}</span> · GPL-3.0
-          </p>
+          <p>GPL-3.0</p>
           <p>{t("aboutWhat")}</p>
           <p>{t("aboutPrivacy")}</p>
         </div>
@@ -115,6 +129,8 @@ export default function About() {
           {t("welcomeShowAgain")}
         </button>
       </div>
+
+      <Updates kept={kept} change={change} onAdvanced={onAdvanced} />
 
       <Band says={t("supportTitle")} />
       <div className="gives">
