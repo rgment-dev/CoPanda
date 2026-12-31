@@ -246,6 +246,7 @@
         "selectors": [
           ".line .what b",
           ".lock b",
+          ".finish b",
           ".give b",
           ".tool b",
           ".chips-order b",
@@ -387,6 +388,7 @@
         "inks": ["--muted", "--ink", "--title", "--danger", "--warn", "--accent"],
         "selectors": [
           ".note",
+          ".finish small",
           ".line .what > span",
           ".line .what > label > span",
           ".lock > span > span",
@@ -539,6 +541,7 @@
           ".give",
           ".tool",
           ".notices",
+          ".finish",
           ".mock",
           ".mock-card",
           ".welcome-state",
@@ -625,6 +628,8 @@
         "radius": "--r-inset",
         "selectors": [
           ".segment",
+          ".finish-sample",
+          ".finish-sample i",
           ".mock-card code",
           ".mock-row",
           ".token input",
@@ -705,6 +710,7 @@
           "OwnSource.OwnSource",
           "About.Notices",
           "Report.Report",
+          "Finishes.Finishes",
           "Appearance.Preview",
           "Appearance.PreviewBubble",
           "Appearance.PreviewRows",

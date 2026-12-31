@@ -28,6 +28,7 @@ import {
 import { t } from "../locales";
 import { accentsOf, MODES, type Mode, owns, type Painted, withoutAccent, wornOf } from "../tokens";
 import { Band, Card, Knob, Line, Segments } from "./Bits";
+import Finishes from "./Finishes";
 import FontPicker from "./FontPicker";
 import Tokens from "./Tokens";
 
@@ -124,6 +125,12 @@ export default function Appearance({
 
       <div className="look">
         <div className="first">
+          <Finishes
+            chosen={kept.finish}
+            contrast={contrast}
+            pick={(one) => void change({ finish: one })}
+          />
+
           <Card says={t("bandTheme")}>
             <Line says={t("tone")}>
               <Segments
