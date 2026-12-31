@@ -8,7 +8,7 @@ No hay botones de *Guardar* ni *Cancelar*: cada cambio se aplica y se guarda en 
 
 Lo que borra elementos del historial pregunta antes: una barra al pie de la ventana dice cuántos son y cuánto ocupan, y no se borra nada hasta que lo confirmas. **Cancelar**, `Esc` o cambiar de sección lo dejan todo como estaba.
 
-Ajustes tiene siete secciones.
+Ajustes tiene nueve secciones.
 
 ## General
 
@@ -21,7 +21,7 @@ Ajustes tiene siete secciones.
 **Panel**
 
 - **Abrir el panel en**: *Lo más reciente* o *Donde lo dejé*, el elemento que tenías elegido al cerrarlo.
-- **Pegar con**: *Un clic* o *Doble clic*. Con un clic, `Mayús + clic` pega en texto plano y la flecha derecha abre la tarjeta.
+- **Pegar con**: dos botones, *Doble clic* y *Un clic* (el predeterminado). Con un clic, `Mayús + clic` pega en texto plano y la flecha derecha abre la tarjeta.
 - **Formato si el tipo no está claro**: *Texto plano (.txt)*, *Markdown (.md)* o *Word (.docx)*. Se usa cuando pegas un texto como archivo y CoPanda no reconoce qué es.
 - **Ocultar al hacer clic fuera**: el panel se va solo en cuanto haces clic en otra ventana.
 
@@ -29,9 +29,14 @@ Ajustes tiene siete secciones.
 
 La **vista previa** queda siempre a la vista, junto a los controles, y cambia mientras ajustas.
 
+**Acabado**
+
+- **Vidrio**, el inicial, deja ver lo que hay detrás del panel. **Ligero** es más sólido y rápido.
+- Con el **Contraste alto** activo, con la transparencia del sistema apagada o en un equipo que no la admite, el panel se ve en Ligero. Tu elección se conserva.
+
 **Tema**
 
-- **Tema**: *Violeta*, el predeterminado, o *Pizarra*. Cambia los colores del panel y de estos ajustes; el acento y los colores que elijas tú van por encima.
+- **Tema**: *Pizarra*, el predeterminado, o *Violeta*. Cambia los colores del panel y de estos ajustes; el acento y los colores que elijas tú van por encima.
 - **Modo**: *El del sistema*, *Claro* u *Oscuro*.
 - **Color de acento**: el que marca la tarjeta elegida y lo que encuentras al buscar. Índigo, Azul, Verde azulado, Verde, Ámbar o Rosa.
 - **Contraste alto**: texto y bordes de las tarjetas más marcados.
@@ -47,13 +52,13 @@ La **vista previa** queda siempre a la vista, junto a los controles, y cambia mi
 
 - **Tamaño del panel**: Normal, Grande o Alto, que ocupa todo el alto de la pantalla.
 - **Densidad**: cuántas líneas muestra una tarjeta cerrada. Compacta, Normal o Amplia; *Lista* muestra una fila por elemento.
-- **Calidad de las vistas previas**: qué tan nítidas se ven las imágenes en las tarjetas. Más calidad usa más memoria y disco.
+- **Calidad de las vistas previas**: *Baja*, *Media* o *Alta*; qué tan nítidas se ven las imágenes en las tarjetas. Más calidad usa más memoria y disco.
 
 **Burbuja**
 
-- **Burbuja de texto completo**: muestra entero el texto largo de la tarjeta elegida, junto al panel. Puedes cambiar su color, su forma y su tamaño. El color *Panel*, el predeterminado, sigue el tema y los colores que elijas.
+- **Burbuja de texto completo**: muestra entero el texto largo de la tarjeta elegida, junto al panel. Viene activada en Windows y apagada en Mac. Al activarla puedes cambiar su color, su forma (*Recta*, *Redondeada* o, solo en Windows, *Con pico*) y su tamaño. El color *Panel*, el predeterminado, sigue el tema y los colores que elijas.
 
-**Restablecer la apariencia** devuelve el tema Violeta, el tamaño, las fuentes, los colores, la densidad y el tamaño del panel a como venían.
+**Restablecer la apariencia** devuelve el acabado Vidrio, el tema Pizarra, el acento, el tamaño del texto, las fuentes, los colores, la densidad y el tamaño del panel a como venían, y apaga el contraste alto. El modo, la calidad de las vistas previas y la burbuja no cambian.
 
 ## Atajos de teclado
 
@@ -72,9 +77,9 @@ Si eliges una combinación que ya usa otro atajo de CoPanda, no se acepta y un m
 
 ## Filtros
 
-Eliges qué tipos y cuáles de tus etiquetas aparecen como filtros sobre la lista del panel. *Así se verá* muestra el resultado.
+Eliges qué tipos y cuáles de tus etiquetas aparecen como filtros sobre la lista del panel. *Así se verá* muestra el resultado; debajo están los tipos y **Tus etiquetas**.
 
-- **El ojo** oculta un filtro o lo vuelve a mostrar. Ocultarlo no borra nada: CoPanda guarda siempre todos los tipos y los sigue contando.
+- **Cada filtro tiene un interruptor** para ocultarlo o volver a mostrarlo. Ocultarlo no borra nada: CoPanda guarda siempre todos los tipos y los sigue contando.
 - **Orden**: *Por uso* o *A mano*, arrastrándolos o con las flechas. *Restablecer* vuelve al orden y a los filtros de siempre.
 - **Tus etiquetas**: *+ Nueva* crea una antes de ponérsela a algo. La que no tiene ningún recorte se puede quitar.
 - **El lápiz** abre la regla de una etiqueta, para que se ponga sola. Cada etiqueta tiene una:
@@ -117,34 +122,41 @@ Una regla para una aplicación, para todos sus tipos o solo uno, que gana a la d
 
 ## Copia de seguridad
 
-**Carpeta de datos**
-
-- Dónde vive tu historial. **Abrir carpeta** la abre y **Mover…** lleva el historial, las imágenes y los ajustes a una carpeta vacía. Si la moviste, **Volver a la de siempre** los trae de vuelta.
-
 **Exportar e importar**
 
-- **Exportar…**: escribe un archivo `.cpbackup` con todo tu historial: textos, imágenes y lo anclado. **Proteger con contraseña** lo cifra.
+- **Exportar…**: escribe un archivo `.cpbackup` con todo tu historial: textos, imágenes y lo anclado. **Proteger con contraseña** lo cifra; la contraseña lleva al menos 12 caracteres y, si la olvidas, no se puede recuperar.
 - **Elegir archivo…**: importa un `.cpbackup` y **suma** lo que trae a lo que ya tienes. Nada se duplica. Si **Conservar** no está en *Siempre*, pregunta antes: lo que ya haya pasado ese tiempo y no esté anclado se borrará. El archivo no se toca.
 - **Datos de CopyPaste 2**: solo aparece si quedan en este equipo. **Traer el historial** los importa y **Borrar sus datos…** los quita cuando ya no los quieras.
+
+**Carpeta de datos**
+
+- Dónde vive tu historial. **Abrir carpeta** la abre y **Mover…** lleva el historial, las imágenes y los ajustes a una carpeta vacía; si la que eliges ya tiene un historial de CoPanda, se usa tal cual. Si la moviste, **Volver a la de siempre** los trae de vuelta.
 
 Todo esto se explica en [[Respaldo y migración|Respaldo-y-migración]].
 
 ## Actualizaciones
 
-- La versión que tienes y si hay una más nueva: **Buscar ahora** y **Actualizar**, con el avance de la descarga. La copia de la Microsoft Store la actualiza la Store.
+- La versión que tienes y si hay una más nueva: **Buscar ahora** y **Actualizar**, con el avance de la descarga. La copia de la Microsoft Store la actualiza la Store. Si hay una versión nueva, la barra lateral muestra además un botón que te trae aquí.
 - **Actualizar automáticamente**: la versión nueva se instala al arrancar, nunca mientras la usas.
 - **Recibir versiones candidatas**: **Actualizar** te ofrece también las versiones de prueba, que salen antes de que una versión esté terminada. Viene activado si la copia que tienes es de prueba. Si lo desactivas, la que tienes se queda hasta que la reemplace la siguiente versión estable. No está en la copia de la Microsoft Store.
 
 ## Avanzado
 
-- **Si algo va mal**: **Guardar informe…** y **Abrir el registro**. Ver [[Solución de problemas|Solución-de-problemas#armar-un-informe]].
-- **Revisar si hay versiones nuevas**: una vez al día, viene activado. Si lo desactivas, CoPanda no pregunta nada en segundo plano ni descarga nada por adelantado, así que **Actualizar automáticamente** no tiene nada que instalar; **Buscar ahora** sigue funcionando. No está en la copia de la Microsoft Store.
+**Si algo va mal**
+
+- **Guardar informe…** y **Abrir el registro**. El informe no se envía a ninguna parte. Ver [[Solución de problemas|Solución-de-problemas#armar-un-informe]].
+
+**Red** (no está en la copia de la Microsoft Store)
+
+- **Revisar si hay versiones nuevas**: una vez al día, viene activado. Si lo desactivas, CoPanda no pregunta nada en segundo plano ni descarga nada por adelantado, así que **Actualizar automáticamente** no tiene nada que instalar; **Buscar ahora** sigue funcionando.
 - **Tu propia fuente de actualizaciones**: una opción avanzada, detrás de **Configurar**. Una dirección https que sirve el feed firmado de CoPanda y se consulta antes que las nuestras; lo que dice solo se cree con nuestra firma. Déjala vacía para usar las nuestras. Mira [[Privacidad|Privacidad#la-única-petición-de-red]].
 
 ## Acerca de
 
-- **Apoyar**: dar una estrella, valorarla en la Store, patrocinar el proyecto o invitar un café.
-- **Ver la bienvenida**, y enlaces al repositorio, la política de privacidad, los avisos de terceros y los textos de las licencias.
+- La versión que tienes y el botón **Ver la bienvenida**.
+- **Apoyar**: dar una estrella, valorarla en la Store (en la copia de la Microsoft Store), patrocinar el proyecto o invitar un café.
+- **Del mismo autor**: Tisty y TaBear.
+- Enlaces al repositorio, AlternativeTo, la política de privacidad, los avisos de terceros y los textos de las licencias.
 
 ## Dónde se guardan los ajustes
 
