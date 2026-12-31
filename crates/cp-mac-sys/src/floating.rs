@@ -13,6 +13,10 @@ use std::cell::Cell;
 use std::ffi::c_void;
 use std::ptr::NonNull;
 
+pub(crate) const REACHES: NSWindowCollectionBehavior =
+    NSWindowCollectionBehavior::MoveToActiveSpace
+        .union(NSWindowCollectionBehavior::FullScreenAuxiliary);
+
 define_class!(
     #[unsafe(super(NSPanel, NSWindow, NSResponder, NSObject))]
     #[thread_kind = MainThreadOnly]
@@ -124,11 +128,7 @@ fn floats(window: &NSWindow) -> bool {
     WAS.with(|was| was.set(Some(object.class())));
     unsafe { AnyObject::set_class(object, Floating::class()) };
     window.setStyleMask(window.styleMask() | NSWindowStyleMask::NonactivatingPanel);
-    window.setCollectionBehavior(
-        window.collectionBehavior()
-            | NSWindowCollectionBehavior::MoveToActiveSpace
-            | NSWindowCollectionBehavior::FullScreenAuxiliary,
-    );
+    window.setCollectionBehavior(window.collectionBehavior() | REACHES);
     window.setHidesOnDeactivate(false);
     window.setAnimationBehavior(NSWindowAnimationBehavior::None);
     true

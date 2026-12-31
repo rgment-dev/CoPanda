@@ -935,11 +935,19 @@ mod platform {
     }
 
     pub fn system_wears_glass() -> bool {
-        false
+        cp_mac_sys::glass::glass_is_worn_here()
     }
 
-    pub fn dress(_handle: RawWindowHandle, glass: bool, _light: bool) -> bool {
-        !glass
+    pub fn dress(handle: RawWindowHandle, glass: bool, light: bool) -> bool {
+        use cp_mac_sys::glass::{take_off_glass, wear_glass};
+        let RawWindowHandle::AppKit(appkit) = handle else {
+            return !glass;
+        };
+        let worn = glass && wear_glass(appkit.ns_view, !light);
+        if !worn {
+            take_off_glass(appkit.ns_view);
+        }
+        worn == glass
     }
 
     pub fn forward(handle: RawWindowHandle) {
