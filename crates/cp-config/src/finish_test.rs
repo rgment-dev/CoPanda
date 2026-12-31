@@ -85,13 +85,27 @@ fn both_themes_let_the_material_through_and_still_read_at_either_end_of_it() {
 }
 
 #[test]
+fn a_highlight_of_ones_own_leaves_the_cards_as_they_were() {
+    let own = Tokens {
+        highlight: Some(0x7A3B12),
+        ..Tokens::default()
+    };
+    for (own, plain) in everyone(own).zip(everyone(Tokens::default())) {
+        assert_eq!(
+            coated(&own, Finish::Glass).1,
+            coated(&plain, Finish::Glass).1
+        );
+    }
+}
+
+#[test]
 fn colors_of_ones_own_read_over_the_material_as_well_as_they_did_before() {
     let grounds = [0x000000, 0x6E6E6E, 0x7A3B12, 0x9AA5B1, 0xFFFFFF];
-    for background in grounds {
-        for card in grounds {
+    for background in grounds.map(Some).into_iter().chain([None]) {
+        for card in grounds.map(Some).into_iter().chain([None]) {
             for worn in everyone(Tokens {
-                background: Some(background),
-                card: Some(card),
+                background,
+                card,
                 ..Tokens::default()
             }) {
                 reads_over_the_material(&worn);

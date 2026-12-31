@@ -95,7 +95,8 @@ impl Coats {
         } else {
             PANEL_DARK
         };
-        let (card, hover) = if worn.own_ground {
+        let apart = worn.own_card || reads_light(worn.panel) != worn.light_ground;
+        let (card, hover) = if apart {
             (
                 coat(worn.card, OWN_CARD).denser(denser),
                 coat(worn.hover, OWN_CARD).denser(denser),
