@@ -194,3 +194,39 @@ fn what_is_written_reads_even_when_the_material_does_not_tone_down_a_white_or_bl
         }
     }
 }
+
+#[test]
+fn a_dark_theme_is_seen_in_its_own_color_over_the_gray_of_the_material() {
+    const SEEN_ON_WINDOWS: u32 = 0x363C41;
+    let color = |rgb: u32| {
+        let [red, green, blue] = [rgb >> 16 & 0xFF, rgb >> 8 & 0xFF, rgb & 0xFF];
+        let (most, least) = (red.max(green).max(blue), red.min(green).min(blue));
+        (red, green, blue, f64::from(most - least) / f64::from(most))
+    };
+    for (tone, violet) in [(Tone::Violet, true), (Tone::Slate, false)] {
+        let (_, coats) = coated(&worn_in(tone, false, Tokens::default()), Finish::Glass);
+        let panel = coats.panel.over(SEEN_ON_WINDOWS);
+        for seen in [panel, coats.card.over(panel), coats.sheen.over(panel)] {
+            let (red, green, blue, strength) = color(seen);
+            assert!(strength >= 0.5, "{tone:?} {seen:06X}: {strength:.2}");
+            assert!(blue > red && blue > green, "{tone:?} {seen:06X}");
+            assert_eq!(red > green, violet, "{tone:?} {seen:06X}");
+        }
+    }
+}
+
+#[test]
+fn a_dark_background_of_ones_own_is_seen_as_it_was_chosen() {
+    let own = Tokens {
+        background: Some(0x2B1F24),
+        ..Tokens::default()
+    };
+    let worn = worn_in(Tone::Slate, false, own);
+    let (_, coats) = coated(&worn, Finish::Glass);
+    let [dim, bright] = material(worn.panel);
+    let seen = coats.panel.over(mix(dim, bright, 0.5));
+    for shift in [16, 8, 0] {
+        let off = (seen >> shift & 0xFF).abs_diff(worn.panel >> shift & 0xFF);
+        assert!(off <= 1, "{seen:06X} for {:06X}", worn.panel);
+    }
+}

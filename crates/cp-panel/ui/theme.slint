@@ -80,7 +80,7 @@ export global Theme {
     out property <color> scrim: #000000A6;
     out property <color> sheet-shade: light && !contrast ? #00000033 : scrim;
     out property <color> on-scrim: #FFFFFF;
-    out property <color> sheen: #FFFFFF12;
+    in-out property <color> sheen;
     out property <length> radius: apple ? 0px : glass ? 0px : 14px;
     out property <length> radius-sheet: 14px;
     out property <length> radius-card: 12px;
