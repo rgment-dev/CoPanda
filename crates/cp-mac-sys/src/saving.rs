@@ -5,12 +5,15 @@ use block2::RcBlock;
 use cp_core::places::{Answer, Answering};
 use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, ProtocolObject};
-use objc2::{DefinedClass, MainThreadOnly, define_class, msg_send};
+use objc2::{DefinedClass, MainThreadOnly, define_class, msg_send, sel};
 use objc2_app_kit::{
     NSApplication, NSModalPanelWindowLevel, NSModalResponse, NSModalResponseCancel,
-    NSModalResponseOK, NSOpenSavePanelDelegate, NSSavePanel,
+    NSModalResponseOK, NSOpenSavePanelDelegate, NSSavePanel, NSWindowDidEndSheetNotification,
 };
-use objc2_foundation::{MainThreadMarker, NSArray, NSObject, NSObjectProtocol, NSString};
+use objc2_foundation::{
+    MainThreadMarker, NSArray, NSNotification, NSNotificationCenter, NSObject, NSObjectProtocol,
+    NSString,
+};
 use objc2_uniform_type_identifiers::{UTTagClassFilenameExtension, UTType, UTTypeVolume};
 
 struct Offered {
@@ -40,12 +43,51 @@ define_class!(
             Some(name.into())
         }
     }
+
+    impl Namer {
+        #[unsafe(method(questionClosed:))]
+        fn question_closed(&self, told: &NSNotification) {
+            let panel = told.object();
+            unsafe {
+                let _: () = msg_send![
+                    self,
+                    performSelector: sel!(freeToRename:),
+                    withObject: panel.as_deref(),
+                    afterDelay: AFTER_THE_ANSWER
+                ];
+            }
+        }
+
+        #[unsafe(method(freeToRename:))]
+        fn free_to_rename(&self, panel: Option<&NSSavePanel>) {
+            if let Some(panel) = panel.filter(|panel| panel.isVisible()) {
+                aim(panel, None, "");
+            }
+        }
+    }
 );
+
+// the question about replacing a file closes just before the window does, if the answer is yes
+const AFTER_THE_ANSWER: f64 = 0.3;
 
 impl Namer {
     fn new(kind: Option<Retained<UTType>>, mtm: MainThreadMarker) -> Retained<Self> {
         let this = Self::alloc(mtm).set_ivars(Offered { kind });
         unsafe { msg_send![super(this), init] }
+    }
+
+    fn hears(&self, panel: &NSSavePanel) {
+        unsafe { panel.setDelegate(Some(ProtocolObject::from_ref(self))) };
+        let closed = unsafe { NSWindowDidEndSheetNotification };
+        let center = NSNotificationCenter::defaultCenter();
+        unsafe {
+            center.addObserver_selector_name_object(
+                self,
+                sel!(questionClosed:),
+                Some(closed),
+                Some(panel),
+            )
+        };
     }
 }
 
@@ -55,7 +97,7 @@ pub fn ask_where(name: &str, title: &str, answered: impl FnOnce(Answer) + 'stati
     };
     let panel = dressed(name, title, mtm);
     let namer = Namer::new(kind_of(name), mtm);
-    unsafe { panel.setDelegate(Some(ProtocolObject::from_ref(&*namer))) };
+    namer.hears(&panel);
     // NSApp.activate needs macOS 14, and we run from 13.3
     #[allow(deprecated)]
     NSApplication::sharedApplication(mtm).activateIgnoringOtherApps(true);
