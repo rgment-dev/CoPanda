@@ -207,7 +207,7 @@ describe("the appearance", () => {
     expect(style["--light"]).toBe("#0F766E");
     expect(style["--dark"]).toBe("#5EEAD4");
     expect(style["--light-selected"]).toBe("#D1F4EF");
-    expect(style["--dark-selected"]).toBe("#1C393B");
+    expect(style["--dark-selected"]).toBe("#1C3938");
     expect(style["--look-font"]).toBe('"Avenir Next"');
     expect(style["--look-mono"]).toBe("Menlo");
   });
@@ -216,7 +216,7 @@ describe("the appearance", () => {
     const style = previewStyle({ ...KEPT, font: "gone" }, CHOICES) as Record<string, unknown>;
     expect(style["--zoom"]).toBe(1);
     expect(style["--lines"]).toBe(2);
-    expect(style["--light"]).toBe("#4F46E5");
+    expect(style["--light"]).toBe("#4350D8");
     expect(style["--look-font"]).toBe("-apple-system");
   });
 
@@ -382,22 +382,22 @@ describe("choosing the theme", () => {
     const who = await opened();
     const swatch = () =>
       screen.getByRole("radio", { name: "Índigo · predeterminado" }).closest("label")?.style;
-    expect(swatch()?.getPropertyValue("--light")).toBe("#4F46E5");
-    expect(swatch()?.getPropertyValue("--dark")).toBe("#A5B4FC");
+    expect(swatch()?.getPropertyValue("--light")).toBe("#4350D8");
+    expect(swatch()?.getPropertyValue("--dark")).toBe("#A3B2FF");
     await who.click(tones().getByRole("radio", { name: "Violeta" }));
-    expect(swatch()?.getPropertyValue("--light")).toBe("#5B4BDB");
-    expect(swatch()?.getPropertyValue("--dark")).toBe("#A5A1FF");
+    expect(swatch()?.getPropertyValue("--light")).toBe("#5B45D6");
+    expect(swatch()?.getPropertyValue("--dark")).toBe("#B3A8FF");
   });
 
   it("repaints the preview with the theme, and with the strong colours under high contrast", async () => {
     const who = await opened();
     const preview = screen.getByRole("figure");
     const said = (name: string) => preview.style.getPropertyValue(name);
-    expect(said("--light")).toBe("#4F46E5");
+    expect(said("--light")).toBe("#4350D8");
     await who.click(tones().getByRole("radio", { name: "Violeta" }));
-    expect(said("--light")).toBe("#5B4BDB");
+    expect(said("--light")).toBe("#5B45D6");
     await who.click(tones().getByRole("radio", { name: "Pizarra · predeterminado" }));
-    expect(said("--dark-selected")).toBe("#272C4E");
+    expect(said("--dark-selected")).toBe("#33384D");
     await who.click(screen.getByRole("switch", { name: "Contraste alto" }));
     expect(said("--light-selected")).toBe("#E9E9FB");
     expect(said("--light-border")).toBe("#B7BACB");
@@ -991,8 +991,8 @@ describe("the colours of the panel", () => {
     expect(style["--light-background"]).toBe("#D8E4F0");
     expect(style["--dark-card"]).toBe("#405060");
     expect(style["--dark-text"]).toBe("#EEEEEE");
-    expect(style["--light-card"]).toBe("#CEDAE6");
-    expect(style["--dark-background"]).toBe("#121A22");
+    expect(style["--light-card"]).toBe("#E5F1FD");
+    expect(style["--dark-background"]).toBe("#111921");
     expect(style["--light-border"]).toBe(mix("#D8E4F0", "#1E1C33", 0.8));
     expect(contrast("#1E1C33", "#D8E4F0")).toBeGreaterThanOrEqual(4.5);
     expect(style["--dark-lit-text"]).toBe("#EEEEEE");
@@ -1059,10 +1059,10 @@ describe("the colours of the panel", () => {
         "--look-mono": "Menlo",
         "--light": paint.light,
         "--light-selected": paint.lightSelected,
-        "--light-focused-edge": tone === "violet" ? "#689191" : "#6C9692",
+        "--light-focused-edge": "#6C9692",
         "--dark": paint.dark,
         "--dark-selected": paint.darkSelected,
-        "--dark-focused-edge": tone === "violet" ? "#408486" : "#3D8583",
+        "--dark-focused-edge": tone === "violet" ? "#3F8385" : "#3D857F",
         ...Object.assign({}, ...menus.map(menuOf)),
       });
     },

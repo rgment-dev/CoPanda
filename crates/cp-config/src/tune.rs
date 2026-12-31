@@ -5,6 +5,8 @@ pub(crate) const TOLD: f64 = 1.06;
 const EDGED: f64 = 1.2;
 const RICHER: f64 = 1.5;
 const MUTED: f64 = 0.6;
+const FADES: u32 = 20;
+const SLACK: f64 = 0.001;
 
 #[derive(Clone, Copy)]
 struct Place {
@@ -117,15 +119,39 @@ fn lab(rgb: u32) -> Lab {
     }
 }
 
-fn rgb(Lab { level, a, b }: Lab) -> u32 {
+fn channels(Lab { level, a, b }: Lab) -> [f64; 3] {
     let cube = |one: f64| one * one * one;
     let l = cube(level + 0.396_337_777_4 * a + 0.215_803_757_3 * b);
     let m = cube(level - 0.105_561_345_8 * a - 0.063_854_172_8 * b);
     let s = cube(level - 0.089_484_177_5 * a - 1.291_485_548_0 * b);
-    let red = byte(4.076_741_662_1 * l - 3.307_711_591_3 * m + 0.230_969_929_2 * s);
-    let green = byte(-1.268_438_004_6 * l + 2.609_757_401_1 * m - 0.341_319_396_5 * s);
-    let blue = byte(-0.004_196_086_3 * l - 0.703_418_614_7 * m + 1.707_614_701_0 * s);
+    [
+        4.076_741_662_1 * l - 3.307_711_591_3 * m + 0.230_969_929_2 * s,
+        -1.268_438_004_6 * l + 2.609_757_401_1 * m - 0.341_319_396_5 * s,
+        -0.004_196_086_3 * l - 0.703_418_614_7 * m + 1.707_614_701_0 * s,
+    ]
+}
+
+fn rgb(lab: Lab) -> u32 {
+    let [red, green, blue] = channels(lab).map(byte);
     red << 16 | green << 8 | blue
+}
+
+// Cutting a channel that does not fit turns the hue, so the colour fades until all of them do
+fn faded(Lab { level, a, b }: Lab) -> u32 {
+    let at = |step: u32| {
+        let keeps = 1.0 - f64::from(step) / f64::from(FADES);
+        Lab {
+            level,
+            a: a * keeps,
+            b: b * keeps,
+        }
+    };
+    let fits = |one: &Lab| {
+        channels(*one)
+            .iter()
+            .all(|channel| (-SLACK..=1.0 + SLACK).contains(channel))
+    };
+    rgb((0..FADES).map(at).find(fits).unwrap_or_else(|| at(FADES)))
 }
 
 fn moved(color: u32, level: f64, chroma: f64, softer: f64) -> u32 {
@@ -191,7 +217,7 @@ fn as_far_as(from: u32, [one, other]: [u32; 2], richer: f64, chroma: f64) -> u32
             if !(0.0..=1.0).contains(&level) {
                 break;
             }
-            let said = rgb(Lab {
+            let said = faded(Lab {
                 level,
                 a: a * keeps,
                 b: b * keeps,

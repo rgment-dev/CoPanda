@@ -4,6 +4,8 @@ export const TOLD = 1.06;
 const EDGED = 1.2;
 const RICHER = 1.5;
 const MUTED = 0.6;
+const FADES = 20;
+const SLACK = 0.001;
 
 type Place = { levels: [number, number]; chroma: number };
 
@@ -70,14 +72,31 @@ function lab(color: string): Lab {
   };
 }
 
-function hexOfLab({ level, a, b }: Lab): string {
+function channelsOf({ level, a, b }: Lab): number[] {
   const l = (level + 0.3963377774 * a + 0.2158037573 * b) ** 3;
   const m = (level - 0.1055613458 * a - 0.0638541728 * b) ** 3;
   const s = (level - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  const red = byte(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s);
-  const green = byte(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s);
-  const blue = byte(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s);
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ];
+}
+
+function hexOfLab(one: Lab): string {
+  const [red, green, blue] = channelsOf(one).map(byte);
   return hexOf((red << 16) | (green << 8) | blue);
+}
+
+function faded({ level, a, b }: Lab): string {
+  const fits = (one: Lab) =>
+    channelsOf(one).every((channel) => channel >= -SLACK && channel <= 1 + SLACK);
+  let said = { level, a, b };
+  for (let step = 1; step <= FADES && !fits(said); step += 1) {
+    const keeps = 1 - step / FADES;
+    said = { level, a: a * keeps, b: b * keeps };
+  }
+  return hexOfLab(said);
 }
 
 function movedTo(color: string, level: number, chroma: number, softer: number): string {
@@ -120,7 +139,7 @@ function asFarAs(
     for (let step = 1; step <= 100; step += 1) {
       const at = way ? level + step * 0.01 : level - step * 0.01;
       if (at < 0 || at > 1) break;
-      const said = hexOfLab({ level: at, a: a * keeps, b: b * keeps });
+      const said = faded({ level: at, a: a * keeps, b: b * keeps });
       if (contrast(said, from) >= apart) return said;
     }
   }

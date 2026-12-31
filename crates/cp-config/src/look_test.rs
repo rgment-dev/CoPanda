@@ -131,9 +131,9 @@ fn a_legacy_font_is_offered_when_its_file_is_on_disk() {
     for (offered, factory) in [
         (
             &accents.violet,
-            ["#5B4BDB", "#A5A1FF", "#E4E4FC", "#2A2650"],
+            ["#5B45D6", "#B3A8FF", "#EFECFB", "#393457"],
         ),
-        (&accents.slate, ["#4F46E5", "#A5B4FC", "#E5EBFF", "#272C4E"]),
+        (&accents.slate, ["#4350D8", "#A3B2FF", "#ECEEFB", "#33384D"]),
         (
             &accents.strong,
             ["#4F46E5", "#A5B4FC", "#E9E9FB", "#282C46"],
@@ -414,9 +414,9 @@ fn the_fonts_offered_are_those_of_the_system_it_runs_on() {
 #[test]
 fn the_window_reads_the_selected_colours_in_its_own_case() {
     let said = serde_json::to_value(choices_here().accents).expect("serializes");
-    assert_eq!(said["violet"][0]["lightSelected"], "#E4E4FC");
-    assert_eq!(said["violet"][0]["darkSelected"], "#2A2650");
-    assert_eq!(said["slate"][0]["darkSelected"], "#272C4E");
+    assert_eq!(said["violet"][0]["lightSelected"], "#EFECFB");
+    assert_eq!(said["violet"][0]["darkSelected"], "#393457");
+    assert_eq!(said["slate"][0]["darkSelected"], "#33384D");
     assert_eq!(said["strong"][0]["lightSelected"], "#E9E9FB");
     assert_eq!(said["strong"][0]["darkSelected"], "#282C46");
 }

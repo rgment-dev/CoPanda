@@ -5,7 +5,7 @@ import { sheet, themeOf } from "./sheet";
 describe("the three ways of each theme", () => {
   it("light slate is the base, so with no choice it does not fall to dark or to violet", () => {
     const root = sheet.slice(sheet.indexOf(":root {"), sheet.indexOf("}"));
-    expect(root).toContain("--panel: #eeeff4");
+    expect(root).toContain("--panel: #f1f2f6");
     expect(root).toContain("color-scheme: light");
   });
 
