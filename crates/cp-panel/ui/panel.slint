@@ -64,6 +64,7 @@ export component Panel inherits Window {
     animate dimmed { duration: Theme.dim; easing: ease-out; }
     property <float> behind-the-big: Theme.glass && root.expanded ? 0 : 1;
     property <color> veil: Theme.panel.with-alpha(0.58 * root.dimmed);
+    property <float> behind-the-sheet: Theme.glass ? 1 - 0.58 * root.dimmed : 1;
     changed tags-open => {
         if (!root.tags-open) {
             input.focus();
@@ -581,6 +582,12 @@ export component Panel inherits Window {
         clip: true;
         animate opacity { duration: Theme.glass ? 0ms : root.lingering ? root.linger : root.shown > 0 || root.leaving ? Theme.appear : 0ms; easing: ease-out; }
 
+        if Theme.glass && !Theme.own-ground : Rectangle {
+            y: 0px;
+            height: 180px;
+            background: @linear-gradient(180deg, Theme.sheen 0%, Theme.sheen.transparentize(1) 100%);
+        }
+
         VerticalLayout {
             padding: 0px;
             spacing: 0px;
@@ -605,10 +612,10 @@ export component Panel inherits Window {
             }
 
             VerticalLayout {
-                padding: 10px;
-                padding-top: 2px;
-                padding-bottom: 8px;
-                spacing: 9px;
+                padding: Theme.side;
+                padding-top: 0px;
+                padding-bottom: 6px;
+                spacing: 10px;
                 if root.granting : GrantStrip {
                     grant: root.grant;
                     keyed: root.notice-at;
@@ -622,15 +629,15 @@ export component Panel inherits Window {
                     put-away => { root.update-put-away(); }
                 }
                 HorizontalLayout {
-                    height: 34px;
-                    spacing: 8px;
+                    height: 38px;
+                    spacing: 6px;
                     alignment: stretch;
                 search-box := Rectangle {
                     horizontal-stretch: 1;
-                    height: 34px;
-                    border-radius: Theme.radius-control;
+                    height: 38px;
+                    border-radius: Theme.radius-field;
                     background: Theme.field;
-                    border-width: 1px;
+                    border-width: Theme.outline;
                     border-color: input.has-focus ? Theme.focused-edge : Theme.pill-edge;
                     animate border-color { duration: 100ms; }
                     if input.has-focus && Theme.contrast : halo := Rectangle {
@@ -643,9 +650,9 @@ export component Panel inherits Window {
                         border-color: Theme.focused-halo;
                     }
                     HorizontalLayout {
-                        padding-left: 12px;
-                        padding-right: 12px;
-                        spacing: 9px;
+                        padding-left: 13px;
+                        padding-right: 13px;
+                        spacing: 10px;
                         alignment: stretch;
                         Icon { source: @image-url("../assets/icons/search.svg"); tint: Theme.placeholder; y: (parent.height - 15px) / 2; }
                         for tag in root.tags : Tag {
@@ -1001,14 +1008,14 @@ export component Panel inherits Window {
                     }
                 }
                         Rectangle {
-                            width: 24px;
-                            height: 24px;
-                            border-radius: 12px;
-                            y: (parent.height - 24px) / 2;
+                            width: 32px;
+                            height: 32px;
+                            border-radius: Theme.radius-control;
+                            y: (parent.height - 32px) / 2;
                             background: root.keeping
                                 ? Theme.accent
                                 : keep-touch.has-hover ? Theme.pill-hover : Theme.pill;
-                            border-width: 1px;
+                            border-width: Theme.outline;
                             border-color: root.keeping ? Theme.accent : Theme.pill-edge;
                             accessible-role: AccessibleRole.button;
                             accessible-label: Words.add-kinds;
@@ -1018,8 +1025,8 @@ export component Panel inherits Window {
                             animate background, border-color { duration: 120ms; easing: ease-out; }
                             Icon {
                                 source: @image-url("../assets/icons/layers.svg");
-                                width: 13px;
-                                height: 13px;
+                                width: 16px;
+                                height: 16px;
                                 tint: root.keeping ? Theme.on-accent : keep-touch.has-hover ? Theme.muted : Theme.pill-ink.muted;
                             }
                             keep-touch := TouchArea {
@@ -1028,11 +1035,11 @@ export component Panel inherits Window {
                         }
                         pin := Rectangle {
                             width: pin-row.preferred-width;
-                            height: 24px;
-                            border-radius: 12px;
-                            y: (parent.height - 24px) / 2;
+                            height: 32px;
+                            border-radius: Theme.radius-control;
+                            y: (parent.height - 32px) / 2;
                             background: root.pinned-on ? Theme.selected : pin-touch.has-hover ? Theme.pill-hover : Theme.pill;
-                            border-width: 1px;
+                            border-width: Theme.outline;
                             border-color: root.pinned-on ? Theme.lit-edge : Theme.pill-edge;
                             accessible-role: AccessibleRole.button;
                             accessible-label: Words.only-pinned;
@@ -1047,10 +1054,10 @@ export component Panel inherits Window {
                                 alignment: center;
                                 Icon {
                                     source: @image-url("../assets/icons/pin.svg");
-                                    width: 12px;
-                                    height: 12px;
+                                    width: 16px;
+                                    height: 16px;
                                     tint: root.pinned-on ? Theme.on-lit.accent : pin-touch.has-hover ? Theme.muted : Theme.pill-ink.muted;
-                                    y: (parent.height - 12px) / 2;
+                                    y: (parent.height - 16px) / 2;
                                 }
                                 Text {
                                     text: root.pinned-count;
@@ -1064,20 +1071,20 @@ export component Panel inherits Window {
                             }
                         }
                         if root.filtered : Rectangle {
-                            width: 24px;
-                            height: 24px;
-                            border-radius: 12px;
-                            y: (parent.height - 24px) / 2;
+                            width: 32px;
+                            height: 32px;
+                            border-radius: Theme.radius-control;
+                            y: (parent.height - 32px) / 2;
                             background: broom-touch.has-hover ? Theme.pill-hover : Theme.pill;
-                            border-width: 1px;
+                            border-width: Theme.outline;
                             border-color: Theme.pill-edge;
                             accessible-role: AccessibleRole.button;
                             accessible-label: Words.clear-filters;
                             accessible-action-default => { root.clear-filters(); }
                             Icon {
                                 source: @image-url("../assets/icons/x.svg");
-                                width: 12px;
-                                height: 12px;
+                                width: 14px;
+                                height: 14px;
                                 tint: broom-touch.has-hover ? Theme.body : Theme.pill-ink.muted;
                             }
                             broom-touch := TouchArea {
@@ -1086,7 +1093,7 @@ export component Panel inherits Window {
                         }
                 }
                 HorizontalLayout {
-                    height: 24px;
+                    height: 28px;
                     spacing: 8px;
                     alignment: stretch;
                     Rectangle {
@@ -1103,20 +1110,20 @@ export component Panel inherits Window {
                             }
                             strip := Flickable {
                                 width: parent.width;
-                                height: 24px;
+                                height: 28px;
                                 interactive: true;
                                 content-width: row.preferred-width;
-                                content-height: 24px;
+                                content-height: 28px;
                                 row := HorizontalLayout {
-                                    spacing: 6px;
+                                    spacing: 4px;
                                     alignment: start;
                                     padding-right: 20px;
                                     for chip in root.chips : HorizontalLayout {
-                                        spacing: 6px;
+                                        spacing: 4px;
                                         if chip.first-own : Rectangle {
                                             width: 1px;
                                             height: 16px;
-                                            y: 4px;
+                                            y: 6px;
                                             background: Theme.panel-border;
                                         }
                                         pill := Pill {
@@ -1194,12 +1201,12 @@ export component Panel inherits Window {
                     height: root.layout == "image" && root.way != "rows" ? parent.height : 0px;
                     for line[at] in root.grid-lines : HorizontalLayout {
                         height: Theme.cell;
-                        spacing: 8px;
-                        padding-left: 10px;
-                        padding-right: 10px;
-                        padding-bottom: 8px;
+                        spacing: Theme.card-gap;
+                        padding-left: Theme.side;
+                        padding-right: Theme.side;
+                        padding-bottom: Theme.card-gap;
                         GridCell {
-                            width: (grid.visible-width - 28px) / 2;
+                            width: (grid.visible-width - 2 * Theme.side - Theme.card-gap) / 2;
                             card: root.cards[line * 2];
                             at: line * 2;
                             total: max(root.total, root.cards.length);
@@ -1222,7 +1229,7 @@ export component Panel inherits Window {
                             naming-dropped => { root.naming = -1; }
                         }
                         if line * 2 + 1 < root.cards.length : GridCell {
-                            width: (grid.visible-width - 28px) / 2;
+                            width: (grid.visible-width - 2 * Theme.side - Theme.card-gap) / 2;
                             card: root.cards[line * 2 + 1];
                             at: line * 2 + 1;
                             total: max(root.total, root.cards.length);
@@ -1326,14 +1333,15 @@ export component Panel inherits Window {
                         if card.heads-group : Rectangle {
                             height: Theme.row-head;
                             HorizontalLayout {
+                                y: Theme.head-top;
                                 height: Theme.line-note;
-                                padding-left: 10px;
-                                padding-right: 10px;
+                                padding-left: 18px;
+                                padding-right: 18px;
                                 spacing: 7px;
                                 Text {
                                     text: card.group-said;
                                     color: Theme.day;
-                                    opacity: day-covered ? 0 : 1;
+                                    opacity: day-covered ? 0 : root.behind-the-sheet;
                                     font-size: Theme.fs-meta;
                                     font-weight: Theme.contrast ? Theme.fw-title : Theme.fw-mid;
                                     vertical-alignment: center;
@@ -1342,6 +1350,7 @@ export component Panel inherits Window {
                             }
                         }
                         CardView {
+                            opacity: mine ? 1 : root.behind-the-sheet;
                             card: card;
                             current: index == root.current;
                             at: index;
@@ -1371,8 +1380,8 @@ export component Panel inherits Window {
                                 root.current = index;
                                 root.fold-back();
                             }
-                            x: 10px;
-                            width: parent.width - 20px;
+                            x: Theme.side;
+                            width: parent.width - 2 * Theme.side;
                             height: parent.height - (card.heads-group ? Theme.row-head : 0px) - (self.open ? Theme.card-gap : Theme.row-gap);
                             chosen(id, px, py) => {
                                 if (root.clicked-again(px, py)) {
@@ -1428,7 +1437,7 @@ export component Panel inherits Window {
                             open-asked(id) => { root.open-asked(id); }
                         }
                         }
-                        if root.dimmed > 0 : Rectangle {
+                        if root.dimmed > 0 && !Theme.glass : Rectangle {
                             y: 0px;
                             height: !mine ? parent.height : card.heads-group ? Theme.row-head : 0px;
                             background: root.veil;
@@ -1436,7 +1445,7 @@ export component Panel inherits Window {
                     }
                 }
                 }
-                if list.visible && root.heading-at(-list.content-y) != "" : Rectangle {
+                if list.visible && list.content-y < 0px && root.heading-at(-list.content-y) != "" : Rectangle {
                     y: root.heading-push(-list.content-y);
                     height: Theme.row-head;
                     opacity: root.behind-the-big;
@@ -1500,14 +1509,14 @@ export component Panel inherits Window {
             }
 
             Rectangle {
-                height: 32px;
-                background: Theme.footer;
+                height: 38px;
+                background: Theme.contrast ? Theme.footer : transparent;
                 if !Theme.contrast : Rectangle {
                     x: 1px;
                     y: 0px;
                     width: parent.width - 2px;
                     height: 1px;
-                    background: Theme.panel-border;
+                    background: Theme.hair;
                 }
                 mover := TouchArea {
                     mouse-cursor: move;
@@ -1518,11 +1527,10 @@ export component Panel inherits Window {
                     }
                 }
                 HorizontalLayout {
-                    padding-left: 10px;
-                    padding-right: 8px;
+                    padding-left: 18px;
+                    padding-right: 10px;
                     spacing: 8px;
                     alignment: stretch;
-                    Icon { source: @image-url("../assets/icons/clipboard.svg"); tint: Theme.on-panel.muted; y: (parent.height - 15px) / 2; }
                     Text {
                         text: root.count-text;
                         color: root.complaining ? Theme.on-panel.body : Theme.on-panel.muted;
@@ -1568,14 +1576,16 @@ export component Panel inherits Window {
                         hot: Theme.on-panel.danger;
                         awake: root.can-empty;
                         opacity: root.can-empty ? 1.0 : 0.4;
-                        y: (parent.height - 22px) / 2;
+                        side: 28px;
+                        y: (parent.height - 28px) / 2;
                         pressed => { root.ask-empty(); }
                     }
                     Action {
                         icon: @image-url("../assets/icons/settings.svg");
                         says: Words.open-settings;
                         ink: Theme.on-panel;
-                        y: (parent.height - 22px) / 2;
+                        side: 28px;
+                        y: (parent.height - 28px) / 2;
                         pressed => { root.ask-settings(); }
                     }
                 }
@@ -1585,22 +1595,22 @@ export component Panel inherits Window {
         if root.sheet-open || root.sheet-seen > 0 : Rectangle {
             opacity: root.sheet-seen;
             x: root.sheet-narrow
-                ? clamp(root.chip-x, 10px, max(10px, parent.width - self.width - 10px))
-                : 10px;
+                ? clamp(root.chip-x, Theme.side, max(Theme.side, parent.width - self.width - Theme.side))
+                : Theme.side;
             y: clamp(
                 root.sheet-narrow ? root.chips-bottom + 6px : panel.sheet-top,
                 10px,
                 max(10px, parent.height - self.height - 10px)
             ) + (1 - root.sheet-risen) * 14px;
-            width: root.sheet-narrow ? 168px : parent.width - 20px;
+            width: root.sheet-narrow ? 168px : parent.width - 2 * Theme.side;
             height: min(sheet.preferred-height, parent.height - 20px);
             background: Theme.menu;
-                border-radius: Theme.radius-card;
+                border-radius: Theme.radius-sheet;
                 border-width: 1px;
                 border-color: Theme.menu-edge;
-            drop-shadow-blur: 20px;
+            drop-shadow-blur: 40px;
             drop-shadow-color: Theme.sheet-shade;
-            drop-shadow-offset-y: 8px;
+            drop-shadow-offset-y: 18px;
             clip: true;
             TouchArea {
                 enabled: root.sheet-open;
@@ -1677,7 +1687,7 @@ export component Panel inherits Window {
                             border-radius: Theme.radius-control;
                             background: chosen-here ? Theme.selected : row-touch.has-hover ? Theme.row-hover : transparent;
                             animate background { duration: chosen-here ? Theme.light-up : row-touch.has-hover ? Theme.warm-up : Theme.let-go; easing: ease-out; }
-                            EdgeBar { on: chosen-here; height: parent.height; corner: Theme.radius-control; inset-y: 7px; strong-width: 3px; }
+                            EdgeBar { on: chosen-here; height: parent.height; inset-y: 7px; strong-width: 3px; }
                             HorizontalLayout {
                                 padding-left: 9px;
                                 padding-right: 10px;
@@ -1795,10 +1805,10 @@ export component Panel inherits Window {
         }
 
         if root.tags-open : TagSheet {
-            x: 10px;
+            x: Theme.side;
             y: clamp(panel.sheet-top, 10px, max(10px, parent.height - self.height - 10px)) + (1 - root.tags-risen) * 14px;
             opacity: root.tags-seen;
-            width: parent.width - 20px;
+            width: parent.width - 2 * Theme.side;
             height: min(self.preferred-height, parent.height - 20px);
             rows: root.tags-rows;
             create: root.tags-create;

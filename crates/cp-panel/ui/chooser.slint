@@ -136,7 +136,7 @@ export component Chooser inherits Window {
     }
 
     Rectangle {
-        border-radius: Theme.apple ? Theme.radius : Theme.radius-card;
+        border-radius: Theme.apple ? Theme.radius : Theme.radius-sheet;
         border-width: 1px;
         border-color: Theme.menu-edge;
         background: Theme.panel;
@@ -232,7 +232,7 @@ export component Chooser inherits Window {
                 border-radius: Theme.radius-control;
                 background: chosen-here ? Theme.selected : row-touch.has-hover ? Theme.row-hover : transparent;
                 animate background { duration: chosen-here ? Theme.light-up : row-touch.has-hover ? Theme.warm-up : Theme.let-go; easing: ease-out; }
-                EdgeBar { on: chosen-here; height: parent.height; corner: Theme.radius-control; inset-y: 7px; strong-width: 3px; }
+                EdgeBar { on: chosen-here; height: parent.height; inset-y: 7px; strong-width: 3px; }
                 HorizontalLayout {
                     padding-left: 9px;
                     padding-right: 10px;

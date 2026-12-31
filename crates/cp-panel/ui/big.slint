@@ -30,7 +30,7 @@ component Step inherits Rectangle {
     width: 26px;
     height: 26px;
     border-radius: Theme.radius-inset;
-    border-width: 1px;
+    border-width: Theme.outline;
     border-color: Theme.field-border;
     background: touch.has-hover && root.awake ? Theme.field-hover : Theme.card;
     opacity: root.awake ? 1.0 : 0.4;
@@ -58,7 +58,7 @@ component Labelled inherits Rectangle {
     height: 26px;
     width: row.preferred-width;
     border-radius: Theme.radius-inset;
-    border-width: 1px;
+    border-width: Theme.outline;
     border-color: root.strong ? Theme.lit-edge : Theme.field-border;
     background: root.strong ? Theme.selected : touch.has-hover ? Theme.field-hover : Theme.card;
     row := HorizontalLayout {
@@ -131,8 +131,8 @@ export component BigView inherits Rectangle {
     }
 
     VerticalLayout {
-        padding-left: 10px;
-        padding-right: 10px;
+        padding-left: Theme.side;
+        padding-right: Theme.side;
         padding-bottom: 4px;
         spacing: 10px;
 

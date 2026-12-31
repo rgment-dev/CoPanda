@@ -4,9 +4,10 @@ export component GroupHead inherits Rectangle {
     in property <string> said;
     height: Theme.row-head;
     HorizontalLayout {
+        y: Theme.head-top;
         height: Theme.line-note;
-        padding-left: 10px;
-        padding-right: 10px;
+        padding-left: 18px;
+        padding-right: 18px;
         spacing: 7px;
         Text {
             text: root.said;

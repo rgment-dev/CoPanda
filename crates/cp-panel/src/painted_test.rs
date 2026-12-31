@@ -370,7 +370,7 @@ fn the_paste_as_card_has_the_corners_of_its_window() {
     chooser.show().expect("the card shows");
     let root = ItemRc::new_root(WindowInner::from_pub(chooser.window()).component());
     let square = cfg!(target_os = "macos");
-    assert_eq!(first_corner(&root), Some(if square { 0.0 } else { 12.0 }));
+    assert_eq!(first_corner(&root), Some(if square { 0.0 } else { 14.0 }));
 }
 
 const DAY: &str = "Ayer";
@@ -591,7 +591,7 @@ fn edges_of_the_cards(panel: &Panel) -> Vec<f32> {
 }
 
 #[test]
-fn a_card_has_no_edge_unless_there_is_contrast_or_an_edge_of_ones_own() {
+fn only_the_chosen_card_has_an_edge_unless_contrast_or_ones_own_edge_asks_for_all() {
     let panel = three_days();
     let edged = Tokens {
         border: Some(0x654321),
@@ -607,8 +607,9 @@ fn a_card_has_no_edge_unless_there_is_contrast_or_an_edge_of_ones_own() {
                 wear(&panel, tone, light, contrast, tokens);
                 settle();
                 let edges = edges_of_the_cards(&panel);
+                assert_eq!(edges[0], 1.0, "the chosen one wears its ring");
                 assert!(
-                    edges.iter().all(|one| *one == width),
+                    edges[1..].iter().all(|one| *one == width),
                     "{tone:?} {light} {contrast}: {edges:?}"
                 );
             }
@@ -682,14 +683,12 @@ fn veils(panel: &Panel) -> usize {
         .count()
 }
 
-fn motions(theme: &crate::Theme<'_>) -> [i64; 11] {
+fn motions(theme: &crate::Theme<'_>) -> [i64; 9] {
     [
         theme.get_appear(),
         theme.get_rise(),
         theme.get_light_up(),
         theme.get_warm_up(),
-        theme.get_bar_in(),
-        theme.get_bar_out(),
         theme.get_icons(),
         theme.get_sheet_in(),
         theme.get_sheet_rise(),
@@ -704,7 +703,7 @@ fn a_sheet_veils_the_other_cards_and_moves_in_its_own_time() {
     wear(&panel, Tone::Violet, false, false, Tokens::default());
     assert_eq!(
         motions(&panel.global::<crate::Theme>()),
-        [140, 140, 70, 110, 140, 90, 110, 140, 200, 110, 150]
+        [140, 140, 70, 110, 110, 140, 200, 110, 150]
     );
     settle();
     assert_eq!(veils(&panel), 0);
@@ -725,18 +724,12 @@ fn a_held_arrow_marks_without_moving_and_a_single_step_moves_again() {
         i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(after));
         panel.set_current(to);
         next_frame();
-        [
-            theme.get_light_up(),
-            theme.get_let_go(),
-            theme.get_bar_in(),
-            theme.get_bar_out(),
-            theme.get_icons(),
-        ]
+        [theme.get_light_up(), theme.get_let_go(), theme.get_icons()]
     };
-    let moves = [70, 110, 140, 90, 110];
+    let moves = [70, 110, 110];
     assert_eq!(step(1, 1_000), moves);
-    assert_eq!(step(0, 33), [0; 5]);
-    assert_eq!(step(1, 33), [0; 5]);
+    assert_eq!(step(0, 33), [0; 3]);
+    assert_eq!(step(1, 33), [0; 3]);
     settle();
     assert_eq!(step(0, 1_000), moves);
 }
@@ -746,7 +739,7 @@ fn with_contrast_nothing_moves_and_no_veil_is_drawn() {
     let (panel, _) = with_ways_to_paste();
     wear(&panel, Tone::Violet, false, true, Tokens::default());
     let still = motions(&panel.global::<crate::Theme>());
-    assert_eq!(still[1..], [0; 10], "only the panel still fades in");
+    assert_eq!(still[1..], [0; 8], "only the panel still fades in");
     settle();
     panel.set_sheet_open(true);
     next_frame();

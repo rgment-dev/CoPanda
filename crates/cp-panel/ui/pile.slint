@@ -88,7 +88,7 @@ export component ShowAll inherits Rectangle {
     width: show-row.preferred-width;
     height: 20px;
     border-radius: Theme.radius-inset;
-    border-width: 1px;
+    border-width: Theme.outline;
     border-color: touch.has-hover || root.open ? Theme.selected-edge : Theme.field-border;
     background: root.open ? Theme.selected : touch.has-hover ? Theme.field-hover : Theme.card;
     animate background { duration: 100ms; }

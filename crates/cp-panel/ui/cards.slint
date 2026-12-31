@@ -44,8 +44,9 @@ export component Action inherits Rectangle {
     in property <bool> awake: true;
     in property <bool> marked;
     callback pressed();
-    width: 22px;
-    height: 22px;
+    in property <length> side: 22px;
+    width: root.side;
+    height: root.side;
     border-radius: Theme.radius-inset;
     property <bool> hot-now: touch.has-hover && root.awake;
     property <bool> filled: root.marked && Theme.contrast;
@@ -89,18 +90,18 @@ export component Pill inherits Rectangle {
     callback asked-ways(string);
     property <bool> shows-arrow: chip.selected && chip.has-ways;
     property <Inks> ink: chip.selected ? Theme.on-lit : touch.has-hover ? Theme.on-card : Theme.pill-ink;
-    height: 24px;
+    height: 28px;
     width: content.preferred-width + (shows-arrow ? 16px : 0px);
-    border-radius: 12px;
+    border-radius: Theme.radius-control;
     background: chip.selected ? Theme.selected : touch.has-hover ? Theme.pill-hover : Theme.pill;
-    border-width: 1px;
+    border-width: Theme.outline;
     border-color: chip.selected ? Theme.lit-edge : Theme.pill-edge;
     animate background { duration: 120ms; easing: ease-out; }
     animate border-color { duration: 120ms; easing: ease-out; }
     content := HorizontalLayout {
-        padding-left: 9px;
-        padding-right: 9px;
-        spacing: 5px;
+        padding-left: 11px;
+        padding-right: 11px;
+        spacing: 7px;
         alignment: center;
         if !chip.own : Rectangle {
             width: 7px;
@@ -117,7 +118,7 @@ export component Pill inherits Rectangle {
             border-color: chip.selected ? Theme.accent : root.ink.muted;
             y: (parent.height - 8px) / 2;
         }
-        Text { text: chip.label; color: chip.selected ? root.ink.accent : root.ink.body; font-size: Theme.fs-meta; font-weight: !Theme.contrast ? Theme.fw-body : chip.selected ? Theme.fw-title : Theme.fw-mid; vertical-alignment: center; }
+        Text { text: chip.label; color: chip.selected ? root.ink.accent : Theme.contrast || touch.has-hover ? root.ink.body : root.ink.muted; font-size: Theme.fs-meta; font-weight: !Theme.contrast ? Theme.fw-body : chip.selected ? Theme.fw-title : Theme.fw-mid; vertical-alignment: center; }
         if chip.count != "" : Text { text: chip.count; color: chip.selected ? root.ink.accent : root.ink.muted; font-size: Theme.fs-caption; vertical-alignment: center; }
     }
     touch := TouchArea {
@@ -134,8 +135,8 @@ export component Pill inherits Rectangle {
         accessible-role: AccessibleRole.button;
         accessible-label: Words.change-view;
         accessible-action-default => { root.asked-ways(chip.key); }
-        x: parent.width - 17px;
-        width: 17px;
+        x: parent.width - 19px;
+        width: 19px;
         height: parent.height;
         Image {
             source: @image-url("../assets/icons/chevron-down.svg");
@@ -158,7 +159,7 @@ export component Tag inherits Rectangle {
     width: row.preferred-width;
     border-radius: Theme.radius-inset;
     background: Theme.selected;
-    border-width: 1px;
+    border-width: Theme.outline;
     border-color: Theme.lit-edge;
     row := HorizontalLayout {
         padding-left: 7px;
@@ -271,7 +272,7 @@ component KeyChip inherits Rectangle {
     border-radius: Theme.radius-inset;
     background: on ? Theme.selected : touch.has-hover ? Theme.field-hover : Theme.card;
     animate background { duration: 100ms; }
-    border-width: 1px;
+    border-width: Theme.outline;
     border-color: on || touch.has-hover ? Theme.selected-edge : Theme.field-border;
     touch := TouchArea {
         mouse-cursor: MouseCursor.pointer;
@@ -603,7 +604,7 @@ export component CardView inherits Rectangle {
     accessible-item-count: root.total;
     accessible-action-default => { root.marked(); }
     border-radius: listed ? Theme.radius-inset : Theme.radius-card;
-    border-width: Theme.outline;
+    border-width: lit ? 1px : Theme.outline;
     border-color: lit ? Theme.lit-edge : Theme.card-edge;
     background: ground;
     touch := TouchArea {
@@ -642,7 +643,6 @@ export component CardView inherits Rectangle {
     EdgeBar {
         on: lit;
         height: parent.height;
-        corner: listed ? Theme.radius-inset : Theme.radius-card;
         inset-x: listed ? 2px : 4px;
         inset-y: listed ? 6px : 10px;
     }
@@ -668,8 +668,8 @@ export component CardView inherits Rectangle {
     if !listed : VerticalLayout {
         padding: 10px;
         padding-top: mixed ? 9px : 10px;
-        padding-left: mixed ? 12px : 10px;
-        padding-right: mixed ? 12px : 10px;
+        padding-left: mixed ? 14px : 10px;
+        padding-right: mixed ? 14px : 10px;
         spacing: 8px;
 
         if mixed : VerticalLayout {
