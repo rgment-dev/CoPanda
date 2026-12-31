@@ -897,16 +897,16 @@ describe("the colours of the panel", () => {
   it("the preview wears the own tokens and what they change, and none under high contrast", () => {
     const kept: Kept = {
       ...KEPT,
-      colors: { light: { background: "#102030" }, dark: { card: "#405060", text: "#EEEEEE" } },
+      colors: { light: { background: "#D8E4F0" }, dark: { card: "#405060", text: "#EEEEEE" } },
     };
     const style = previewStyle(kept, CHOICES) as Record<string, unknown>;
-    expect(style["--light-background"]).toBe("#102030");
+    expect(style["--light-background"]).toBe("#D8E4F0");
     expect(style["--dark-card"]).toBe("#405060");
     expect(style["--dark-text"]).toBe("#EEEEEE");
     expect(style["--light-card"]).toBeUndefined();
     expect(style["--dark-background"]).toBeUndefined();
-    expect(style["--light-border"]).toBe(mix("#102030", String(style["--light-title"]), 0.8));
-    expect(contrast(String(style["--light-title"]), "#102030")).toBeGreaterThanOrEqual(4.5);
+    expect(style["--light-border"]).toBe(mix("#D8E4F0", "#1E1C33", 0.8));
+    expect(contrast("#1E1C33", "#D8E4F0")).toBeGreaterThanOrEqual(4.5);
     expect(style["--dark-lit-text"]).toBe("#EEEEEE");
     const strong = { ...kept, "high-contrast": true };
     expect(previewStyle(strong, CHOICES)).toEqual(
@@ -1099,7 +1099,8 @@ describe("the colours of the panel", () => {
         "aria-expanded",
         "true",
       );
-      expect(screen.getByLabelText("Fondo · Claro")).toHaveValue("#102030");
+      expect(screen.getByLabelText("Fondo · Claro")).toHaveValue("#edf8ff");
+      expect(screen.getByText(/se ajustaron a este modo/)).toBeInTheDocument();
     } finally {
       vi.mocked(invoke).mockImplementation(real as never);
     }
@@ -1144,6 +1145,21 @@ describe("the colours of the panel", () => {
     await who.click(screen.getByRole("switch", { name: "Contraste alto" }));
     expect(await screen.findByText(/El contraste alto está activo/)).toBeInTheDocument();
     expect(screen.queryByText(/se lee mal/)).toBeNull();
+  });
+
+  it("a colour that does not suit the mode shows the one worn and keeps the one chosen", async () => {
+    await painting();
+    const invoke = await saved();
+    const said = /se ajustaron a este modo/;
+    const picker = screen.getByLabelText("Tarjeta · Claro");
+    fireEvent.change(picker, { target: { value: "#d8f0dc" } });
+    await screen.findByRole("button", { name: "Tarjeta: quitar tu color" });
+    expect(screen.queryByText(said)).toBeNull();
+    picker.focus();
+    fireEvent.change(picker, { target: { value: "#405060" } });
+    expect(await screen.findByText(said)).toBeInTheDocument();
+    expect(picker).toHaveValue("#dee9f5");
+    expect(lastKept(invoke)).toEqual({ light: { card: "#405060" }, dark: {} });
   });
 
   it("picking a preset accent takes back your own accent and leaves the rest", async () => {

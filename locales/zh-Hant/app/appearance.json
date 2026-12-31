@@ -14,6 +14,7 @@
   "colorsFor": "設定顏色",
   "colorsReset": "重置顏色",
   "colorsContrastWins": "已開啟高對比度：面板使用自己的顏色，暫不使用這些顏色",
+  "colorsTuned": "部分顏色已根據此模式調整，使整體協調；色調保持不變",
   "tokenAccent": "強調色",
   "tokenBackground": "背景",
   "tokenText": "文字",

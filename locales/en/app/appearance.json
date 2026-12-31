@@ -14,6 +14,7 @@
   "colorsFor": "Colours for",
   "colorsReset": "Reset the colours",
   "colorsContrastWins": "High contrast is on: the panel uses its own colours and sets these aside",
+  "colorsTuned": "Some colours were adjusted to this mode so that everything matches; they keep their hue",
   "tokenAccent": "Accent",
   "tokenBackground": "Background",
   "tokenText": "Text",

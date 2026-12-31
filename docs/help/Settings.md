@@ -35,7 +35,7 @@ The **preview** is always in view, beside the controls, and changes as you adjus
 - **Mode**: *System*, *Light* or *Dark*.
 - **Accent colour**: marks the chosen card and what a search finds. Indigo, Blue, Teal, Green, Amber or Rose.
 - **High contrast**: stronger text and stronger card edges.
-- **Panel colours**: **Customise** opens a colour for each part of the panel (accent, background, text, card, border and highlight), in light and in dark. What you leave empty follows the colours you chose and stays readable on them: the text over the background, the icons, the edges and the scrollbar. The colours you choose are never changed; if two of them end up with too little contrast, a notice tells you. *Reset the colours* clears them all. With *High contrast* on, the panel uses its own colours and sets these aside.
+- **Panel colours**: **Customise** opens a colour for each part of the panel (accent, background, text, card, border and highlight), in light and in dark. What you leave empty follows the colours you chose and stays readable on them: the text over the background, the icons, the edges and the scrollbar. A background, card or highlight that does not suit the mode is made lighter in light and darker in dark, and keeps its hue, and the text and the accent adapt so that they read on it. When they all suit it, they stay as you choose them. If two colours end up with too little contrast, a notice tells you. *Reset the colours* clears them all. With *High contrast* on, the panel uses its own colours and sets these aside.
 
 **Text**
 

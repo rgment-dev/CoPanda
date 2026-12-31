@@ -11,6 +11,7 @@ import {
   READABLE,
   readsLight,
   rgbOf,
+  tunedOf,
   unreadable,
   withToken,
   wornOf,
@@ -140,8 +141,8 @@ describe("the colours kept", () => {
       colors: { light: { accent: "#FF8800", background: "#FFFFFF" } },
     };
     expect(wornOf(accent, CHOICES, "light").highlight).toBe(mix("#FF8800", "#F4F4FC", 0.12));
-    const both: Kept = { ...KEPT, colors: { light: { accent: "#FF8800", highlight: "#123456" } } };
-    expect(wornOf(both, CHOICES, "light").highlight).toBe("#123456");
+    const both: Kept = { ...KEPT, colors: { light: { accent: "#FF8800", highlight: "#FFE08A" } } };
+    expect(wornOf(both, CHOICES, "light").highlight).toBe("#FFE08A");
   });
 
   it("stays in step with the panel for an own orange accent on dark", () => {
@@ -172,11 +173,15 @@ describe("what reads badly", () => {
   });
 
   it.each([
-    ["own text and highlight", { text: "#123456", highlight: "#123456" }, ["text on highlight"]],
+    [
+      "own text and highlight",
+      { text: "#B0B0B0", card: "#FFFFFF", highlight: "#FFE08A" },
+      ["text on card", "text on highlight"],
+    ],
     [
       "own accent and highlight",
-      { accent: "#0F766E", highlight: "#0F766E" },
-      ["accent on highlight"],
+      { accent: "#FFC400", highlight: "#FFE08A" },
+      ["accent on card", "accent on highlight"],
     ],
     ["own accent on the card", { accent: "#FFFF00" }, ["accent on card"]],
   ])("warns of %s", (_, light, pairs) => {
@@ -222,15 +227,15 @@ describe("changing one token", () => {
 });
 
 describe("the colours of the kinds", () => {
-  it("follow how light the own cards are, not the mode", () => {
+  it("follow the mode, whatever the own cards are", () => {
     const kept: Kept = {
       ...KEPT,
       colors: { dark: { card: "#FFFFFF" }, light: { card: "#14161C" } },
     };
     const dark = wornOf(kept, CHOICES as Choices, "dark");
     const light = wornOf(kept, CHOICES as Choices, "light");
-    expect([dark.hueText, dark.hueCode]).toEqual(["#4F46E5", "#0369A1"]);
-    expect([light.hueText, light.hueCode]).toEqual(["#A5B4FC", "#7DD3FC"]);
+    expect([dark.hueText, dark.hueCode]).toEqual(["#A5B4FC", "#7DD3FC"]);
+    expect([light.hueText, light.hueCode]).toEqual(["#4B43DA", "#036499"]);
     const strong = wornOf({ ...kept, "high-contrast": true }, CHOICES as Choices, "dark");
     expect(strong.hueText).toBe("#A5B4FC");
   });
@@ -275,8 +280,44 @@ describe("the text on a card of your own", () => {
   });
 
   it("stays as chosen when the text is yours too", () => {
-    const light = { card: "#405060", text: "#8A8A8A" };
-    expect(wornOf({ ...KEPT, colors: { light } }, CHOICES, "light").text).toBe("#8A8A8A");
+    const dark = { card: "#405060", text: "#8A8A8A" };
+    expect(wornOf({ ...KEPT, colors: { dark } }, CHOICES, "dark").text).toBe("#8A8A8A");
+  });
+});
+
+describe("the grounds of a mode", () => {
+  const COLOURS = ["#000000", "#FFFFFF", "#405060", "#757575", "#FF0000", "#0000FF", "#FFE3D0"];
+
+  it("are light in the light and dark in the dark, with their text readable", () => {
+    const off = MODES.flatMap((mode) =>
+      (["violet", "slate"] as const).flatMap((tone) =>
+        COLOURS.flatMap((background) =>
+          COLOURS.flatMap((card) => {
+            const kept: Kept = { ...KEPT, tone, colors: { [mode]: { background, card } } };
+            const said = wornOf(kept, null, mode);
+            const grounds = [said.background, said.card, said.highlight, said.menu, said.tile];
+            const sides = grounds.every((one) => readsLight(one) === (mode === "light"));
+            const reads = contrast(said.text, said.card) >= READABLE;
+            return sides && reads ? [] : [`${tone} ${mode} ${background} ${card}`];
+          }),
+        ),
+      ),
+    );
+    expect(off).toEqual([]);
+  });
+
+  it("move only when they do not suit it, and leave what was kept as it was", () => {
+    const kept: Kept = {
+      ...KEPT,
+      colors: { light: { card: "#405060" }, dark: { card: "#405060" } },
+    };
+    expect(tunedOf(kept, "light")).toEqual({ own: { card: "#DEE9F5" }, moved: true });
+    expect(tunedOf(kept, "dark")).toEqual({ own: { card: "#405060" }, moved: false });
+    expect(ownOf(kept, "light")).toEqual({ card: "#405060" });
+    expect(withToken(kept, "light", "accent", "#112233").light).toEqual({
+      card: "#405060",
+      accent: "#112233",
+    });
   });
 });
 

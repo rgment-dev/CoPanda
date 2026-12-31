@@ -1215,10 +1215,10 @@ fn the_panel_bubble_takes_its_paper_inks_and_edge_from_the_palette_that_is_worn(
     };
     let own = Wear {
         own: Tokens {
-            card: Some(0x303030),
-            accent: Some(0xFFE08A),
+            card: Some(0xFAF3E0),
+            accent: Some(0x9A4A08),
             border: Some(0x654321),
-            text: Some(0xEEEEEE),
+            text: Some(0x202020),
             ..Tokens::default()
         },
         ..plain(Tone::Slate, true)
@@ -1255,7 +1255,7 @@ fn the_panel_bubble_takes_its_paper_inks_and_edge_from_the_palette_that_is_worn(
             teal(plain(Tone::Slate, false)),
             of_the_palette(0x1A1E2E, 0xF1F2F6, 0x5EEAD4),
         ),
-        (own, [0x303030, 0xEEEEEE, 0xFFE08A, 0x654321]),
+        (own, [0xFAF3E0, 0x202020, 0x9A4A08, 0x654321]),
         (dark_behind, of_the_palette(0xFFFFFF, 0x1E1C33, 0x5B4BDB)),
     ];
     for tone in Tone::ALL {

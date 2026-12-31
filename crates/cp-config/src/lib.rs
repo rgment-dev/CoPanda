@@ -8,6 +8,7 @@ pub mod look;
 pub mod palette;
 pub mod rules;
 pub mod tag_rules;
+mod tune;
 
 pub use look::{Accent, BubbleColor, BubbleShape, BubbleSize, Density, PanelSize, TextSize, Tone};
 

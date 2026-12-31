@@ -8,6 +8,18 @@ fn own(tokens: Tokens) -> Colors {
     }
 }
 
+fn suits(worn: u32, chosen: u32, light: bool) -> bool {
+    reads_light(worn) == light && (worn == chosen || !fits(chosen, light))
+}
+
+fn fits(chosen: u32, light: bool) -> bool {
+    let only = Tokens {
+        card: Some(chosen),
+        ..Tokens::default()
+    };
+    !tuned(only, light, 0).moved
+}
+
 fn hard_to_read(said: &Palette) -> Vec<String> {
     hard_to_read_but(said, &[])
 }
@@ -235,12 +247,16 @@ fn whatever_one_colour_is_chosen_it_stays_and_the_rest_still_reads() {
                 background: Some(one),
                 ..Tokens::default()
             });
-            assert_eq!(background.panel, one);
+            assert!(
+                suits(background.panel, one, light),
+                "{:06X}",
+                background.panel
+            );
             let card = said(Tokens {
                 card: Some(one),
                 ..Tokens::default()
             });
-            assert_eq!(card.card, one);
+            assert!(suits(card.card, one, light), "{:06X}", card.card);
             let accent = said(Tokens {
                 accent: Some(one),
                 ..Tokens::default()
@@ -250,7 +266,11 @@ fn whatever_one_colour_is_chosen_it_stays_and_the_rest_still_reads() {
                 highlight: Some(one),
                 ..Tokens::default()
             });
-            assert_eq!(highlight.selected, one);
+            assert!(
+                suits(highlight.selected, one, light),
+                "{:06X}",
+                highlight.selected
+            );
             for (what, said) in [
                 ("background", background),
                 ("card", card),
@@ -314,19 +334,23 @@ fn every_colour_chosen_at_once_is_kept() {
                 false,
             );
             assert_eq!(
-                (said.accent, said.panel, said.on_card.body, said.card),
-                (one, 0xFFFFFF - one, 0x123456, 0xFAF3E0)
+                (said.accent, said.on_card.body, said.card),
+                (one, 0x123456, 0xFAF3E0)
             );
+            assert!(suits(said.panel, 0xFFFFFF - one, true));
             assert_eq!(
                 (said.panel_border, said.card_edge, said.field_border),
                 (0x654321, 0x654321, 0x654321)
             );
             assert_eq!((said.lit_edge, said.menu_edge), (0x654321, 0x654321));
             assert_eq!(said.selected, 0xFFE08A);
-            assert_eq!(
-                (said.on_card.accent, said.on_lit.accent, said.on_lit.body),
-                (one, one, 0x123456)
-            );
+            assert_eq!(said.on_lit.body, 0x123456);
+            if fits(0xFFFFFF - one, true) {
+                assert_eq!((said.on_card.accent, said.on_lit.accent), (one, one));
+            } else {
+                assert!(contrast(said.on_card.accent, said.card) >= READABLE);
+                assert!(contrast(said.on_lit.accent, said.selected) >= READABLE);
+            }
             let low = hard_to_read_but(&said, &[one]);
             assert!(low.is_empty(), "{tone:?} {one:06X}: {low:?}");
         }
@@ -429,21 +453,19 @@ fn the_colours_of_the_other_mode_do_not_leak() {
 }
 
 #[test]
-fn a_card_that_reads_dark_takes_the_hues_of_the_dark() {
+fn a_card_takes_the_hues_of_the_mode_whatever_colour_is_chosen() {
     for tone in Tone::ALL {
-        let said = palette(
-            tone,
-            Accent::Indigo,
-            &own(Tokens {
-                card: Some(0x101018),
-                ..Tokens::default()
-            }),
-            true,
-            false,
-        );
-        assert!(!said.light_ground);
-        assert_eq!(said.on_card.hues, DARK_HUES);
-        assert_eq!(said.on_panel.hues[1], LIGHT_HUES[1]);
+        for light in [true, false] {
+            for one in some_colours() {
+                let mine = own(Tokens {
+                    card: Some(one),
+                    ..Tokens::default()
+                });
+                let said = palette(tone, Accent::Indigo, &mine, light, false);
+                assert_eq!(said.light_ground, light, "{tone:?} {one:06X}");
+                assert_eq!(reads_light(said.on_card.hues[0]), !light);
+            }
+        }
     }
 }
 
@@ -587,7 +609,8 @@ fn a_card_of_ones_own_is_also_the_sheet_and_its_tiles_are_its_hover() {
                     ..Tokens::default()
                 });
                 let said = palette(tone, Accent::Indigo, &mine, light, false);
-                assert_eq!((said.menu, said.tile), (one, said.hover));
+                assert_eq!((said.menu, said.tile), (said.card, said.hover));
+                assert!(suits(said.card, one, light), "{:06X}", said.card);
             }
         }
     }
@@ -878,7 +901,8 @@ fn some_colours_of_ones_own_from_the_former_version_leave_the_rest_violet_and_le
             let said = shown(&config, light);
             let (panel, card, menu, accent) = violet;
             let wanted = match token {
-                "card" => (panel, one, one, accent),
+                "card" => (panel, said.card, said.card, accent),
+                "background" if !fits(one, light) => (said.panel, said.card, menu, accent),
                 "background" if contrast(one, card) < TOLD => (one, panel, menu, accent),
                 "background" => (one, card, menu, accent),
                 "accent" => (panel, card, menu, one),
@@ -889,9 +913,15 @@ fn some_colours_of_ones_own_from_the_former_version_leave_the_rest_violet_and_le
                 "border" => said.card_edge,
                 "highlight" => said.selected,
                 "text" => said.on_card.body,
+                "card" => said.card,
+                "background" => said.panel,
                 _ => one,
             };
-            assert_eq!(stays, one, "{what}");
+            if matches!(token, "card" | "background" | "highlight") {
+                assert!(suits(stays, one, light), "{what}: {stays:06X}");
+            } else {
+                assert_eq!(stays, one, "{what}");
+            }
             let low = hard_to_read_but(&said, &[one]);
             assert!(low.is_empty(), "{what}: {low:?}");
             if token != "text" {

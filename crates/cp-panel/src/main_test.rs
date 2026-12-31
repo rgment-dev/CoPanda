@@ -600,7 +600,7 @@ fn a_marked_card_says_its_text_in_the_inks_of_the_marked_surface() {
     let theme = theme_of(&bench.panel);
     let colors = cp_config::look::Colors {
         light: cp_config::look::Tokens {
-            highlight: Some(0x101010),
+            highlight: Some(0xC0C0D0),
             ..Default::default()
         },
         ..Default::default()
@@ -613,7 +613,11 @@ fn a_marked_card_says_its_text_in_the_inks_of_the_marked_surface() {
         false,
     );
     crate::dress::paint(&theme, &worn);
-    assert_ne!(theme.get_on_lit().body, theme.get_on_card().body);
+    assert_eq!(
+        theme.get_selected().as_argb_encoded() & 0x00FF_FFFF,
+        0xC0C0D0
+    );
+    assert_ne!(theme.get_on_lit().muted, theme.get_on_card().muted);
     assert_eq!(theme.get_body(), theme.get_on_card().body);
     assert_eq!(theme.get_grip_hover(), theme.get_on_panel().muted);
 }

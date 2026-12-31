@@ -1,0 +1,186 @@
+use crate::look::{Tokens, contrast};
+
+pub(crate) const TOLD: f64 = 1.06;
+
+#[derive(Clone, Copy)]
+struct Place {
+    levels: [f64; 2],
+    chroma: f64,
+}
+
+struct Mode {
+    fits: fn(f64) -> bool,
+    softer: f64,
+    panel: Place,
+    card: Place,
+    lit: Place,
+    ink_fits: fn(f64) -> bool,
+    ink: Place,
+}
+
+const LIGHT: Mode = Mode {
+    fits: |level| level >= 0.8,
+    softer: 0.6,
+    panel: Place {
+        levels: [0.975, 0.91],
+        chroma: 0.02,
+    },
+    card: Place {
+        levels: [0.93, 0.985],
+        chroma: 0.035,
+    },
+    lit: Place {
+        levels: [0.89, 0.95],
+        chroma: 0.05,
+    },
+    ink_fits: |level| level <= 0.45,
+    ink: Place {
+        levels: [0.3, 0.3],
+        chroma: 0.08,
+    },
+};
+
+const DARK: Mode = Mode {
+    fits: |level| level <= 0.45,
+    softer: 1.0,
+    panel: Place {
+        levels: [0.21, 0.28],
+        chroma: 0.035,
+    },
+    card: Place {
+        levels: [0.27, 0.33],
+        chroma: 0.045,
+    },
+    lit: Place {
+        levels: [0.34, 0.27],
+        chroma: 0.07,
+    },
+    ink_fits: |level| level >= 0.75,
+    ink: Place {
+        levels: [0.92, 0.92],
+        chroma: 0.06,
+    },
+};
+
+#[derive(Clone, Copy)]
+struct Lab {
+    level: f64,
+    a: f64,
+    b: f64,
+}
+
+fn linear(value: u32) -> f64 {
+    let one = f64::from(value & 0xFF) / 255.0;
+    if one <= 0.040_45 {
+        one / 12.92
+    } else {
+        ((one + 0.055) / 1.055).powf(2.4)
+    }
+}
+
+fn byte(linear: f64) -> u32 {
+    let one = linear.clamp(0.0, 1.0);
+    let said = if one <= 0.003_130_8 {
+        12.92 * one
+    } else {
+        1.055 * one.powf(1.0 / 2.4) - 0.055
+    };
+    (255.0 * said).round() as u32
+}
+
+// Oklab, https://bottosson.github.io/posts/oklab/
+fn lab(rgb: u32) -> Lab {
+    let (r, g, b) = (linear(rgb >> 16), linear(rgb >> 8), linear(rgb));
+    let l = (0.412_221_470_8 * r + 0.536_332_536_3 * g + 0.051_445_992_9 * b).cbrt();
+    let m = (0.211_903_498_2 * r + 0.680_699_545_1 * g + 0.107_396_956_6 * b).cbrt();
+    let s = (0.088_302_461_9 * r + 0.281_718_837_6 * g + 0.629_978_700_5 * b).cbrt();
+    Lab {
+        level: 0.210_454_255_3 * l + 0.793_617_785_0 * m - 0.004_072_046_8 * s,
+        a: 1.977_998_495_1 * l - 2.428_592_205_0 * m + 0.450_593_709_9 * s,
+        b: 0.025_904_037_1 * l + 0.782_771_766_2 * m - 0.808_675_766_0 * s,
+    }
+}
+
+fn rgb(Lab { level, a, b }: Lab) -> u32 {
+    let cube = |one: f64| one * one * one;
+    let l = cube(level + 0.396_337_777_4 * a + 0.215_803_757_3 * b);
+    let m = cube(level - 0.105_561_345_8 * a - 0.063_854_172_8 * b);
+    let s = cube(level - 0.089_484_177_5 * a - 1.291_485_548_0 * b);
+    let red = byte(4.076_741_662_1 * l - 3.307_711_591_3 * m + 0.230_969_929_2 * s);
+    let green = byte(-1.268_438_004_6 * l + 2.609_757_401_1 * m - 0.341_319_396_5 * s);
+    let blue = byte(-0.004_196_086_3 * l - 0.703_418_614_7 * m + 1.707_614_701_0 * s);
+    red << 16 | green << 8 | blue
+}
+
+fn moved(color: u32, level: f64, chroma: f64, softer: f64) -> u32 {
+    let Lab { a, b, .. } = lab(color);
+    let had = (a * a + b * b).sqrt();
+    let keeps = if had * softer > chroma {
+        chroma / had
+    } else {
+        softer
+    };
+    rgb(Lab {
+        level,
+        a: a * keeps,
+        b: b * keeps,
+    })
+}
+
+impl Mode {
+    fn takes(&self, color: u32) -> bool {
+        (self.fits)(lab(color).level)
+    }
+
+    fn placed(&self, color: u32, place: Place, beside: Option<u32>) -> u32 {
+        if self.takes(color) {
+            return color;
+        }
+        let [usual, other] = place
+            .levels
+            .map(|level| moved(color, level, place.chroma, self.softer));
+        match beside {
+            Some(beside) if contrast(usual, beside) < TOLD => other,
+            _ => usual,
+        }
+    }
+}
+
+pub(crate) struct Tuned {
+    pub tokens: Tokens,
+    pub moved: bool,
+}
+
+pub(crate) fn tuned(own: Tokens, light: bool, usual_card: u32) -> Tuned {
+    let mode = if light { &LIGHT } else { &DARK };
+    let fixed = own.card.filter(|card| mode.takes(*card));
+    let background = own
+        .background
+        .map(|one| mode.placed(one, mode.panel, fixed));
+    let card = own.card.map(|one| mode.placed(one, mode.card, background));
+    let highlight = own
+        .highlight
+        .map(|one| mode.placed(one, mode.lit, Some(card.unwrap_or(usual_card))));
+    let moved = (background, card, highlight) != (own.background, own.card, own.highlight);
+    let text = own.text.map(|one| {
+        if moved && !(mode.ink_fits)(lab(one).level) {
+            self::moved(one, mode.ink.levels[0], mode.ink.chroma, 1.0)
+        } else {
+            one
+        }
+    });
+    Tuned {
+        tokens: Tokens {
+            background,
+            card,
+            highlight,
+            text,
+            ..own
+        },
+        moved,
+    }
+}
+
+#[cfg(test)]
+#[path = "tune_test.rs"]
+mod tests;

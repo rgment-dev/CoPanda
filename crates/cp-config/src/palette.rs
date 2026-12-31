@@ -1,9 +1,9 @@
 use crate::look::{Accent, Colors, READABLE, Surface, Tone, contrast, mix, reads_light, surface};
+use crate::tune::{TOLD, Tuned, tuned};
 
 pub const HUES: usize = 14;
 const SEEN: f64 = 3.0;
 const APART: f64 = 1.2;
-const TOLD: f64 = 1.06;
 const STEP: f32 = 0.05;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -333,7 +333,8 @@ pub fn palette(
         return strong(accent, light);
     }
     let base = ground(tone, light);
-    let own = colors.of(light);
+    let Tuned { tokens: own, moved } = tuned(*colors.of(light), light, base.card);
+    let kept_text = own.text.filter(|_| !moved);
     let preset = tint(tone, accent, light);
     let plain = accent == Accent::Indigo && own.accent.is_none();
     let accent = own.accent.unwrap_or(preset.accent);
@@ -344,9 +345,8 @@ pub fn palette(
     let card = own
         .card
         .unwrap_or_else(|| told_from(own.background, [base.card, base.background, base.tile]));
-    let body = own
-        .text
-        .unwrap_or_else(|| legible(base.text, &[card], READABLE));
+    let body =
+        kept_text.unwrap_or_else(|| legible(own.text.unwrap_or(base.text), &[card], READABLE));
     let light_ground = reads_light(card);
 
     let (hover, tile, menu) = if own.card.is_some() {
@@ -356,9 +356,7 @@ pub fn palette(
         (base.hover, base.tile, base.menu)
     };
     let on_card = [card, tile, hover, menu];
-    let body = own
-        .text
-        .unwrap_or_else(|| legible(body, &on_card, READABLE));
+    let body = kept_text.unwrap_or_else(|| legible(body, &on_card, READABLE));
     let selected = own.highlight.unwrap_or_else(|| {
         if own.card.is_none() && own.accent.is_none() {
             preset.selected
@@ -407,10 +405,13 @@ pub fn palette(
     };
     let selected_edge = mix(accent, selected, 0.45);
     let menu_accent = legible(accent, &[menu], READABLE);
-    let card_accent = own.accent.map_or(Ink::Lifted(accent), Ink::Kept);
+    let card_accent = own
+        .accent
+        .filter(|_| !moved)
+        .map_or(Ink::Lifted(accent), Ink::Kept);
     let (lit_body, lit_accent) = if own.highlight.is_some() {
         (
-            own.text.unwrap_or_else(|| legible(body, &on_lit, READABLE)),
+            kept_text.unwrap_or_else(|| legible(body, &on_lit, READABLE)),
             card_accent,
         )
     } else {

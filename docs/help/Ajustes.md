@@ -35,7 +35,7 @@ La **vista previa** queda siempre a la vista, junto a los controles, y cambia mi
 - **Modo**: *El del sistema*, *Claro* u *Oscuro*.
 - **Color de acento**: el que marca la tarjeta elegida y lo que encuentras al buscar. Índigo, Azul, Verde azulado, Verde, Ámbar o Rosa.
 - **Contraste alto**: texto y bordes de las tarjetas más marcados.
-- **Colores del panel**: **Personalizar** abre un color para cada parte del panel (acento, fondo, texto, tarjeta, borde y resaltado), en claro y en oscuro. Lo que dejes vacío sigue los colores que elegiste y se mantiene legible sobre ellos: el texto sobre el fondo, los iconos, los bordes y la barra de desplazamiento. Los colores que eliges no se cambian nunca; si dos de ellos quedan con poco contraste, un aviso te lo dice. *Restablecer los colores* los quita todos. Con *Contraste alto* activo, el panel usa sus propios colores y deja estos de lado.
+- **Colores del panel**: **Personalizar** abre un color para cada parte del panel (acento, fondo, texto, tarjeta, borde y resaltado), en claro y en oscuro. Lo que dejes vacío sigue los colores que elegiste y se mantiene legible sobre ellos: el texto sobre el fondo, los iconos, los bordes y la barra de desplazamiento. Si un fondo, una tarjeta o un resaltado no encajan con el modo, se aclaran en claro y se oscurecen en oscuro, sin perder su tono, y el texto y el acento se adaptan para leerse sobre ellos. Si todos encajan, quedan como los eliges. Si dos colores quedan con poco contraste, un aviso te lo dice. *Restablecer los colores* los quita todos. Con *Contraste alto* activo, el panel usa sus propios colores y deja estos de lado.
 
 **Texto**
 
