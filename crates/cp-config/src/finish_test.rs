@@ -3,11 +3,15 @@ use crate::look::{Accent, Colors, Tokens, Tone};
 use crate::palette::palette;
 
 fn worn_in(tone: Tone, light: bool, own: Tokens) -> Palette {
+    accented(tone, Accent::Indigo, light, own)
+}
+
+fn accented(tone: Tone, accent: Accent, light: bool, own: Tokens) -> Palette {
     let colors = Colors {
         light: own,
         dark: own,
     };
-    palette(tone, Accent::Indigo, &colors, light, false)
+    palette(tone, accent, &colors, light, false)
 }
 
 fn everyone(own: Tokens) -> impl Iterator<Item = Palette> {
@@ -50,6 +54,11 @@ fn reads_over_the_material(worn: &Palette) {
             &[panel, footer],
         );
         no_worse(&worn.on_card, &was_card, &said.on_card, &cards);
+        let chosen = [coats.selected.over(panel), coats.selected_solid];
+        no_worse(&worn.on_lit, &[worn.selected], &said.on_lit, &chosen);
+        if coats.selected.alpha < 1.0 {
+            no_worse(&worn.on_card, &was_card, &said.on_card, &chosen);
+        }
     }
 }
 
@@ -72,6 +81,7 @@ fn a_solid_finish_keeps_every_color_and_lets_nothing_through() {
         assert_eq!(coats.field.argb(), 0xFF00_0000 | worn.card);
         assert_eq!(coats.hover.argb(), 0xFF00_0000 | worn.hover);
         assert_eq!(coats.menu.argb(), 0xFF00_0000 | worn.menu);
+        assert_eq!(coats.selected.argb(), 0xFF00_0000 | worn.selected);
     }
 }
 
@@ -96,10 +106,37 @@ fn a_highlight_of_ones_own_leaves_the_cards_as_they_were() {
         ..Tokens::default()
     };
     for (own, plain) in everyone(own).zip(everyone(Tokens::default())) {
+        let highlight = own.selected;
+        let (_, own) = coated(&own, Finish::Glass);
+        let (_, plain) = coated(&plain, Finish::Glass);
+        assert_eq!(own.selected, Coat::solid(highlight));
         assert_eq!(
-            coated(&own, Finish::Glass).1,
-            coated(&plain, Finish::Glass).1
+            Coats {
+                selected: plain.selected,
+                selected_solid: plain.selected_solid,
+                ..own
+            },
+            plain
         );
+    }
+}
+
+#[test]
+fn the_chosen_card_is_a_veil_of_the_accent_and_reads_with_every_accent() {
+    for tone in [Tone::Violet, Tone::Slate] {
+        for accent in Accent::ALL {
+            for light in [false, true] {
+                let worn = accented(tone, accent, light, Tokens::default());
+                let (_, coats) = coated(&worn, Finish::Glass);
+                let asked = if light { 0.7564 } else { 0.20 };
+                assert!(
+                    (coats.selected.alpha - asked).abs() < 0.001,
+                    "{accent:?} {light}: {:?}",
+                    coats.selected
+                );
+                reads_over_the_material(&worn);
+            }
+        }
     }
 }
 
@@ -120,15 +157,16 @@ fn colors_of_ones_own_read_over_the_material_as_well_as_they_did_before() {
 }
 
 #[test]
-fn a_finish_nobody_knows_reads_as_solid_and_leaves_the_rest_alone() {
+fn only_a_solid_finish_that_was_kept_is_not_glass_and_the_rest_is_left_alone() {
     for (said, finish) in [
-        ("\"glass\"", Finish::Glass),
-        ("\"solid\"", Finish::Solid),
-        ("\"velvet\"", Finish::Solid),
-        ("3", Finish::Solid),
-        ("[\"glass\"]", Finish::Solid),
+        ("", Finish::Glass),
+        ("finish = \"glass\"", Finish::Glass),
+        ("finish = \"solid\"", Finish::Solid),
+        ("finish = \"velvet\"", Finish::Glass),
+        ("finish = 3", Finish::Glass),
+        ("finish = [\"solid\"]", Finish::Glass),
     ] {
-        let text = format!("finish = {said}\ntheme = \"dark\"\n");
+        let text = format!("{said}\ntheme = \"dark\"\n");
         let kept: crate::Config = toml::from_str(&text).expect("reads");
         assert_eq!(kept.finish, finish, "{said}");
         assert_eq!(kept.theme, crate::Theme::Dark, "{said}");
@@ -142,7 +180,12 @@ fn what_is_written_reads_even_when_the_material_does_not_tone_down_a_white_or_bl
         for page in [0x000000, 0xFFFFFF] {
             let panel = coats.panel.over(page);
             let card = coats.card.over(panel);
-            for (inks, ground) in [(said.on_panel, panel), (said.on_card, card)] {
+            let chosen = coats.selected.over(panel);
+            for (inks, ground) in [
+                (said.on_panel, panel),
+                (said.on_card, card),
+                (said.on_lit, chosen),
+            ] {
                 for ink in [inks.body, inks.muted] {
                     let reads = contrast(ink, ground);
                     assert!(reads >= READABLE, "{ink:06X} over {ground:06X}: {reads:.2}");

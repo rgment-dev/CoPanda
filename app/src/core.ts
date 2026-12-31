@@ -277,7 +277,7 @@ export const PLAIN_LOOK: Partial<Kept> = {
   font: null,
   "code-font": null,
   tone: TONES[0],
-  finish: "solid",
+  finish: "glass",
   accent: "indigo",
   "panel-size": "normal",
   "high-contrast": false,

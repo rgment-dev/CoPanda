@@ -1309,20 +1309,45 @@ fn with_one_click_on_a_click_on_the_fixed_heading_pastes_nothing_under_it() {
 #[test]
 fn the_wheel_over_the_fixed_heading_still_scrolls_the_list() {
     let bench = headed_bench(12);
-    let before = bench.panel.get_scroll_y();
-    bench
-        .panel
-        .window()
-        .dispatch_event(WindowEvent::PointerScrolled {
-            position: on_the_heading(&bench),
-            delta_x: 0.0,
-            delta_y: -40.0,
-        });
+    for glass in [false, true] {
+        bench.panel.global::<crate::Theme>().set_glass(glass);
+        tick(300);
+        let before = bench.panel.get_scroll_y();
+        bench
+            .panel
+            .window()
+            .dispatch_event(WindowEvent::PointerScrolled {
+                position: on_the_heading(&bench),
+                delta_x: 0.0,
+                delta_y: -40.0,
+            });
+        tick(300);
+        assert!(
+            bench.panel.get_scroll_y() < before,
+            "the list stayed at {before}"
+        );
+    }
+}
+
+#[test]
+fn a_quick_spin_over_the_fixed_heading_loses_nothing_in_glass() {
+    let bench = headed_bench(12);
+    bench.panel.global::<crate::Theme>().set_glass(true);
     tick(300);
-    assert!(
-        bench.panel.get_scroll_y() < before,
-        "the list stayed at {before}"
-    );
+    let before = bench.panel.get_scroll_y();
+    for _ in 0..4 {
+        bench
+            .panel
+            .window()
+            .dispatch_event(WindowEvent::PointerScrolled {
+                position: on_the_heading(&bench),
+                delta_x: 0.0,
+                delta_y: -10.0,
+            });
+        tick(8);
+    }
+    tick(300);
+    assert_eq!(bench.panel.get_scroll_y(), before - 40.0);
 }
 
 #[test]

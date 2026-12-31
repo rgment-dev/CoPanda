@@ -26,10 +26,16 @@ fn a_panel_in_glass_lets_the_material_through_and_leaves_its_edge_to_the_system(
     let theme = panel.global::<crate::Theme>();
     dress_in(&theme, in_glass(), Finish::Glass);
     assert!(theme.get_glass());
-    for surface in [theme.get_panel(), theme.get_card(), theme.get_field()] {
+    for surface in [
+        theme.get_panel(),
+        theme.get_card(),
+        theme.get_field(),
+        theme.get_selected(),
+    ] {
         assert!(surface.alpha() < 255, "{surface:?}");
     }
     assert_eq!(theme.get_card_solid().alpha(), 255);
+    assert_eq!(theme.get_selected_solid().alpha(), 255);
     assert_eq!(theme.get_window_edge().alpha(), 0);
     assert_eq!(theme.get_radius(), 0.0);
     assert!(!light_behind(&theme));
@@ -42,7 +48,12 @@ fn the_windows_beside_the_panel_stay_solid_whatever_the_finish() {
     dress_in(&theme, in_glass(), Finish::Glass);
     dress(panel.global::<crate::Theme>(), in_glass());
     assert!(!theme.get_glass());
-    for surface in [theme.get_panel(), theme.get_card(), theme.get_menu()] {
+    for surface in [
+        theme.get_panel(),
+        theme.get_card(),
+        theme.get_selected(),
+        theme.get_menu(),
+    ] {
         assert_eq!(surface.alpha(), 255, "{surface:?}");
     }
 }

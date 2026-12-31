@@ -3,7 +3,8 @@ use cp_config::look::{Accent, Colors, READABLE, Tokens, Tone, contrast, mix};
 use i_slint_backend_testing::ElementHandle;
 use i_slint_core::item_tree::ItemRc;
 use i_slint_core::items::{
-    BasicBorderRectangle, BorderRectangle, ComplexText, ImageItem, Opacity, Rectangle, SimpleText,
+    BasicBorderRectangle, BorderRectangle, Clip, ComplexText, ImageItem, Opacity, Rectangle,
+    SimpleText,
 };
 use i_slint_core::lengths::{LogicalPoint, LogicalRect};
 use i_slint_core::window::WindowInner;
@@ -429,6 +430,114 @@ fn in_glass_the_list_is_not_seen_through_the_card_that_covers_it() {
     assert_eq!(painted_days(&panel), Vec::<String>::new());
     panel.set_expanded(false);
     assert!(!painted_days(&panel).is_empty());
+}
+
+fn texts_in_sight(item: &ItemRc, seen: LogicalRect, all: &mut Vec<(String, LogicalRect)>) {
+    if !item.is_visible() {
+        return;
+    }
+    let geometry = item.geometry();
+    let place = LogicalRect::new(item.map_to_window(geometry.origin), geometry.size);
+    let clips = item
+        .downcast::<Clip>()
+        .is_some_and(|one| one.as_pin_ref().clip());
+    let left = place.intersection(&seen);
+    let said = item
+        .downcast::<SimpleText>()
+        .map(|one| one.as_pin_ref().text())
+        .or_else(|| {
+            item.downcast::<ComplexText>()
+                .map(|one| one.as_pin_ref().text())
+        });
+    if let (Some(said), Some(left)) = (said.filter(|said| !said.is_empty()), left) {
+        all.push((said.to_string(), left));
+    }
+    let seen = if clips {
+        left.unwrap_or_default()
+    } else {
+        seen
+    };
+    let mut child = item.first_child();
+    while let Some(one) = child {
+        texts_in_sight(&one, seen, all);
+        child = one.next_sibling();
+    }
+}
+
+fn read_within(panel: &Panel, band: LogicalRect) -> Vec<String> {
+    settle();
+    let root = ItemRc::new_root(WindowInner::from_pub(panel.window()).component());
+    let mut all = Vec::new();
+    texts_in_sight(&root, band, &mut all);
+    all.into_iter().map(|(said, _)| said).collect()
+}
+
+#[test]
+fn in_glass_nothing_of_the_list_is_seen_behind_the_fixed_day() {
+    let panel = three_days();
+    let cards: Vec<Card> = (1..12)
+        .map(|id| Card {
+            id,
+            kind: "text".into(),
+            face: "words".into(),
+            title: "Texto".into(),
+            squeezed: "words".into(),
+            age: "5 min".into(),
+            shut_lines: 1,
+            shut_px: 80.0,
+            open_px: 200.0,
+            ..Default::default()
+        })
+        .collect();
+    panel.set_cards(Rc::new(VecModel::from(cards)).into());
+    panel.on_heading_at(|scroll| if scroll > 0.0 { DAY.into() } else { "".into() });
+    panel.on_heading_push(|_| 0.0);
+    panel.global::<crate::Theme>().set_glass(true);
+    settle();
+    let band = LogicalRect::new(
+        LogicalPoint::new(0.0, panel.get_list_top() + 1.0),
+        i_slint_core::lengths::LogicalSize::new(480.0, 28.0),
+    );
+    for scroll in [-15.0, -40.0, -95.0] {
+        panel.set_scroll_y(scroll);
+        assert_eq!(read_within(&panel, band), [DAY], "{scroll}");
+    }
+}
+
+#[test]
+fn in_glass_nothing_is_seen_through_the_buttons_of_the_chosen_card() {
+    let panel = three_days();
+    let card = Card {
+        id: 1,
+        kind: "text".into(),
+        face: "words".into(),
+        title: "Texto".into(),
+        squeezed: "words that go on and on until the very end of the line and beyond".into(),
+        name: "a name long enough to reach the buttons of its card".into(),
+        tags: "#invoices #clients".into(),
+        age: "5 min".into(),
+        shut_lines: 1,
+        shut_px: 80.0,
+        open_px: 200.0,
+        ..Default::default()
+    };
+    panel.set_cards(Rc::new(VecModel::from(vec![card])).into());
+    panel.set_current(0);
+    let theme = panel.global::<crate::Theme>();
+    theme.set_glass(true);
+    for (listing, plain) in [(false, false), (true, false), (false, true)] {
+        theme.set_listing(listing);
+        panel.set_plain_way(plain);
+        settle();
+        let buttons = ElementHandle::find_by_element_type_name(&panel, "HeadActions")
+            .next()
+            .expect("the chosen card has its buttons");
+        assert_eq!(
+            read_within(&panel, place_of(&buttons)),
+            Vec::<String>::new(),
+            "in lines: {listing}, plain: {plain}"
+        );
+    }
 }
 
 #[test]

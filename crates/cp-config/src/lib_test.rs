@@ -45,7 +45,7 @@ fn what_goes_in_comes_back() {
         font: Some("avenir-next".into()),
         code_font: Some("sf-mono".into()),
         tone: Tone::Violet,
-        finish: Finish::Glass,
+        finish: Finish::Solid,
         accent: Accent::Teal,
         panel_size: PanelSize::Tall,
         high_contrast: true,

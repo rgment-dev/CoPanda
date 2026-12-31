@@ -9,6 +9,9 @@ const CARD_DARK: f32 = 0.055;
 const CARD_LIGHT: f32 = 0.58;
 const HOVER_DARK: f32 = 0.10;
 const HOVER_LIGHT: f32 = 0.80;
+const CHOSEN_DARK: f32 = 0.20;
+const CHOSEN_LIGHT: f32 = 0.13;
+const CHOSEN_VEIL: f32 = 0.72;
 const OWN_CARD: f32 = 0.70;
 const MENU: f32 = 0.97;
 const MUTED_DARK: u32 = 0xBCC0CE;
@@ -17,14 +20,15 @@ const MUTED_LIGHT: u32 = 0x474C5B;
 const MATERIAL_DARK: [u32; 2] = [0x1C1C1C, 0x4A4A4A];
 const MATERIAL_LIGHT: [u32; 2] = [0xC8C8C8, 0xFFFFFF];
 
+const PAGES: [u32; 2] = [0x000000, 0xFFFFFF];
 const VEIL: u32 = 0xFFFFFF;
 const STEPS: u8 = 20;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Finish {
-    Glass,
     #[default]
+    Glass,
     Solid,
 }
 
@@ -59,6 +63,14 @@ impl Coat {
         mix(self.rgb, ground, self.alpha)
     }
 
+    fn upon(self, under: Self) -> Self {
+        let alpha = self.alpha + under.alpha * (1.0 - self.alpha);
+        Self {
+            rgb: mix(self.rgb, under.rgb, self.alpha / alpha),
+            alpha,
+        }
+    }
+
     fn denser(self, by: f32) -> Self {
         Self {
             alpha: self.alpha + (1.0 - self.alpha) * by,
@@ -73,6 +85,8 @@ pub struct Coats {
     pub footer: Coat,
     pub card: Coat,
     pub hover: Coat,
+    pub selected: Coat,
+    pub selected_solid: u32,
     pub field: Coat,
     pub menu: Coat,
 }
@@ -85,6 +99,8 @@ impl Coats {
             footer: Coat::solid(worn.footer),
             card: Coat::solid(worn.card),
             hover: Coat::solid(worn.hover),
+            selected: Coat::solid(worn.selected),
+            selected_solid: worn.selected,
             field: Coat::solid(worn.card),
             menu: Coat::solid(worn.menu),
         }
@@ -111,11 +127,27 @@ impl Coats {
         } else {
             (coat(VEIL, CARD_DARK), coat(VEIL, HOVER_DARK))
         };
+        let panel = coat(worn.panel, panel).denser(denser);
+        let selected = if worn.own_ground {
+            Coat::solid(worn.selected)
+        } else if worn.light_ground {
+            Coat {
+                rgb: worn.accent,
+                alpha: CHOSEN_LIGHT,
+            }
+            .upon(coat(VEIL, CHOSEN_VEIL))
+            .denser(denser)
+        } else {
+            coat(worn.accent, CHOSEN_DARK)
+        };
+        let [dim, bright] = material(worn.panel);
         Self {
-            panel: coat(worn.panel, panel).denser(denser),
+            panel,
             footer: coat(worn.footer, FOOTER),
             card,
             hover,
+            selected,
+            selected_solid: selected.over(panel.over(mix(dim, bright, 0.5))),
             field: card,
             menu: coat(worn.menu, MENU),
         }
@@ -139,8 +171,21 @@ impl Coats {
             .collect()
     }
 
+    fn under_chosen_inks(&self, worn: &Palette) -> Vec<u32> {
+        material(worn.panel)
+            .map(|end| self.panel.over(end))
+            .into_iter()
+            .chain(self.under_menu_inks())
+            .map(|ground| self.selected.over(ground))
+            .collect()
+    }
+
+    fn chosen_over_a_page(&self) -> [u32; 2] {
+        PAGES.map(|page| self.selected.over(self.panel.over(page)))
+    }
+
     fn under_menu_inks(&self) -> [u32; 2] {
-        [0x000000, 0xFFFFFF].map(|under| self.menu.over(under))
+        PAGES.map(|under| self.menu.over(under))
     }
 }
 
@@ -169,10 +214,20 @@ pub fn coated(worn: &Palette, finish: Finish) -> (Palette, Coats) {
 fn relit(worn: &Palette, coats: &Coats) -> Option<Palette> {
     let on_panel = coats.under_panel_inks(worn);
     let on_card = coats.under_card_inks(worn);
+    let on_chosen = coats.under_chosen_inks(worn);
     let was_card = [worn.card, worn.tile, worn.hover, worn.menu];
+    let mut card_inks = inks(&worn.on_card, &was_card, &on_card)?;
+    if !worn.own_ground {
+        card_inks = inks(&card_inks, &was_card, &on_chosen)?;
+    }
+    let mut on_lit = inks(&worn.on_lit, &[worn.selected], &on_chosen)?;
+    for ink in [&mut on_lit.body, &mut on_lit.muted] {
+        *ink = lifted(*ink, &on_chosen, &coats.chosen_over_a_page())?;
+    }
     Some(Palette {
         on_panel: inks(&worn.on_panel, &[worn.panel, worn.footer], &on_panel)?,
-        on_card: inks(&worn.on_card, &was_card, &on_card)?,
+        on_card: card_inks,
+        on_lit,
         placeholder: lifted(worn.placeholder, &was_card, &on_card)?,
         menu_accent: lifted(worn.menu_accent, &[worn.menu], &coats.under_menu_inks())?,
         grip: lifted(worn.grip, &[worn.panel], &on_panel)?,
