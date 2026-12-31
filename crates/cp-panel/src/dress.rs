@@ -73,7 +73,8 @@ fn lay(theme: &crate::Theme<'_>, worn: &Palette, coats: &Coats) {
     theme.set_focused_edge(opaque(worn.focused_edge));
     theme.set_on_accent(opaque(worn.on_accent));
     theme.set_accent(opaque(worn.accent));
-    theme.set_selected(opaque(worn.selected));
+    theme.set_selected(through(coats.selected));
+    theme.set_selected_solid(opaque(coats.selected_solid));
     theme.set_selected_edge(opaque(worn.selected_edge));
 }
 

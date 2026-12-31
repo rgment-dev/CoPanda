@@ -47,7 +47,7 @@ component SpotCell inherits Rectangle {
     accessible-item-count: root.total;
     accessible-action-default => { root.marked(); }
     border-radius: Theme.radius-inset;
-    background: root.spot.marked ? Theme.selected : touch.has-hover ? Theme.row-hover : transparent;
+    background: root.spot.marked ? Theme.selected-solid : touch.has-hover ? Theme.row-hover : transparent;
     border-width: root.spot.marked || root.focused ? 2px : Theme.outline;
     border-color: root.spot.marked || root.focused ? Theme.accent : Theme.card-edge;
     animate background { duration: 100ms; }

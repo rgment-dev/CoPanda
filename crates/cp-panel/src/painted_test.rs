@@ -505,6 +505,40 @@ fn in_glass_nothing_of_the_list_is_seen_behind_the_fixed_day() {
 }
 
 #[test]
+fn in_glass_nothing_is_seen_through_the_buttons_of_the_chosen_card() {
+    let panel = three_days();
+    let card = Card {
+        id: 1,
+        kind: "text".into(),
+        face: "words".into(),
+        title: "Texto".into(),
+        squeezed: "words that go on and on until the very end of the line and beyond".into(),
+        tags: "#invoices #clients".into(),
+        age: "5 min".into(),
+        shut_lines: 1,
+        shut_px: 80.0,
+        open_px: 200.0,
+        ..Default::default()
+    };
+    panel.set_cards(Rc::new(VecModel::from(vec![card])).into());
+    panel.set_current(0);
+    let theme = panel.global::<crate::Theme>();
+    theme.set_glass(true);
+    for listing in [false, true] {
+        theme.set_listing(listing);
+        settle();
+        let buttons = ElementHandle::find_by_element_type_name(&panel, "HeadActions")
+            .next()
+            .expect("the chosen card has its buttons");
+        assert_eq!(
+            read_within(&panel, place_of(&buttons)),
+            Vec::<String>::new(),
+            "{listing}"
+        );
+    }
+}
+
+#[test]
 fn only_the_day_right_under_a_sheet_goes_and_it_is_back_when_the_sheet_closes() {
     let panel = three_days();
     let every = ["Hoy", DAY, "Antes"];
