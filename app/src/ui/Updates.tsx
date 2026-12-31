@@ -4,13 +4,14 @@ import {
   featureLine,
   type Kept,
   type Looked,
-  type Route,
+  releases,
   type Underway,
   useUpdate,
 } from "../core";
+import { useRoute, useVersion } from "../installed";
+import { SHELF, useLinks } from "../links";
 import { type Said, t } from "../locales";
-import { Card, Knob, Line, whileBusy } from "./Bits";
-import OwnSource from "./OwnSource";
+import { Knob, Line, whileBusy } from "./Bits";
 
 const WAITS: Record<Coming, Said> = {
   queued: "updateComingWhy",
@@ -29,7 +30,7 @@ function headline(seen: Looked | null, looked: boolean): string {
   return t(looked ? "updateNone" : "updateLook");
 }
 
-function howItGoes(seen: Looked | null): string {
+function howItGoes(seen: Looked | null, looksAlone: boolean): string {
   const store = seen?.route === "store";
   const ready = seen?.ready;
   if (ready && store) {
@@ -38,7 +39,7 @@ function howItGoes(seen: Looked | null): string {
   }
   if (ready) return t(ready.installs ? "updateTake" : "updateMove");
   if (store) return t(seen?.notSold ? "updateNotSold" : "updateStoreWhy");
-  return t("updateWhen");
+  return t(looksAlone ? "updateWhen" : "updateWhenAsked");
 }
 
 function underway(seen: Looked | null, busy: boolean, step: Underway | null): string | null {
@@ -95,16 +96,18 @@ function AsksItself({
 
 function Status({
   seen,
+  looksAlone,
   trouble,
   stranded,
   onWeb,
 }: Readonly<{
   seen: Looked | null;
+  looksAlone: boolean;
   trouble: string | null;
   stranded: boolean;
   onWeb: () => void;
 }>) {
-  if (!trouble) return <span>{howItGoes(seen)}</span>;
+  if (!trouble) return <span>{howItGoes(seen, looksAlone)}</span>;
   return (
     <>
       <span>{trouble}</span>
@@ -161,19 +164,16 @@ export function candidate(version: string | null): boolean {
 
 export default function Updates({
   kept,
-  here,
-  route,
   change,
-  onShelf,
-  onWeb,
+  onAdvanced,
 }: Readonly<{
   kept: Kept | null;
-  here: string | null;
-  route: Route | null;
   change: (what: Partial<Kept>) => Promise<void>;
-  onShelf: () => void;
-  onWeb: () => void;
+  onAdvanced: () => void;
 }>) {
+  const here = useVersion();
+  const route = useRoute();
+  const { trouble: refused, go } = useLinks();
   const { seen, busy, trouble, stranded, step, look, install } = useUpdate();
   const ready = seen?.ready ?? null;
   const looked = !trouble && (seen?.looked ?? false);
@@ -185,61 +185,76 @@ export default function Updates({
   const going = trouble ? null : underway(seen, busy, step);
 
   return (
-    <Card says={t("bandUpdates")}>
-      <div className={ready || going ? "line newer" : "line"}>
-        <div className="what" aria-live="polite">
-          <b>{going ?? headline(seen, looked)}</b>
-          {going ? (
-            step?.stage === "getting" && (
-              <progress className="bar" aria-label={t("updateDo")} value={step.far} max={100} />
-            )
-          ) : (
-            <Status seen={seen} trouble={trouble} stranded={stranded} onWeb={onWeb} />
-          )}
-          {asks && <AsksItself offered={ready.version} change={change} />}
+    <>
+      <h1>{t("railUpdates")}</h1>
+      {refused && <p className="alarm">{refused}</p>}
+      <div className="card">
+        <div className={ready || going ? "line newer" : "line"}>
+          <div className="what" aria-live="polite">
+            <b>{going ?? headline(seen, looked)}</b>
+            {going ? (
+              step?.stage === "getting" && (
+                <progress className="bar" aria-label={t("updateDo")} value={step.far} max={100} />
+              )
+            ) : (
+              <>
+                {here && <span>{t("updateHere", { version: here })}</span>}
+                <Status
+                  seen={seen}
+                  looksAlone={looksAlone}
+                  trouble={trouble}
+                  stranded={stranded}
+                  onWeb={() => go(releases())}
+                />
+              </>
+            )}
+            {asks && <AsksItself offered={ready.version} change={change} />}
+          </div>
+          <div className="does">
+            <Action
+              seen={seen}
+              busy={busy}
+              onInstall={install}
+              onLook={() => look(true)}
+              onShelf={() => go(SHELF)}
+            />
+          </div>
         </div>
-        <div className="does">
-          <Action
-            seen={seen}
-            busy={busy}
-            onInstall={install}
-            onLook={() => look(true)}
-            onShelf={onShelf}
-          />
-        </div>
-      </div>
-      {kept && seen?.replacesItself && (
-        <Line says={t("itself")} why={t("itselfWhy")}>
-          <Knob
-            on={itself}
+        {kept && seen?.replacesItself && (
+          <Line
             says={t("itself")}
-            onPress={() => change({ "updates-itself": !itself })}
-          />
-        </Line>
-      )}
-      {kept && here && route === "download" && (
-        <Line says={t("candidates")} why={t("candidatesWhy")}>
-          <Knob
-            on={candidates}
-            says={t("candidates")}
-            onPress={() => {
-              void change({ candidates: !candidates }).then(() => look(true));
-            }}
-          />
-        </Line>
-      )}
-      {kept && route === "download" && (
-        <Line says={t("looksAlone")} why={t("looksAloneWhy")}>
-          <Knob
-            on={looksAlone}
-            says={t("looksAlone")}
-            onPress={() => change({ "looks-for-updates": !looksAlone })}
-          />
-        </Line>
-      )}
-      {kept && route === "download" && (
-        <OwnSource saved={kept["update-source"] ?? ""} change={change} onSaved={() => look(true)} />
-      )}
-    </Card>
+            why={t("itselfWhy")}
+            more={
+              itself &&
+              !looksAlone && (
+                <div className="said-plain">
+                  {t("itselfAsleep")}{" "}
+                  <button type="button" className="welcome-link" onClick={onAdvanced}>
+                    {t("itselfWake")}
+                  </button>
+                </div>
+              )
+            }
+          >
+            <Knob
+              on={itself}
+              says={t("itself")}
+              onPress={() => change({ "updates-itself": !itself })}
+            />
+          </Line>
+        )}
+        {kept && here && route === "download" && (
+          <Line says={t("candidates")} why={t("candidatesWhy")}>
+            <Knob
+              on={candidates}
+              says={t("candidates")}
+              onPress={() => {
+                void change({ candidates: !candidates }).then(() => look(true));
+              }}
+            />
+          </Line>
+        )}
+      </div>
+    </>
   );
 }

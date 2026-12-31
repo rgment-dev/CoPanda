@@ -4,6 +4,8 @@
   "railFilters": "Filters",
   "railKeys": "Keyboard shortcuts",
   "railBackup": "Backup",
+  "railUpdates": "Updates",
+  "railAdvanced": "Advanced",
   "railAbout": "About",
   "railSections": "Sections",
   "updateGoTo": "See {{name}}, available now",

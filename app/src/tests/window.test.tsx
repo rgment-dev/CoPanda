@@ -110,7 +110,7 @@ describe("the window", () => {
     expect(after).toBe(before);
   });
 
-  it("offers six sections and About, in this order, and nothing else", () => {
+  it("offers the six sections and then Updates, Advanced and About, in this order, and nothing else", () => {
     render(<App />);
     const rail = screen.getByRole("navigation", { name: "Secciones" });
     const says = buttonsIn(rail).map((one) => one.textContent);
@@ -121,6 +121,8 @@ describe("the window", () => {
       "Filtros",
       "Historial",
       "Copia de seguridad",
+      "Actualizaciones",
+      "Avanzado",
       "Acerca de",
     ]);
   });
@@ -128,6 +130,8 @@ describe("the window", () => {
   it("lands on the section asked for, and on General when there is no such one", () => {
     expect(landing("#filters")).toBe("filters");
     expect(landing("#about")).toBe("about");
+    expect(landing("#updates")).toBe("updates");
+    expect(landing("#advanced")).toBe("advanced");
     expect(landing("#nowhere")).toBe("general");
   });
 
@@ -963,12 +967,11 @@ describe("the window", () => {
     expect(invoke).toHaveBeenCalledWith("relabel", { locale: "en" });
   });
 
-  it("About puts updates first and can show the welcome again", async () => {
+  it("About can show the welcome again", async () => {
     const who = userEvent.setup();
     const { invoke } = await import("@tauri-apps/api/core");
     render(<App />);
     await who.click(screen.getByRole("button", { name: "Acerca de" }));
-    expect(screen.getAllByRole("heading", { level: 2 })[0]).toHaveTextContent("Actualizaciones");
     await who.click(screen.getByRole("button", { name: "Ver la bienvenida" }));
     expect(invoke).toHaveBeenCalledWith("tour");
   });

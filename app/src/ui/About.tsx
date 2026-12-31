@@ -1,26 +1,14 @@
-import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
-import { openUrl } from "@tauri-apps/plugin-opener";
 import { useEffect, useRef, useState } from "react";
-import {
-  CHANGELOG,
-  CHANGELOG_ES,
-  type Kept,
-  licences,
-  notices,
-  RELEASES,
-  RELEASES_ES,
-  type Route,
-  releases,
-} from "../core";
+import { CHANGELOG, CHANGELOG_ES, licences, notices, RELEASES, RELEASES_ES } from "../core";
+import { useRoute, useVersion } from "../installed";
+import { SHELF, useLinks } from "../links";
 import { t } from "../locales";
 import { composed } from "../markdown";
 import panda from "../panda.svg";
 import tabear from "../tabear.svg";
 import tisty from "../tisty.svg";
 import { Band } from "./Bits";
-import Report from "./Report";
-import Updates from "./Updates";
 
 const STARS = "https://github.com/rgment-dev/CoPanda";
 const SPONSOR = "https://github.com/sponsors/rgment-dev";
@@ -28,8 +16,6 @@ const COFFEE = "https://buymeacoffee.com/rgdevment";
 const ALTERNATIVE = "https://alternativeto.net/software/copypaste/about/";
 const RATING = "ms-windows-store://review/?ProductId=9NBJRZF3K856";
 const PRIVACY = "https://github.com/rgment-dev/CoPanda/blob/main/PRIVACY.md";
-
-const SHELF = "ms-windows-store://downloadsandupdates";
 
 const TOOLS = [
   {
@@ -90,47 +76,19 @@ export const LINKS = [
   CHANGELOG_ES,
 ];
 
-export default function About({
-  kept,
-  change,
-}: {
-  kept: Kept | null;
-  change: (what: Partial<Kept>) => Promise<void>;
-}) {
-  const [trouble, setTrouble] = useState<string | null>(null);
-  const [version, setVersion] = useState<string | null>(null);
+export default function About() {
+  const { trouble, setTrouble, go } = useLinks();
+  const version = useVersion();
   const [unbound, setUnbound] = useState(false);
-  const [route, setRoute] = useState<Route | null>(null);
-  const fromStore = route === "store";
+  const fromStore = useRoute() === "store";
   const [said, setSaid] = useState<string | null>(null);
   const [texts, setTexts] = useState<string | null>(null);
-
-  useEffect(() => {
-    getVersion()
-      .then(setVersion)
-      .catch(() => setVersion(null));
-  }, []);
-
-  useEffect(() => {
-    invoke<Route>("install_route")
-      .then(setRoute)
-      .catch(() => setRoute(null));
-  }, []);
 
   useEffect(() => {
     invoke<boolean>("linkunbound_here")
       .then(setUnbound)
       .catch(() => setUnbound(false));
   }, []);
-
-  const go = (where: string) => {
-    setTrouble(null);
-    const asked =
-      where.startsWith("http://") || where.startsWith("https://")
-        ? invoke("open_web", { url: where })
-        : openUrl(where);
-    asked.catch(() => setTrouble(t("linkRefused", { url: where })));
-  };
 
   return (
     <>
@@ -162,17 +120,6 @@ export default function About({
           {t("welcomeShowAgain")}
         </button>
       </div>
-
-      <Updates
-        kept={kept}
-        here={version}
-        route={route}
-        change={change}
-        onShelf={() => go(SHELF)}
-        onWeb={() => go(releases())}
-      />
-
-      <Report onTrouble={setTrouble} />
 
       <Band says={t("supportTitle")} />
       <div className="gives">

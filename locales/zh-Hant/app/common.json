@@ -4,6 +4,8 @@
   "railFilters": "篩選",
   "railKeys": "鍵盤快速鍵",
   "railBackup": "備份",
+  "railUpdates": "更新",
+  "railAdvanced": "進階",
   "railAbout": "關於",
   "railSections": "設定分類",
   "updateGoTo": "查看現已發佈的 {{name}}",

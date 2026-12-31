@@ -11,6 +11,7 @@ import {
 } from "./core";
 import { panelTroubleSaid, t } from "./locales";
 import About from "./ui/About";
+import Advanced from "./ui/Advanced";
 import Appearance from "./ui/Appearance";
 import Backup from "./ui/Backup";
 import Chrome from "./ui/Chrome";
@@ -18,8 +19,9 @@ import EraseRoom from "./ui/Erasing";
 import Filters from "./ui/Filters";
 import General from "./ui/General";
 import History from "./ui/History";
-import { Brush, Clock, Funnel, Gear, Info, Key, Vault } from "./ui/Icons";
+import { Brush, Clock, Funnel, Gear, Info, Key, Newer, Sliders, Vault } from "./ui/Icons";
 import Keys from "./ui/Keys";
+import Updates from "./ui/Updates";
 
 const WHERE = [
   { key: "general", says: "railGeneral", icon: Gear },
@@ -28,13 +30,16 @@ const WHERE = [
   { key: "filters", says: "railFilters", icon: Funnel },
   { key: "history", says: "railHistory", icon: Clock },
   { key: "backup", says: "railBackup", icon: Vault },
+  { key: "updates", says: "railUpdates", icon: Newer },
+  { key: "advanced", says: "railAdvanced", icon: Sliders },
+  { key: "about", says: "railAbout", icon: Info },
 ] as const;
 
-type Where = (typeof WHERE)[number]["key"] | "about";
+type Where = (typeof WHERE)[number]["key"];
 
 export function landing(hash: string): Where {
   const asked = hash.replace(/^#/, "");
-  return WHERE.some((one) => one.key === asked) || asked === "about" ? (asked as Where) : "general";
+  return WHERE.find((one) => one.key === asked)?.key ?? "general";
 }
 
 export default function App() {
@@ -82,9 +87,8 @@ export default function App() {
 
   useEffect(() => {
     const asked = listen<string>("rail", (event) => {
-      if (WHERE.some((one) => one.key === event.payload) || event.payload === "about") {
-        setWhere(event.payload as Where);
-      }
+      const section = WHERE.find((one) => one.key === event.payload);
+      if (section) setWhere(section.key);
     });
     return () => {
       void asked.then((drop) => drop());
@@ -101,6 +105,18 @@ export default function App() {
             return (
               <Fragment key={one.key}>
                 {one.key === "filters" && <span className="gap" />}
+                {one.key === "updates" && <span className="spacer" />}
+                {one.key === "updates" && named && where !== "updates" && (
+                  <button
+                    type="button"
+                    className="waiting"
+                    aria-label={`${t("railUpdates")} · ${t("updateWaiting")}`}
+                    onClick={() => setWhere("updates")}
+                  >
+                    <i />
+                    {t("updateGoTo", { name: named })}
+                  </button>
+                )}
                 <button
                   type="button"
                   aria-current={where === one.key}
@@ -112,22 +128,6 @@ export default function App() {
               </Fragment>
             );
           })}
-          <span className="spacer" />
-          {named && where !== "about" && (
-            <button
-              type="button"
-              className="waiting"
-              aria-label={`${t("railAbout")} · ${t("updateWaiting")}`}
-              onClick={() => setWhere("about")}
-            >
-              <i />
-              {t("updateGoTo", { name: named })}
-            </button>
-          )}
-          <button type="button" aria-current={where === "about"} onClick={() => setWhere("about")}>
-            <Info />
-            {t("railAbout")}
-          </button>
         </nav>
 
         <div className="stage">
@@ -159,7 +159,11 @@ export default function App() {
                 {kept && where === "filters" && <Filters kept={kept} change={change} />}
                 {kept && where === "history" && <History kept={kept} change={change} />}
                 {where === "backup" && <Backup kept={kept} />}
-                {where === "about" && <About kept={kept} change={change} />}
+                {where === "updates" && (
+                  <Updates kept={kept} change={change} onAdvanced={() => setWhere("advanced")} />
+                )}
+                {where === "advanced" && <Advanced kept={kept} change={change} />}
+                {where === "about" && <About />}
               </div>
             </main>
           </EraseRoom>

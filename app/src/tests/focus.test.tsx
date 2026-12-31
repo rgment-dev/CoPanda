@@ -5,12 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import type { Kept } from "../core";
 import { adopt } from "../locales";
-import About from "../ui/About";
+import Advanced from "../ui/Advanced";
 import Filters from "../ui/Filters";
 import FontPicker from "../ui/FontPicker";
 import History from "../ui/History";
 import { AppRules, KindRules } from "../ui/KeepRules";
 import Tokens from "../ui/Tokens";
+import Updates from "../ui/Updates";
 import Welcome from "../ui/Welcome";
 import { Living } from "./room";
 import { scene as asked, theWindow } from "./setup";
@@ -338,7 +339,7 @@ describe("a button whose work is under way", () => {
   it("keeps the focus while the report is saved", async () => {
     const saving = held<string | null>();
     const count = await answering({ save_report: () => saving.promise });
-    render(<About kept={base} change={() => Promise.resolve()} />);
+    render(<Advanced kept={base} change={() => Promise.resolve()} />);
     const press = button("Save a report…");
     await keepsFocus(press, "save_report", count);
     await act(async () => saving.settle(null));
@@ -349,7 +350,7 @@ describe("a button whose work is under way", () => {
     let slow: Promise<unknown> | null = null;
     const answer = { route: "download", looked: true, ready: null };
     const count = await answering({ update_ready: () => slow ?? Promise.resolve(answer) });
-    render(<About kept={base} change={() => Promise.resolve()} />);
+    render(<Updates kept={base} change={() => Promise.resolve()} onAdvanced={() => {}} />);
     const press = await screen.findByRole("button", { name: "Check now" });
     await waitFor(() => expect(press).not.toHaveAttribute("aria-disabled", "true"));
     const looking = held<unknown>();
@@ -370,7 +371,9 @@ describe("a button whose work is under way", () => {
         }),
       update_install: () => installing.promise,
     });
-    const { container } = render(<About kept={base} change={() => Promise.resolve()} />);
+    const { container } = render(
+      <Updates kept={base} change={() => Promise.resolve()} onAdvanced={() => {}} />,
+    );
     await waitFor(() => expect(container.querySelector(".newer .strong")).not.toBeNull());
     await keepsFocus(
       container.querySelector(".newer .strong") as HTMLElement,

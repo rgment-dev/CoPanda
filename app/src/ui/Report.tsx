@@ -31,7 +31,7 @@ export default function Report({
   return (
     <Card says={t("troubleTitle")} note={t("troubleWhat")}>
       <Line
-        says={t("troubleRow")}
+        says={t("reportRow")}
         why={t("troubleNeverSent")}
         more={
           report && (
@@ -53,6 +53,8 @@ export default function Report({
         <button type="button" className="mild" {...whileBusy(saving, saveReport)}>
           {saving ? t("busy") : t("troubleReport")}
         </button>
+      </Line>
+      <Line says={t("logRow")}>
         <button type="button" className="mild" onClick={openLog}>
           {t("troubleLog")}
         </button>
