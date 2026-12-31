@@ -333,7 +333,8 @@ pub fn palette(
         return strong(accent, light);
     }
     let base = ground(tone, light);
-    let Tuned { tokens: own, moved } = tuned(*colors.of(light), light, base.card);
+    let chosen = *colors.of(light);
+    let Tuned { tokens: own, moved } = tuned(chosen, light, &base);
     let kept_text = own.text.filter(|_| !moved);
     let preset = tint(tone, accent, light);
     let plain = accent == Accent::Indigo && own.accent.is_none();
@@ -342,9 +343,7 @@ pub fn palette(
         .background
         .unwrap_or_else(|| told_from(own.card, [base.background, base.card, base.tile]));
     let own_ink = own.text.is_some() || own.card.is_some();
-    let card = own
-        .card
-        .unwrap_or_else(|| told_from(own.background, [base.card, base.background, base.tile]));
+    let card = own.card.unwrap_or(base.card);
     let body =
         kept_text.unwrap_or_else(|| legible(own.text.unwrap_or(base.text), &[card], READABLE));
     let light_ground = reads_light(card);
@@ -409,7 +408,7 @@ pub fn palette(
         .accent
         .filter(|_| !moved)
         .map_or(Ink::Lifted(accent), Ink::Kept);
-    let (lit_body, lit_accent) = if own.highlight.is_some() {
+    let (lit_body, lit_accent) = if chosen.highlight.is_some() {
         (
             kept_text.unwrap_or_else(|| legible(body, &on_lit, READABLE)),
             card_accent,
@@ -431,9 +430,11 @@ pub fn palette(
         grip,
         selected,
         selected_edge,
-        lit_edge: own
-            .border
-            .unwrap_or_else(|| mix(legible(accent, &on_lit, READABLE), selected, 0.45)),
+        lit_edge: match own.border {
+            Some(edge) if own.border != chosen.border => legible(edge, &on_lit, APART),
+            Some(edge) => edge,
+            None => mix(legible(accent, &on_lit, READABLE), selected, 0.45),
+        },
         lit_mark: legible(accent, &on_lit, SEEN),
         menu,
         menu_edge: own

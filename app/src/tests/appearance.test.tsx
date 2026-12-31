@@ -903,7 +903,7 @@ describe("the colours of the panel", () => {
     expect(style["--light-background"]).toBe("#D8E4F0");
     expect(style["--dark-card"]).toBe("#405060");
     expect(style["--dark-text"]).toBe("#EEEEEE");
-    expect(style["--light-card"]).toBeUndefined();
+    expect(style["--light-card"]).toBe("#CEDAE6");
     expect(style["--dark-background"]).toBeUndefined();
     expect(style["--light-border"]).toBe(mix("#D8E4F0", "#1E1C33", 0.8));
     expect(contrast("#1E1C33", "#D8E4F0")).toBeGreaterThanOrEqual(4.5);
@@ -946,7 +946,10 @@ describe("the colours of the panel", () => {
       ...menuOf(one),
       ...Object.fromEntries(changed.map(([name, value]) => [`--${one.mode}-${name}`, value])),
       ...(one.own.border
-        ? { [`--${one.mode}-rim`]: one.own.border, [`--${one.mode}-lit-rim`]: one.own.border }
+        ? {
+            [`--${one.mode}-rim`]: one.worn.panelBorder,
+            [`--${one.mode}-lit-rim`]: one.worn.litEdge,
+          }
         : {}),
     });
     const other = one.mode === "light" ? "dark" : "light";
@@ -980,8 +983,8 @@ describe("the colours of the panel", () => {
   it("an own border is drawn around the cards of the preview, and high contrast wears its own", () => {
     const kept: Kept = { ...KEPT, colors: { light: { border: "#654321" } } };
     const style = previewStyle(kept, CHOICES) as Record<string, unknown>;
-    expect(style["--light-rim"]).toBe("#654321");
-    expect(style["--light-lit-rim"]).toBe("#654321");
+    expect(style["--light-rim"]).toBe("#D7BFA9");
+    expect(style["--light-lit-rim"]).toBe("#D7BFA9");
     expect(style["--dark-rim"]).toBeUndefined();
     expect(sheet).toContain("--m-rim: var(--light-rim);");
     expect(sheet).toContain("--m-rim: var(--m-lit-rim);");

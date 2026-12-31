@@ -1,5 +1,5 @@
 import type { Accents, Choices, Kept, Paint } from "./core";
-import { isMoved, TOLD, tuned } from "./tune";
+import { TOLD, type Tuned, tuned } from "./tune";
 
 export const TOKENS = ["accent", "background", "text", "card", "border", "highlight"] as const;
 
@@ -257,10 +257,8 @@ export function ownOf(kept: Kept, mode: Mode): Tokens {
   return own;
 }
 
-export function tunedOf(kept: Kept, mode: Mode): { own: Tokens; moved: boolean } {
-  const chosen = ownOf(kept, mode);
-  const own = tuned(chosen, mode, PLAIN[kept.tone ?? "violet"][mode].card);
-  return { own, moved: isMoved(chosen, own) };
+export function tunedOf(kept: Kept, mode: Mode): Tuned {
+  return tuned(ownOf(kept, mode), mode, PLAIN[kept.tone ?? "violet"][mode]);
 }
 
 export function owns(kept: Kept): boolean {
@@ -296,13 +294,15 @@ export function wornOf(kept: Kept, choices: Choices | null, mode: Mode): Painted
   const plain = plainOf(kept, choices, mode);
   const base = PLAIN[shadeOf(kept)][mode];
   const strong = kept["high-contrast"] ?? false;
-  const { own, moved } = strong ? { own: {} as Tokens, moved: false } : tunedOf(kept, mode);
+  const none: Tuned = { own: {}, moved: false, edged: false };
+  const { own, moved, edged } = strong ? none : tunedOf(kept, mode);
+  const choseHighlight = ownOf(kept, mode).highlight !== undefined;
   const keptText = moved ? undefined : own.text;
   const keptAccent = moved ? undefined : own.accent;
   const accent = own.accent ?? plain.accent;
   const background =
     own.background ?? toldFrom(own.card, [plain.background, plain.card, base.tile]);
-  const card = own.card ?? toldFrom(own.background, [plain.card, plain.background, base.tile]);
+  const card = own.card ?? plain.card;
   const onCard = keptText ?? legible(own.text ?? plain.text, [card]);
 
   const near = own.card && beside(card, onCard, 0.93);
@@ -324,8 +324,8 @@ export function wornOf(kept: Kept, choices: Choices | null, mode: Mode): Painted
   const placeholder = softer ? muted : base.placeholder;
 
   const menuAccent = legible(accent, [menu]);
-  const keepsText = own.highlight && keptText;
-  const keepsAccent = own.highlight && keptAccent;
+  const keepsText = choseHighlight && keptText;
+  const keepsAccent = choseHighlight && keptAccent;
   return {
     ...inksOn(grounds, text, muted),
     accent,
@@ -338,7 +338,9 @@ export function wornOf(kept: Kept, choices: Choices | null, mode: Mode): Painted
     highlight,
     cardAccent: keptAccent ?? legible(accent, grounds),
     focusedEdge: strong ? accent : legible(mix(accent, card, 0.5), [card], SEEN),
-    litEdge: own.border ?? (strong ? accent : mix(legible(accent, [highlight]), highlight, 0.45)),
+    litEdge:
+      (edged && own.border ? legible(own.border, [highlight], APART) : own.border) ??
+      (strong ? accent : mix(legible(accent, [highlight]), highlight, 0.45)),
     litMark: strong ? accent : legible(accent, [highlight], SEEN),
     menu,
     menuEdge: own.border ?? (strong ? accent : legible(mix(menuAccent, menu, 0.22), [menu], APART)),

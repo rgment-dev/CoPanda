@@ -138,7 +138,7 @@ describe("the colours kept", () => {
   it("derives the highlight from an own accent unless an own highlight is chosen", () => {
     const accent: Kept = {
       ...KEPT,
-      colors: { light: { accent: "#FF8800", background: "#FFFFFF" } },
+      colors: { light: { accent: "#FF8800" } },
     };
     expect(wornOf(accent, CHOICES, "light").highlight).toBe(mix("#FF8800", "#F4F4FC", 0.12));
     const both: Kept = { ...KEPT, colors: { light: { accent: "#FF8800", highlight: "#FFE08A" } } };
@@ -311,13 +311,54 @@ describe("the grounds of a mode", () => {
       ...KEPT,
       colors: { light: { card: "#405060" }, dark: { card: "#405060" } },
     };
-    expect(tunedOf(kept, "light")).toEqual({ own: { card: "#DEE9F5" }, moved: true });
-    expect(tunedOf(kept, "dark")).toEqual({ own: { card: "#405060" }, moved: false });
+    expect(tunedOf(kept, "light")).toEqual({
+      own: { card: "#DEE9F5" },
+      moved: true,
+      edged: false,
+    });
+    expect(tunedOf(kept, "dark")).toEqual({
+      own: { card: "#405060" },
+      moved: false,
+      edged: false,
+    });
     expect(ownOf(kept, "light")).toEqual({ card: "#405060" });
     expect(withToken(kept, "light", "accent", "#112233").light).toEqual({
       card: "#405060",
       accent: "#112233",
     });
+  });
+});
+
+describe("a background alone", () => {
+  it("adjusts the text of your own on the chosen card it makes, and warns of none", () => {
+    const light = { background: "#FFE3D0", text: "#6E5540" };
+    const kept: Kept = { ...KEPT, colors: { light } };
+    const { highlight, lit, text } = wornOf(kept, CHOICES, "light");
+    expect(text).toBe("#6E5540");
+    expect(contrast(lit.text, highlight)).toBeGreaterThanOrEqual(READABLE);
+    expect(unreadable(kept, CHOICES)).toEqual([]);
+  });
+});
+
+describe("an edge of your own", () => {
+  it("shows on the chosen card too once it is softened", () => {
+    const light = { background: "#00FFFF", border: "#000000" };
+    const worn = wornOf({ ...KEPT, tone: "slate", colors: { light } }, CHOICES, "light");
+    expect(contrast(worn.litEdge, worn.highlight)).toBeGreaterThanOrEqual(1.2);
+  });
+
+  it("is softened when it is too strong for the mode, and moves nothing else", () => {
+    const kept: Kept = {
+      ...KEPT,
+      colors: { light: { border: "#000000" }, dark: { border: "#FFFFFF" } },
+    };
+    expect(tunedOf(kept, "light")).toEqual({
+      own: { border: "#C4C4C4" },
+      moved: false,
+      edged: true,
+    });
+    expect(tunedOf(kept, "dark").own).toEqual({ border: "#424242" });
+    expect(wornOf(kept, CHOICES, "light").card).toBe("#F4F4FC");
   });
 });
 
@@ -333,8 +374,8 @@ describe("the bar of the chosen card", () => {
 describe("a single colour of your own", () => {
   it.each([
     [{ card: "#FFFFFF" }, "#F4F4FC", "#FFFFFF"],
-    [{ background: "#F4F4FC" }, "#F4F4FC", "#FFFFFF"],
-    [{ background: "#FAFAFA" }, "#FAFAFA", "#EAEAF6"],
+    [{ background: "#F4F4FC" }, "#F4F4FC", "#E7E7EF"],
+    [{ background: "#FFE3D0" }, "#FFE3D0", "#F5D9C6"],
     [{ card: "#FFFFFF", background: "#FFFFFF" }, "#FFFFFF", "#FFFFFF"],
   ])("with %o the cards are told from the panel, unless both are yours", (light, panel, card) => {
     const worn = wornOf({ ...KEPT, colors: { light } }, null, "light");
@@ -394,7 +435,7 @@ describe("the same colours as the panel", () => {
     expect(panel).toEqual(one.onPanel);
     expect({ text, muted, accent: cardAccent, hueText, hueCode }).toEqual(one.onCard);
     expect(lit).toEqual(one.onLit);
-    expect(said.rim).toBe(one.own.border ?? null);
+    expect(said.rim).toBe(one.own.border ? one.worn.panelBorder : null);
   });
 
   it.each(THEMES)("wears the colours of the sheet in $name when nothing is own", (theme) => {

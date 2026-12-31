@@ -1,6 +1,8 @@
 import { contrast, hexOf, type Mode, rgbOf, type Tokens } from "./tokens";
 
 export const TOLD = 1.06;
+const EDGED = 1.2;
+const RICHER = 1.5;
 
 type Place = { levels: [number, number]; chroma: number };
 
@@ -10,6 +12,8 @@ type Range = {
   panel: Place;
   card: Place;
   lit: Place;
+  edgeFits: (level: number) => boolean;
+  edge: Place;
   inkFits: (level: number) => boolean;
   ink: Place;
 };
@@ -22,6 +26,8 @@ const RANGES: Record<Mode, Range> = {
     panel: { levels: [0.975, 0.91], chroma: 0.02 },
     card: { levels: [0.93, 0.985], chroma: 0.035 },
     lit: { levels: [0.89, 0.95], chroma: 0.05 },
+    edgeFits: (level) => level >= 0.7,
+    edge: { levels: [0.82, 0.72], chroma: 0.06 },
     inkFits: (level) => level <= 0.45,
     ink: { levels: [0.3, 0.3], chroma: 0.08 },
   },
@@ -31,6 +37,8 @@ const RANGES: Record<Mode, Range> = {
     panel: { levels: [0.21, 0.28], chroma: 0.035 },
     card: { levels: [0.27, 0.33], chroma: 0.045 },
     lit: { levels: [0.34, 0.27], chroma: 0.07 },
+    edgeFits: (level) => level <= 0.5,
+    edge: { levels: [0.38, 0.54], chroma: 0.06 },
     inkFits: (level) => level >= 0.75,
     ink: { levels: [0.92, 0.92], chroma: 0.06 },
   },
@@ -71,36 +79,76 @@ function hexOfLab({ level, a, b }: Lab): string {
   return hexOf((red << 16) | (green << 8) | blue);
 }
 
-function moved(color: string, level: number, chroma: number, softer: number): string {
+function movedTo(color: string, level: number, chroma: number, softer: number): string {
   const { a, b } = lab(color);
   const had = Math.sqrt(a * a + b * b);
   const keeps = had * softer > chroma ? chroma / had : softer;
   return hexOfLab({ level, a: a * keeps, b: b * keeps });
 }
 
-function placed(range: Range, color: string, place: Place, beside: string | undefined): string {
-  if (range.fits(lab(color).level)) return color;
+function nearest(
+  range: Range,
+  color: string,
+  place: Place,
+  beside: string | undefined,
+  apart: number,
+): string {
   const [usual, other] = place.levels.map((level) =>
-    moved(color, level, place.chroma, range.softer),
+    movedTo(color, level, place.chroma, range.softer),
   );
-  return beside && contrast(usual, beside) < TOLD ? other : usual;
+  return beside && contrast(usual, beside) < apart ? other : usual;
 }
 
-export function tuned(own: Tokens, mode: Mode, usualCard: string): Tokens {
+function placed(range: Range, color: string, place: Place, beside: string | undefined): string {
+  return range.fits(lab(color).level) ? color : nearest(range, color, place, beside, TOLD);
+}
+
+function asFarAs(
+  from: string,
+  [one, other]: [string, string],
+  richer: number,
+  chroma: number,
+): string {
+  const { level, a, b } = lab(from);
+  const had = Math.sqrt(a * a + b * b);
+  const keeps = had * richer > chroma ? Math.max(chroma, had) / had : richer;
+  const apart = contrast(one, other);
+  const up = lab(other).level > lab(one).level;
+  for (const way of [up, !up]) {
+    for (let step = 1; step <= 100; step += 1) {
+      const at = way ? level + step * 0.01 : level - step * 0.01;
+      if (at < 0 || at > 1) break;
+      const said = hexOfLab({ level: at, a: a * keeps, b: b * keeps });
+      if (contrast(said, from) >= apart) return said;
+    }
+  }
+  return from;
+}
+
+export type Tuned = { own: Tokens; moved: boolean; edged: boolean };
+
+export function tuned(
+  own: Tokens,
+  mode: Mode,
+  usual: { background: string; card: string; selected: string },
+): Tuned {
   const range = RANGES[mode];
   const said = { ...own };
   const fixed = own.card && range.fits(lab(own.card).level) ? own.card : undefined;
   if (own.background) said.background = placed(range, own.background, range.panel, fixed);
   if (own.card) said.card = placed(range, own.card, range.card, said.background);
-  if (own.highlight)
-    said.highlight = placed(range, own.highlight, range.lit, said.card ?? usualCard);
-  if (own.text && isMoved(own, said) && !range.inkFits(lab(own.text).level))
-    said.text = moved(own.text, range.ink.levels[0], range.ink.chroma, 1);
-  return said;
-}
-
-export function isMoved(own: Tokens, said: Tokens): boolean {
-  return (
-    own.background !== said.background || own.card !== said.card || own.highlight !== said.highlight
+  else if (said.background)
+    said.card = asFarAs(said.background, [usual.background, usual.card], 1, range.card.chroma);
+  const beside = said.card ?? usual.card;
+  if (own.highlight) said.highlight = placed(range, own.highlight, range.lit, beside);
+  else if (said.background && !own.card && !own.accent)
+    said.highlight = asFarAs(beside, [usual.card, usual.selected], RICHER, range.lit.chroma);
+  const moved = (["background", "card", "highlight"] as const).some(
+    (token) => own[token] !== undefined && own[token] !== said[token],
   );
+  if (own.text && moved && !range.inkFits(lab(own.text).level))
+    said.text = movedTo(own.text, range.ink.levels[0], range.ink.chroma, 1);
+  if (own.border && !range.edgeFits(lab(own.border).level))
+    said.border = nearest(range, own.border, range.edge, beside, EDGED);
+  return { own: said, moved, edged: own.border !== said.border };
 }

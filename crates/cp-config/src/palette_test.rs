@@ -17,7 +17,7 @@ fn fits(chosen: u32, light: bool) -> bool {
         card: Some(chosen),
         ..Tokens::default()
     };
-    !tuned(only, light, 0).moved
+    !tuned(only, light, &ground(Tone::Violet, light)).moved
 }
 
 fn hard_to_read(said: &Palette) -> Vec<String> {
@@ -327,7 +327,7 @@ fn every_colour_chosen_at_once_is_kept() {
                     background: Some(0xFFFFFF - one),
                     text: Some(0x123456),
                     card: Some(0xFAF3E0),
-                    border: Some(0x654321),
+                    border: Some(0xC8B68C),
                     highlight: Some(0xFFE08A),
                 }),
                 true,
@@ -340,9 +340,9 @@ fn every_colour_chosen_at_once_is_kept() {
             assert!(suits(said.panel, 0xFFFFFF - one, true));
             assert_eq!(
                 (said.panel_border, said.card_edge, said.field_border),
-                (0x654321, 0x654321, 0x654321)
+                (0xC8B68C, 0xC8B68C, 0xC8B68C)
             );
-            assert_eq!((said.lit_edge, said.menu_edge), (0x654321, 0x654321));
+            assert_eq!((said.lit_edge, said.menu_edge), (0xC8B68C, 0xC8B68C));
             assert_eq!(said.selected, 0xFFE08A);
             assert_eq!(said.on_lit.body, 0x123456);
             if fits(0xFFFFFF - one, true) {
@@ -453,6 +453,28 @@ fn the_colours_of_the_other_mode_do_not_leak() {
 }
 
 #[test]
+fn what_is_made_from_the_background_keeps_the_text_and_the_edge_in_sight() {
+    for tone in Tone::ALL {
+        for light in [true, false] {
+            for one in some_colours() {
+                let mine = own(Tokens {
+                    background: Some(one),
+                    text: Some(if light { 0x6E5540 } else { 0x9C8C7C }),
+                    border: Some(if light { 0x000000 } else { 0xFFFFFF }),
+                    ..Tokens::default()
+                });
+                let said = palette(tone, Accent::Indigo, &mine, light, false);
+                let what = format!("{tone:?} light={light} {one:06X}");
+                let text = contrast(said.on_lit.body, said.selected);
+                assert!(text >= READABLE, "{what}: text {text:.2}");
+                let edge = contrast(said.lit_edge, said.selected);
+                assert!(edge >= APART, "{what}: edge {edge:.2}");
+            }
+        }
+    }
+}
+
+#[test]
 fn a_card_takes_the_hues_of_the_mode_whatever_colour_is_chosen() {
     for tone in Tone::ALL {
         for light in [true, false] {
@@ -477,7 +499,7 @@ fn an_ink_that_already_reads_is_left_alone_and_one_that_cannot_ends_at_a_pole() 
 }
 
 #[test]
-fn only_a_card_of_ones_own_counts_as_one() {
+fn only_a_card_of_ones_own_or_made_from_the_background_counts_as_one() {
     let worn = |tone, tokens, contrast| {
         palette(tone, Accent::Indigo, &own(tokens), false, contrast).own_card
     };
@@ -486,17 +508,21 @@ fn only_a_card_of_ones_own_counts_as_one() {
         ..Tokens::default()
     };
     let around_it = Tokens {
-        background: Some(0x101010),
         highlight: Some(0xFFE08A),
         text: Some(0xFFFFFF),
         accent: Some(0xFF8800),
         border: Some(0x888888),
         ..Tokens::default()
     };
+    let background = Tokens {
+        background: Some(0x101010),
+        ..Tokens::default()
+    };
     for tone in Tone::ALL {
         assert!(worn(tone, card, false));
         assert!(!worn(tone, card, true));
         assert!(!worn(tone, around_it, false));
+        assert!(worn(tone, background, false), "its hue makes the card");
     }
 }
 
@@ -775,7 +801,7 @@ fn high_contrast_and_an_edge_of_ones_own_draw_a_whole_outline() {
                     own.panel_border,
                     own.menu_edge,
                 ],
-                [0x654321; 5]
+                [if light { 0xD7BFA9 } else { 0x654321 }; 5]
             );
             let strong = palette(tone, Accent::Indigo, &Colors::default(), light, true);
             assert!(strong.outlined);
@@ -902,9 +928,7 @@ fn some_colours_of_ones_own_from_the_former_version_leave_the_rest_violet_and_le
             let (panel, card, menu, accent) = violet;
             let wanted = match token {
                 "card" => (panel, said.card, said.card, accent),
-                "background" if !fits(one, light) => (said.panel, said.card, menu, accent),
-                "background" if contrast(one, card) < TOLD => (one, panel, menu, accent),
-                "background" => (one, card, menu, accent),
+                "background" => (said.panel, said.card, said.card, accent),
                 "accent" => (panel, card, menu, one),
                 _ => violet,
             };
@@ -919,6 +943,12 @@ fn some_colours_of_ones_own_from_the_former_version_leave_the_rest_violet_and_le
             };
             if matches!(token, "card" | "background" | "highlight") {
                 assert!(suits(stays, one, light), "{what}: {stays:06X}");
+            } else if token == "border" {
+                let seen = contrast(stays, said.card);
+                assert!(
+                    stays == one || seen >= APART,
+                    "{what}: {stays:06X} {seen:.2}"
+                );
             } else {
                 assert_eq!(stays, one, "{what}");
             }

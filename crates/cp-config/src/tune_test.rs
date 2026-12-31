@@ -1,11 +1,15 @@
 use super::*;
-use crate::look::reads_light;
+use crate::look::{Tone, reads_light};
+use crate::palette::ground;
 
 const EXTREMES: [u32; 14] = [
     0x000000, 0xFFFFFF, 0x101010, 0x405060, 0x757575, 0x777777, 0xC00000, 0xFF0000, 0x00FF00,
     0x0000FF, 0xFFFF00, 0xFF8800, 0xA21CAF, 0xFFE3D0,
 ];
-const WHITE: u32 = 0xFFFFFF;
+
+fn usual(light: bool) -> Ground {
+    ground(Tone::Violet, light)
+}
 
 fn card(one: u32) -> Tokens {
     Tokens {
@@ -15,7 +19,10 @@ fn card(one: u32) -> Tokens {
 }
 
 fn card_in(one: u32, light: bool) -> u32 {
-    tuned(card(one), light, WHITE).tokens.card.expect("a card")
+    tuned(card(one), light, &usual(light))
+        .tokens
+        .card
+        .expect("a card")
 }
 
 #[test]
@@ -36,10 +43,10 @@ fn a_colour_that_suits_the_mode_is_left_alone() {
         (0x202020, false),
         (0x000000, false),
     ] {
-        let said = tuned(card(one), light, WHITE);
+        let said = tuned(card(one), light, &usual(light));
         assert_eq!((said.tokens, said.moved), (card(one), false), "{one:06X}");
     }
-    assert!(!tuned(Tokens::default(), true, WHITE).moved);
+    assert!(!tuned(Tokens::default(), true, &usual(true)).moved);
 }
 
 #[test]
@@ -54,7 +61,7 @@ fn every_ground_ends_on_the_side_of_its_mode_and_keeps_its_hue() {
                     ..Tokens::default()
                 },
                 light,
-                WHITE,
+                &usual(light),
             )
             .tokens;
             let was = lab(one);
@@ -84,7 +91,7 @@ fn a_ground_that_moves_is_told_from_the_one_beside_it() {
                     card: Some(other),
                     ..Tokens::default()
                 };
-                let said = tuned(own, light, WHITE);
+                let said = tuned(own, light, &usual(light));
                 let (panel, card) = (said.tokens.background, said.tokens.card);
                 let ratio = contrast(panel.expect("a panel"), card.expect("a card"));
                 assert!(
@@ -103,7 +110,7 @@ fn a_text_goes_along_only_when_a_ground_moves_and_leaves_it_behind() {
         card: Some(card),
         ..Tokens::default()
     };
-    let text_in = |own, light| tuned(own, light, WHITE).tokens.text;
+    let text_in = |own, light| tuned(own, light, &usual(light)).tokens.text;
     assert_eq!(text_in(with(0xEEEEEE, 0x405060), true), Some(0x2E2E2E));
     assert_eq!(text_in(with(0x202020, 0x405060), true), Some(0x202020));
     assert_eq!(text_in(with(0xEEEEEE, 0xFFE3D0), true), Some(0xEEEEEE));
@@ -112,19 +119,105 @@ fn a_text_goes_along_only_when_a_ground_moves_and_leaves_it_behind() {
 }
 
 #[test]
-fn the_accent_and_the_edge_are_never_moved() {
+fn the_accent_is_never_moved() {
     for light in [true, false] {
         let own = Tokens {
             accent: Some(0x123456),
-            border: Some(0xFAFAFA),
             card: Some(if light { 0x101010 } else { 0xFFFFFF }),
             ..Tokens::default()
         };
-        let said = tuned(own, light, WHITE);
+        let said = tuned(own, light, &usual(light));
         assert!(said.moved);
-        assert_eq!(
-            (said.tokens.accent, said.tokens.border),
-            (own.accent, own.border)
-        );
+        assert_eq!(said.tokens.accent, own.accent);
     }
+}
+
+#[test]
+fn an_edge_too_strong_for_the_mode_is_softened_and_stays_in_sight() {
+    let edge = |border, card, light| {
+        let own = Tokens {
+            border: Some(border),
+            card,
+            ..Tokens::default()
+        };
+        let said = tuned(own, light, &usual(light));
+        assert!(!said.moved, "an edge moves no ground");
+        said.tokens.border.expect("an edge")
+    };
+    assert_eq!(edge(0x000000, None, true), 0xC4C4C4);
+    assert_eq!(edge(0xFFFFFF, None, false), 0x424242);
+    assert_eq!(edge(0xC8B68C, None, true), 0xC8B68C);
+    assert_eq!(edge(0x654321, None, false), 0x654321);
+    for (light, cards) in [
+        (true, [0xFFFFFF, 0xFFE3D0, 0xD8F0DC, 0xC8C8C8]),
+        (false, [0x000000, 0x202020, 0x405060, 0x4A4A4A]),
+    ] {
+        for card in cards {
+            for one in EXTREMES {
+                let said = edge(one, Some(card), light);
+                assert!(
+                    said == one || contrast(said, card) >= EDGED,
+                    "{one:06X} on {card:06X}: {said:06X}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_background_alone_gives_its_hue_to_the_card_and_the_chosen_one() {
+    for tone in Tone::ALL {
+        for light in [true, false] {
+            let usual = ground(tone, light);
+            for one in EXTREMES {
+                let own = Tokens {
+                    background: Some(one),
+                    ..Tokens::default()
+                };
+                let said = tuned(own, light, &usual).tokens;
+                let [panel, card, lit] =
+                    [said.background, said.card, said.highlight].map(|one| one.expect("a ground"));
+                let what = format!("{tone:?} light={light} {one:06X}");
+                assert!(
+                    contrast(panel, card) >= contrast(usual.background, usual.card),
+                    "{what}: {panel:06X} {card:06X}"
+                );
+                assert!(
+                    contrast(card, lit) >= contrast(usual.card, usual.selected),
+                    "{what}: {card:06X} {lit:06X}"
+                );
+                for ground in [card, lit] {
+                    assert_eq!(reads_light(ground), light, "{what}: {ground:06X}");
+                    let (was, is) = (lab(panel), lab(ground));
+                    let (had, has) = (was.a.hypot(was.b), is.a.hypot(is.b));
+                    let same = (was.a * is.a + was.b * is.b) / (had * has).max(1e-9);
+                    assert!(had < 0.01 || same > 0.9, "{what}: {ground:06X} {same:.3}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn what_is_left_empty_stays_empty_without_a_background() {
+    for light in [true, false] {
+        for own in [
+            Tokens::default(),
+            Tokens {
+                accent: Some(0x0F766E),
+                ..Tokens::default()
+            },
+            card(if light { 0xFFE3D0 } else { 0x405060 }),
+        ] {
+            assert_eq!(tuned(own, light, &usual(light)).tokens, own);
+        }
+    }
+    let with_accent = Tokens {
+        accent: Some(0x0F766E),
+        background: Some(0xFFE3D0),
+        ..Tokens::default()
+    };
+    let said = tuned(with_accent, true, &usual(true)).tokens;
+    assert!(said.card.is_some());
+    assert_eq!(said.highlight, None, "the accent chosen tints it");
 }

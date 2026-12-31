@@ -1,6 +1,9 @@
 use crate::look::{Tokens, contrast};
+use crate::palette::Ground;
 
 pub(crate) const TOLD: f64 = 1.06;
+const EDGED: f64 = 1.2;
+const RICHER: f64 = 1.5;
 
 #[derive(Clone, Copy)]
 struct Place {
@@ -14,6 +17,8 @@ struct Mode {
     panel: Place,
     card: Place,
     lit: Place,
+    edge_fits: fn(f64) -> bool,
+    edge: Place,
     ink_fits: fn(f64) -> bool,
     ink: Place,
 }
@@ -32,6 +37,11 @@ const LIGHT: Mode = Mode {
     lit: Place {
         levels: [0.89, 0.95],
         chroma: 0.05,
+    },
+    edge_fits: |level| level >= 0.7,
+    edge: Place {
+        levels: [0.82, 0.72],
+        chroma: 0.06,
     },
     ink_fits: |level| level <= 0.45,
     ink: Place {
@@ -54,6 +64,11 @@ const DARK: Mode = Mode {
     lit: Place {
         levels: [0.34, 0.27],
         chroma: 0.07,
+    },
+    edge_fits: |level| level <= 0.5,
+    edge: Place {
+        levels: [0.38, 0.54],
+        chroma: 0.06,
     },
     ink_fits: |level| level >= 0.75,
     ink: Place {
@@ -136,14 +151,55 @@ impl Mode {
         if self.takes(color) {
             return color;
         }
+        self.moved_to(color, place, beside, TOLD)
+    }
+
+    fn edged(&self, color: u32, card: u32) -> u32 {
+        if (self.edge_fits)(lab(color).level) {
+            return color;
+        }
+        self.moved_to(color, self.edge, Some(card), EDGED)
+    }
+
+    fn moved_to(&self, color: u32, place: Place, beside: Option<u32>, apart: f64) -> u32 {
         let [usual, other] = place
             .levels
             .map(|level| moved(color, level, place.chroma, self.softer));
         match beside {
-            Some(beside) if contrast(usual, beside) < TOLD => other,
+            Some(beside) if contrast(usual, beside) < apart => other,
             _ => usual,
         }
     }
+}
+
+fn as_far_as(from: u32, [one, other]: [u32; 2], richer: f64, chroma: f64) -> u32 {
+    let Lab { level, a, b } = lab(from);
+    let had = (a * a + b * b).sqrt();
+    let keeps = if had * richer > chroma {
+        chroma.max(had) / had
+    } else {
+        richer
+    };
+    let apart = contrast(one, other);
+    let up = lab(other).level > lab(one).level;
+    for up in [up, !up] {
+        for step in 1..=100 {
+            let by = f64::from(step) * 0.01;
+            let level = if up { level + by } else { level - by };
+            if !(0.0..=1.0).contains(&level) {
+                break;
+            }
+            let said = rgb(Lab {
+                level,
+                a: a * keeps,
+                b: b * keeps,
+            });
+            if contrast(said, from) >= apart {
+                return said;
+            }
+        }
+    }
+    from
 }
 
 pub(crate) struct Tuned {
@@ -151,17 +207,38 @@ pub(crate) struct Tuned {
     pub moved: bool,
 }
 
-pub(crate) fn tuned(own: Tokens, light: bool, usual_card: u32) -> Tuned {
+pub(crate) fn tuned(own: Tokens, light: bool, usual: &Ground) -> Tuned {
     let mode = if light { &LIGHT } else { &DARK };
     let fixed = own.card.filter(|card| mode.takes(*card));
     let background = own
         .background
         .map(|one| mode.placed(one, mode.panel, fixed));
-    let card = own.card.map(|one| mode.placed(one, mode.card, background));
-    let highlight = own
-        .highlight
-        .map(|one| mode.placed(one, mode.lit, Some(card.unwrap_or(usual_card))));
-    let moved = (background, card, highlight) != (own.background, own.card, own.highlight);
+    let card = match (own.card, background) {
+        (Some(one), _) => Some(mode.placed(one, mode.card, background)),
+        (None, Some(panel)) => Some(as_far_as(
+            panel,
+            [usual.background, usual.card],
+            1.0,
+            mode.card.chroma,
+        )),
+        (None, None) => None,
+    };
+    let beside = card.unwrap_or(usual.card);
+    let highlight = match own.highlight {
+        Some(one) => Some(mode.placed(one, mode.lit, Some(beside))),
+        None if own.card.is_none() && own.accent.is_none() => background.map(|_| {
+            as_far_as(
+                beside,
+                [usual.card, usual.selected],
+                RICHER,
+                mode.lit.chroma,
+            )
+        }),
+        None => None,
+    };
+    let moved = background != own.background
+        || own.card.is_some_and(|one| card != Some(one))
+        || own.highlight.is_some_and(|one| highlight != Some(one));
     let text = own.text.map(|one| {
         if moved && !(mode.ink_fits)(lab(one).level) {
             self::moved(one, mode.ink.levels[0], mode.ink.chroma, 1.0)
@@ -175,6 +252,7 @@ pub(crate) fn tuned(own: Tokens, light: bool, usual_card: u32) -> Tuned {
             card,
             highlight,
             text,
+            border: own.border.map(|one| mode.edged(one, beside)),
             ..own
         },
         moved,

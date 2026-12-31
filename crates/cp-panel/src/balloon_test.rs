@@ -1217,13 +1217,13 @@ fn the_panel_bubble_takes_its_paper_inks_and_edge_from_the_palette_that_is_worn(
         own: Tokens {
             card: Some(0xFAF3E0),
             accent: Some(0x9A4A08),
-            border: Some(0x654321),
+            border: Some(0xC8B68C),
             text: Some(0x202020),
             ..Tokens::default()
         },
         ..plain(Tone::Slate, true)
     };
-    let dark_behind = Wear {
+    let only_a_background = Wear {
         own: Tokens {
             background: Some(0x101010),
             ..Tokens::default()
@@ -1255,8 +1255,11 @@ fn the_panel_bubble_takes_its_paper_inks_and_edge_from_the_palette_that_is_worn(
             teal(plain(Tone::Slate, false)),
             of_the_palette(0x1A1E2E, 0xF1F2F6, 0x5EEAD4),
         ),
-        (own, [0xFAF3E0, 0x202020, 0x9A4A08, 0x654321]),
-        (dark_behind, of_the_palette(0xFFFFFF, 0x1E1C33, 0x5B4BDB)),
+        (own, [0xFAF3E0, 0x202020, 0x9A4A08, 0xC8B68C]),
+        (
+            only_a_background,
+            of_the_palette(0xEAEAEA, 0x1E1C33, 0x5B4BDB),
+        ),
     ];
     for tone in Tone::ALL {
         for (light, inks) in [

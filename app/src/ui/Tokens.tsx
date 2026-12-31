@@ -106,7 +106,7 @@ export default function Tokens({
         ))}
       </div>
       {strong && <p className="token-note">{t("colorsContrastWins")}</p>}
-      {!strong && shown.moved && (
+      {!strong && (shown.moved || shown.edged) && (
         <p className="token-note" role="status">
           {t("colorsTuned")}
         </p>
