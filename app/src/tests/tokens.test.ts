@@ -26,6 +26,7 @@ const KEPT: Kept = {
   "hides-when-left": true,
   "keeps-days": 30,
   "images-quota-mb": 0,
+  tone: "violet",
 };
 
 const CHOICES = { accents: ACCENTS } as unknown as Choices;
@@ -89,16 +90,17 @@ describe("the colours kept", () => {
     },
   );
 
-  it("wears violet when no theme was ever chosen", () => {
-    expect(wornOf(KEPT, CHOICES, "light")).toEqual(
-      wornOf({ ...KEPT, tone: "violet" }, CHOICES, "light"),
+  it("wears slate when no theme was ever chosen", () => {
+    const unsaid = { ...KEPT, tone: undefined };
+    expect(wornOf(unsaid, CHOICES, "light")).toEqual(
+      wornOf({ ...KEPT, tone: "slate" }, CHOICES, "light"),
     );
-    expect(wornOf(KEPT, CHOICES, "light").accent).toBe("#5B4BDB");
+    expect(wornOf(unsaid, CHOICES, "light").accent).toBe("#4F46E5");
   });
 
   it("offers the accents of the theme, and the strong ones under high contrast", () => {
-    expect(accentsOf(KEPT, CHOICES)).toEqual(ACCENTS.violet);
-    expect(accentsOf({ ...KEPT, tone: "slate" }, CHOICES)).toEqual(ACCENTS.slate);
+    expect(accentsOf({ ...KEPT, tone: undefined }, CHOICES)).toEqual(ACCENTS.slate);
+    expect(accentsOf({ ...KEPT, tone: "violet" }, CHOICES)).toEqual(ACCENTS.violet);
     for (const tone of ["violet", "slate"] as const) {
       expect(accentsOf({ ...KEPT, tone, "high-contrast": true }, CHOICES)).toEqual(ACCENTS.strong);
     }

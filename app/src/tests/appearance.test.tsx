@@ -205,7 +205,7 @@ describe("the appearance", () => {
     expect(style["--light"]).toBe("#0F766E");
     expect(style["--dark"]).toBe("#5EEAD4");
     expect(style["--light-selected"]).toBe("#D1F4EF");
-    expect(style["--dark-selected"]).toBe("#1E393D");
+    expect(style["--dark-selected"]).toBe("#1C393B");
     expect(style["--look-font"]).toBe('"Avenir Next"');
     expect(style["--look-mono"]).toBe("Menlo");
   });
@@ -214,7 +214,7 @@ describe("the appearance", () => {
     const style = previewStyle({ ...KEPT, font: "gone" }, CHOICES) as Record<string, unknown>;
     expect(style["--zoom"]).toBe(1);
     expect(style["--lines"]).toBe(2);
-    expect(style["--light"]).toBe("#5B4BDB");
+    expect(style["--light"]).toBe("#4F46E5");
     expect(style["--look-font"]).toBe("-apple-system");
   });
 
@@ -235,15 +235,17 @@ describe("choosing the theme", () => {
 
   const tones = () => within(screen.getByRole("radiogroup", { name: "Tema" }));
 
-  it("has violet marked from the factory and named as the default", async () => {
+  it("has slate first, marked from the factory and named as the default", async () => {
     await opened();
-    expect(tones().getByRole("radio", { name: "Violeta · predeterminado" })).toBeChecked();
-    expect(tones().getByRole("radio", { name: "Pizarra" })).not.toBeChecked();
-    expect(tones().getAllByRole("radio")).toHaveLength(2);
-    expect(document.documentElement.dataset.tone).toBe("violet");
+    const [first, second] = tones().getAllByRole("radio");
+    expect(first).toBe(tones().getByRole("radio", { name: "Pizarra · predeterminado" }));
+    expect(second).toBe(tones().getByRole("radio", { name: "Violeta" }));
+    expect(first).toBeChecked();
+    expect(second).not.toBeChecked();
+    expect(document.documentElement.dataset.tone).toBe("slate");
   });
 
-  it("saves slate and wears it at once, without waiting for the save", async () => {
+  it("saves violet, once the factory one, and wears it at once, without waiting for the save", async () => {
     const who = await opened();
     const invoke = await saved();
     const real = invoke.getMockImplementation() as NonNullable<
@@ -253,12 +255,12 @@ describe("choosing the theme", () => {
       what === "keep" ? new Promise(() => {}) : real(what, args),
     );
     try {
-      await who.click(tones().getByRole("radio", { name: "Pizarra" }));
-      expect(document.documentElement.dataset.tone).toBe("slate");
+      await who.click(tones().getByRole("radio", { name: "Violeta" }));
+      expect(document.documentElement.dataset.tone).toBe("violet");
       expect(invoke).toHaveBeenCalledWith("keep", {
-        config: expect.objectContaining({ tone: "slate" }),
+        config: expect.objectContaining({ tone: "violet" }),
       });
-      expect(tones().getByRole("radio", { name: "Pizarra" })).toBeChecked();
+      expect(tones().getByRole("radio", { name: "Violeta" })).toBeChecked();
     } finally {
       invoke.mockImplementation(real);
     }
@@ -278,17 +280,17 @@ describe("choosing the theme", () => {
     }
   });
 
-  it("goes back to violet on resetting the look, and keeps the mode", async () => {
+  it("goes back to slate on resetting the look, and keeps the mode", async () => {
     const who = await opened();
     const invoke = await saved();
-    await who.click(tones().getByRole("radio", { name: "Pizarra" }));
+    await who.click(tones().getByRole("radio", { name: "Violeta" }));
     await who.click(theme("Oscuro"));
     await who.click(screen.getByRole("button", { name: "Restablecer la apariencia" }));
     expect(invoke.mock.calls.filter(([what]) => what === "keep").at(-1)?.[1]).toEqual({
-      config: expect.objectContaining({ tone: "violet", theme: "dark" }),
+      config: expect.objectContaining({ tone: "slate", theme: "dark" }),
     });
-    expect(tones().getByRole("radio", { name: "Violeta · predeterminado" })).toBeChecked();
-    expect(document.documentElement.dataset.tone).toBe("violet");
+    expect(tones().getByRole("radio", { name: "Pizarra · predeterminado" })).toBeChecked();
+    expect(document.documentElement.dataset.tone).toBe("slate");
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
   });
 
@@ -296,25 +298,26 @@ describe("choosing the theme", () => {
     const who = await opened();
     const swatch = () =>
       screen.getByRole("radio", { name: "Índigo · predeterminado" }).closest("label")?.style;
-    expect(swatch()?.getPropertyValue("--light")).toBe("#5B4BDB");
-    expect(swatch()?.getPropertyValue("--dark")).toBe("#A5A1FF");
-    await who.click(tones().getByRole("radio", { name: "Pizarra" }));
     expect(swatch()?.getPropertyValue("--light")).toBe("#4F46E5");
     expect(swatch()?.getPropertyValue("--dark")).toBe("#A5B4FC");
+    await who.click(tones().getByRole("radio", { name: "Violeta" }));
+    expect(swatch()?.getPropertyValue("--light")).toBe("#5B4BDB");
+    expect(swatch()?.getPropertyValue("--dark")).toBe("#A5A1FF");
   });
 
   it("repaints the preview with the theme, and with the strong colours under high contrast", async () => {
     const who = await opened();
     const preview = screen.getByRole("figure");
     const said = (name: string) => preview.style.getPropertyValue(name);
-    expect(said("--light")).toBe("#5B4BDB");
-    await who.click(tones().getByRole("radio", { name: "Pizarra" }));
     expect(said("--light")).toBe("#4F46E5");
+    await who.click(tones().getByRole("radio", { name: "Violeta" }));
+    expect(said("--light")).toBe("#5B4BDB");
+    await who.click(tones().getByRole("radio", { name: "Pizarra · predeterminado" }));
     expect(said("--dark-selected")).toBe("#272C4E");
     await who.click(screen.getByRole("switch", { name: "Contraste alto" }));
     expect(said("--light-selected")).toBe("#E9E9FB");
     expect(said("--light-border")).toBe("#B7BACB");
-    await who.click(tones().getByRole("radio", { name: "Violeta · predeterminado" }));
+    await who.click(tones().getByRole("radio", { name: "Violeta" }));
     expect(said("--light-selected")).toBe("#E9E9FB");
     expect(said("--light-border")).toBe("#B7BACB");
     expect(said("--light")).toBe("#4F46E5");
@@ -326,12 +329,12 @@ describe("choosing the theme", () => {
       ReturnType<ReturnType<typeof vi.mocked<typeof invoke>>["getMockImplementation"]>
     >;
     vi.mocked(invoke).mockImplementation((what, args) =>
-      what === "settings" ? Promise.resolve({ ...KEPT, tone: "slate" }) : real(what, args),
+      what === "settings" ? Promise.resolve({ ...KEPT, tone: "violet" }) : real(what, args),
     );
     try {
       await opened();
-      expect(tones().getByRole("radio", { name: "Pizarra" })).toBeChecked();
-      expect(document.documentElement.dataset.tone).toBe("slate");
+      expect(tones().getByRole("radio", { name: "Violeta" })).toBeChecked();
+      expect(document.documentElement.dataset.tone).toBe("violet");
     } finally {
       vi.mocked(invoke).mockImplementation(real);
     }
@@ -582,7 +585,7 @@ describe("the bubble drawn in the preview", () => {
     );
     try {
       await opened();
-      expect(painted("light")).toEqual(bubbleOfTheSheet("violet", "light"));
+      expect(painted("light")).toEqual(bubbleOfTheSheet("slate", "light"));
     } finally {
       vi.mocked(invoke).mockImplementation(real as never);
     }
@@ -883,7 +886,7 @@ function shown(kept: Kept, mode: "light" | "dark", name: string, choices = CHOIC
   const style = previewStyle(kept, choices) as Record<string, string | undefined>;
   const said = style[`--${mode}-${name}`];
   if (said) return said;
-  const tone = kept.tone ?? "violet";
+  const tone = kept.tone ?? "slate";
   const chosen = mode === "dark" ? "dark" : "light";
   return themeOf({ tone, chosen, system: mode })(UNSAID[name]).toUpperCase();
 }
@@ -897,6 +900,7 @@ describe("the colours of the panel", () => {
   it("the preview wears the own tokens and what they change, and none under high contrast", () => {
     const kept: Kept = {
       ...KEPT,
+      tone: "violet",
       colors: { light: { background: "#D8E4F0" }, dark: { card: "#405060", text: "#EEEEEE" } },
     };
     const style = previewStyle(kept, CHOICES) as Record<string, unknown>;
@@ -1066,7 +1070,7 @@ describe("the colours of the panel", () => {
       ...CHOICES,
       accents: {
         ...ACCENTS,
-        violet: ACCENTS.violet.map((one) =>
+        slate: ACCENTS.slate.map((one) =>
           one.id === "teal" ? { ...one, lightSelected: "#1C4740" } : one,
         ),
       },
@@ -1142,7 +1146,7 @@ describe("the colours of the panel", () => {
   it("an unreadable pair is warned about and the high contrast says it wins", async () => {
     const who = await painting();
     fireEvent.change(screen.getByLabelText("Texto · Claro"), { target: { value: "#ffffff" } });
-    const warning = await screen.findByText(/Texto sobre Tarjeta \(Claro\): 1\.1:1, se lee mal/);
+    const warning = await screen.findByText(/Texto sobre Tarjeta \(Claro\): 1\.0:1, se lee mal/);
     expect(warning).toBeInTheDocument();
     expect(screen.queryByText(/El contraste alto está activo/)).toBeNull();
     await who.click(screen.getByRole("switch", { name: "Contraste alto" }));

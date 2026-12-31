@@ -406,7 +406,7 @@ fn the_format_for_what_is_not_told_apart_is_the_one_the_settings_say() {
 }
 
 #[test]
-fn settings_written_by_the_former_version_dress_the_panel_in_violet_with_their_choices() {
+fn settings_written_by_the_former_version_dress_the_panel_in_slate_with_their_choices() {
     let dir = tempfile::tempdir().expect("a folder");
     let said = r##"accent = "teal"
 high-contrast = false
@@ -421,7 +421,7 @@ card = "#FFFDF5"
 "##;
     std::fs::write(cp_config::at(dir.path()), said).expect("written");
     let look = read_from(Some(dir.path()), &fonts()).look;
-    assert_eq!(look.tone, cp_config::Tone::Violet);
+    assert_eq!(look.tone, cp_config::Tone::Slate);
     assert_eq!(look.accent, cp_config::Accent::Teal);
     assert!(!look.contrast);
     assert_eq!(look.colors.light.card, Some(0xFFFDF5));

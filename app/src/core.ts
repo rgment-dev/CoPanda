@@ -18,9 +18,9 @@ export type PanelSize = "normal" | "large" | "tall";
 
 export type PasteWith = "double-click" | "single-click";
 
-export type Tone = "violet" | "slate";
+export type Tone = "slate" | "violet";
 
-export const TONES: Tone[] = ["violet", "slate"];
+export const TONES: Tone[] = ["slate", "violet"];
 
 export type BubbleColor = "note" | "panel" | "indigo" | "mint";
 
@@ -271,7 +271,7 @@ export const PLAIN_LOOK: Partial<Kept> = {
   density: "normal",
   font: null,
   "code-font": null,
-  tone: "violet",
+  tone: TONES[0],
   accent: "indigo",
   "panel-size": "normal",
   "high-contrast": false,
@@ -331,7 +331,7 @@ export function reachable(root: ParentNode) {
   }
 }
 
-export function wear(look: Look, tone: Tone = "violet") {
+export function wear(look: Look, tone: Tone = TONES[0]) {
   const root = document.documentElement;
   root.dataset.tone = tone;
   if (look === "system") {
