@@ -87,7 +87,7 @@ body:
     attributes:
       label: "Report or logs (optional)"
       description: |
-        **Settings → About → Save a report…** writes one file: drag it here. It opens with a
+        **Settings → Advanced → Save a report…** writes one file: drag it here. It opens with a
         short block (`app`, `system`, `runtime`, `up`, `last update`, `data`, `history`,
         `last 24 h`, `last panic` and your settings), then the log, with your user name and home
         folder blanked out. If you would rather not attach it, paste that first block. **Open the
