@@ -2767,17 +2767,11 @@ button[aria-disabled="true"] {
   --m-muted: var(--m-lit-muted);
   --m-hue-text: var(--m-lit-hue-text);
   --m-rim: var(--m-lit-rim);
+  border-color: var(
+    --m-rim,
+    color-mix(in srgb, var(--m-lit-mark, var(--paint)) 45%, var(--paint-selected))
+  );
   background: var(--paint-selected);
-}
-
-.mock-card.lit::before {
-  content: "";
-  position: absolute;
-  left: -1px;
-  top: -1px;
-  bottom: -1px;
-  width: 3px;
-  background: var(--m-lit-mark, var(--paint));
 }
 
 .mock-head {
@@ -2852,16 +2846,6 @@ button[aria-disabled="true"] {
   background: var(--m-card, var(--card));
 }
 
-.mock-row.lit::before {
-  content: "";
-  position: absolute;
-  left: -1px;
-  top: -1px;
-  bottom: -1px;
-  width: 3px;
-  background: var(--m-lit-mark, var(--paint));
-}
-
 .mock-row span {
   flex: 1;
   min-width: 0;
@@ -2912,6 +2896,14 @@ button[aria-disabled="true"] {
 .mock.strong .mock-row.lit {
   background: var(--paint-selected);
   box-shadow: inset 0 0 0 1px var(--paint);
+}
+
+.mock.strong .mock-card.lit::before,
+.mock.strong .mock-row.lit::before {
+  content: "";
+  position: absolute;
+  width: 3px;
+  background: var(--m-lit-mark, var(--paint));
 }
 
 .mock.strong .mock-card.lit::before {
