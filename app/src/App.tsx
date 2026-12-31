@@ -90,7 +90,9 @@ export default function App() {
   useEffect(() => {
     const asked = listen<string>("rail", (event) => {
       const section = named(event.payload);
-      if (section) setWhere(section);
+      if (!section) return;
+      setWhere(section);
+      if (pane.current) pane.current.scrollTop = 0;
     });
     return () => {
       void asked.then((drop) => drop());

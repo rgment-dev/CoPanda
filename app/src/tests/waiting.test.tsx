@@ -70,4 +70,16 @@ describe("a newer version", () => {
     expect(await screen.findByRole("button", { name: "Buscar ahora" })).toBeDefined();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Acerca de");
   });
+
+  it("the panel brings the update back into view when About is already open", async () => {
+    adopt("es");
+    const who = userEvent.setup();
+    render(<App />);
+    await who.click(await screen.findByRole("button", { name: "Acerca de" }));
+    const pane = screen.getByRole("main");
+    pane.scrollTop = 300;
+    const rail = await heardOn("rail");
+    rail({ payload: "about" });
+    expect(pane.scrollTop).toBe(0);
+  });
 });
