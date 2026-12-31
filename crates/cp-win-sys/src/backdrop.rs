@@ -1,9 +1,13 @@
+use std::sync::OnceLock;
 use windows::Win32::Foundation::HWND;
 use windows::Win32::Graphics::Dwm::{
     DWM_SYSTEMBACKDROP_TYPE, DWMSBT_NONE, DWMSBT_TRANSIENTWINDOW, DWMWA_CLOAK,
     DWMWA_SYSTEMBACKDROP_TYPE, DWMWA_USE_IMMERSIVE_DARK_MODE, DWMWA_WINDOW_CORNER_PREFERENCE,
     DWMWCP_DEFAULT, DWMWCP_ROUND, DWMWINDOWATTRIBUTE, DwmExtendFrameIntoClientArea,
     DwmSetWindowAttribute,
+};
+use windows::Win32::Graphics::Dxgi::{
+    CreateDXGIFactory1, DXGI_ADAPTER_DESC1, DXGI_ADAPTER_FLAG_SOFTWARE, IDXGIFactory1,
 };
 use windows::Win32::UI::Controls::MARGINS;
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -17,6 +21,7 @@ use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
 const THE_SYSTEM: &str = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion";
 const THE_COLORS: &str = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
 const FIRST_WITH_ACRYLIC: u32 = 22_621;
+const BASIC_RENDER: (u32, u32) = (0x1414, 0x008C);
 
 const WHOLE: MARGINS = MARGINS {
     cxLeftWidth: -1,
@@ -32,7 +37,7 @@ const NOTHING: MARGINS = MARGINS {
 };
 
 pub fn acrylic_is_worn_here() -> bool {
-    has_acrylic(build()) && transparency_is_on()
+    has_acrylic(build()) && transparency_is_on() && has_a_graphics_card()
 }
 
 fn has_acrylic(build: Option<u32>) -> bool {
@@ -53,6 +58,37 @@ fn transparency_is_on() -> bool {
         .open_subkey(THE_COLORS)
         .and_then(|colors| colors.get_value::<u32, _>("EnableTransparency"))
         .map_or(true, |said| said != 0)
+}
+
+// only a yes is kept: while a driver is being updated the card is gone, and it comes back
+fn has_a_graphics_card() -> bool {
+    static SEEN: OnceLock<()> = OnceLock::new();
+    if SEEN.get().is_some() {
+        return true;
+    }
+    let Ok(adapters) = adapters() else {
+        return true;
+    };
+    let found = adapters
+        .iter()
+        .any(|one| is_a_card(one.VendorId, one.DeviceId, one.Flags));
+    if found {
+        let _ = SEEN.set(());
+    }
+    found
+}
+
+fn adapters() -> windows::core::Result<Vec<DXGI_ADAPTER_DESC1>> {
+    let factory: IDXGIFactory1 = unsafe { CreateDXGIFactory1() }?;
+    Ok((0..)
+        .map_while(|at| unsafe { factory.EnumAdapters1(at) }.ok())
+        .filter_map(|adapter| unsafe { adapter.GetDesc1() }.ok())
+        .collect())
+}
+
+// without a card Windows draws with its own basic driver, and acrylic is then a flat gray
+fn is_a_card(vendor: u32, device: u32, flags: u32) -> bool {
+    (vendor, device) != BASIC_RENDER && flags & DXGI_ADAPTER_FLAG_SOFTWARE.0 as u32 == 0
 }
 
 pub fn wear_acrylic(window: isize, dark: bool) -> bool {

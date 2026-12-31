@@ -10,6 +10,7 @@
   "finishSolidWhy": "更实、更快",
   "finishNote": "如果你的电脑不支持透明效果、已关闭透明效果或使用高对比度，面板会以“轻量”显示",
   "finishContrastWins": "已开启高对比度：面板以“轻量”显示，你的选择会保留，关闭后恢复",
+  "finishNoGlass": "“玻璃”不可用：你的电脑不支持透明效果或已将其关闭，面板会以“轻量”显示",
   "tone": "主题",
   "toneViolet": "紫罗兰",
   "toneSlate": "石板灰",

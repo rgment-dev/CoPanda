@@ -10,6 +10,7 @@
   "finishSolidWhy": "Más sólido y rápido",
   "finishNote": "Si tu equipo no admite la transparencia, la tiene apagada o usa contraste alto, el panel se ve en Ligero",
   "finishContrastWins": "Con el contraste alto activo, el panel se ve en Ligero; tu elección se conserva para cuando lo apagues",
+  "finishNoGlass": "Vidrio no está disponible: tu equipo no admite la transparencia o la tiene apagada, así que el panel se ve en Ligero",
   "tone": "Tema",
   "toneViolet": "Violeta",
   "toneSlate": "Pizarra",

@@ -62,6 +62,7 @@ pub fn run() {
             settings::settings,
             settings::keep,
             settings::looks,
+            settings::wears_glass,
             elsewhere::where_it_lives,
             elsewhere::move_data,
             settings::storage_used,

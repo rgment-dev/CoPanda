@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { FINISHES, type Finish } from "../core";
+import { FINISHES, type Finish, useGlass } from "../core";
 import { t } from "../locales";
 import { Band } from "./Bits";
 
@@ -23,7 +23,10 @@ export default function Finishes({
   pick: (one: Finish) => void;
 }) {
   const named = useId();
-  const stop = chosen ?? FINISHES[0];
+  const able = useGlass();
+  const worn = able ? chosen : "solid";
+  const stop = worn ?? FINISHES[0];
+  const note = able ? (contrast ? "finishContrastWins" : "finishNote") : "finishNoGlass";
   return (
     <section>
       <Band says={t("finish")} named={named} />
@@ -39,7 +42,8 @@ export default function Finishes({
               type="radio"
               name="finish"
               value={one}
-              checked={one === chosen}
+              checked={one === worn}
+              disabled={one === "glass" && !able}
               tabIndex={one === stop ? 0 : -1}
               aria-label={t(SAYS[one])}
               aria-describedby={`${named}-${one}`}
@@ -54,7 +58,7 @@ export default function Finishes({
         ))}
       </div>
       <p className="note" id={`${named}-note`} role="status">
-        {t(contrast ? "finishContrastWins" : "finishNote")}
+        {t(note)}
       </p>
     </section>
   );
