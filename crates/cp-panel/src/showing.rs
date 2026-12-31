@@ -12,6 +12,7 @@ const OUT: Duration = if cfg!(target_os = "macos") {
     Duration::from_millis(150)
 };
 const DRAWN_EARLY: bool = cfg!(target_os = "windows");
+const LINGERS_IN_SIGHT: bool = cfg!(target_os = "macos");
 pub const SLOW: Duration = Duration::from_millis(100);
 const LINGERS_AT_MOST: Duration = Duration::from_millis(500);
 pub const TELLS_AFTER: Duration = Duration::from_millis(700);
@@ -290,7 +291,9 @@ pub fn linger(ui: &Panel, timer: &slint::Timer) {
     let lasts = lingering_for(crate::here::double_click());
     ui.set_linger(i64::try_from(lasts.as_millis()).unwrap_or(0));
     ui.set_lingering(true);
-    crate::app::bare(ui);
+    if !LINGERS_IN_SIGHT {
+        crate::app::bare(ui);
+    }
     clicks_activate(ui, false);
     let weak = ui.as_weak();
     timer.start(slint::TimerMode::SingleShot, lasts, move || {
