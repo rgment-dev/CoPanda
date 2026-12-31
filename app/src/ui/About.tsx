@@ -1,31 +1,26 @@
 import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
-import { openUrl, revealItemInDir } from "@tauri-apps/plugin-opener";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import { useEffect, useRef, useState } from "react";
 import {
-  asksToUpdateItself,
   CHANGELOG,
   CHANGELOG_ES,
-  type Coming,
-  featureLine,
   type Kept,
-  type Looked,
   licences,
   notices,
   RELEASES,
   RELEASES_ES,
   type Route,
   releases,
-  type Underway,
-  updateBase,
-  useUpdate,
 } from "../core";
-import { type Said, t } from "../locales";
+import { t } from "../locales";
 import { composed } from "../markdown";
 import panda from "../panda.svg";
 import tabear from "../tabear.svg";
 import tisty from "../tisty.svg";
-import { Band, Card, Knob, Line, whileBusy } from "./Bits";
+import { Band } from "./Bits";
+import Report from "./Report";
+import Updates from "./Updates";
 
 const STARS = "https://github.com/rgment-dev/CoPanda";
 const SPONSOR = "https://github.com/sponsors/rgment-dev";
@@ -35,307 +30,6 @@ const RATING = "ms-windows-store://review/?ProductId=9NBJRZF3K856";
 const PRIVACY = "https://github.com/rgment-dev/CoPanda/blob/main/PRIVACY.md";
 
 const SHELF = "ms-windows-store://downloadsandupdates";
-
-const WAITS: Record<Coming, Said> = {
-  queued: "updateComingWhy",
-  paused: "updatePausedWhy",
-  notYet: "updateNotYetWhy",
-};
-
-function headline(seen: Looked | null, looked: boolean): string {
-  const store = seen?.route === "store";
-  const ready = seen?.ready;
-  if (ready?.version) return t("updateThere", { version: ready.version });
-  if (ready)
-    return t(ready.installs || ready.coming === "paused" ? "updateStoreHas" : "updateStoreBrings");
-  if (seen?.notSold) return t("updateStoreNotHere");
-  if (store) return t(looked ? "updateNoneStore" : "updateStore");
-  return t(looked ? "updateNone" : "updateLook");
-}
-
-function howItGoes(seen: Looked | null): string {
-  const store = seen?.route === "store";
-  const ready = seen?.ready;
-  if (ready && store) {
-    if (ready.installs) return t("updateStoreTakes");
-    return t(ready.coming ? WAITS[ready.coming] : "updateLanded");
-  }
-  if (ready) return t(ready.installs ? "updateTake" : "updateMove");
-  if (store) return t(seen?.notSold ? "updateNotSold" : "updateStoreWhy");
-  return t("updateWhen");
-}
-
-function underway(seen: Looked | null, busy: boolean, step: Underway | null): string | null {
-  const store = seen?.route === "store";
-  if (step?.stage === "installing") {
-    return t(store ? "updateInstallingStore" : "updateInstalling");
-  }
-  if (step) {
-    const name = seen?.ready?.version;
-    const progress = `${step.far} %`;
-    return name ? t("updateGettingThis", { name, progress }) : t("updateGettingFar", { progress });
-  }
-  return busy && seen?.ready?.installs ? t("updateStarting") : null;
-}
-
-function AsksItself({
-  offered,
-  change,
-}: Readonly<{
-  offered: string;
-  change: (what: Partial<Kept>) => Promise<void>;
-}>) {
-  return (
-    <span className="asks">
-      {t("itselfAsk")}
-      <span className="answers">
-        <button
-          type="button"
-          className="welcome-link"
-          onClick={() => change({ "updates-itself": true })}
-        >
-          {t("itselfYes")}
-        </button>
-        <i aria-hidden="true">·</i>
-        <button
-          type="button"
-          className="welcome-link"
-          onClick={() => change({ "updates-itself-put-off": featureLine(offered) })}
-        >
-          {t("itselfLater")}
-        </button>
-        <i aria-hidden="true">·</i>
-        <button
-          type="button"
-          className="welcome-link"
-          onClick={() => change({ "updates-itself": false })}
-        >
-          {t("itselfNever")}
-        </button>
-      </span>
-    </span>
-  );
-}
-
-function Status({
-  seen,
-  trouble,
-  stranded,
-  onWeb,
-}: Readonly<{
-  seen: Looked | null;
-  trouble: string | null;
-  stranded: boolean;
-  onWeb: () => void;
-}>) {
-  if (!trouble) return <span>{howItGoes(seen)}</span>;
-  return (
-    <>
-      <span>{trouble}</span>
-      {stranded && (
-        <span className="asks">
-          <button type="button" className="welcome-link" onClick={onWeb}>
-            {t("updateFromWeb")}
-          </button>
-        </span>
-      )}
-    </>
-  );
-}
-
-function Action({
-  seen,
-  busy,
-  onInstall,
-  onLook,
-  onShelf,
-}: Readonly<{
-  seen: Looked | null;
-  busy: boolean;
-  onInstall: () => void;
-  onLook: () => void;
-  onShelf: () => void;
-}>) {
-  const ready = seen?.ready ?? null;
-  if (ready?.installs) {
-    return (
-      <button type="button" className="strong" {...whileBusy(busy, onInstall)}>
-        {busy ? t("updateGetting") : t("updateDo")}
-      </button>
-    );
-  }
-  if (ready?.coming) {
-    return (
-      <button type="button" className="mild" onClick={onShelf}>
-        {t("updateOpenShop")}
-      </button>
-    );
-  }
-  if ((ready && seen?.route === "store") || seen?.notSold) return null;
-  return (
-    <button type="button" className="mild" {...whileBusy(busy, onLook)}>
-      {busy ? t("busy") : t("updateLook")}
-    </button>
-  );
-}
-
-export function candidate(version: string | null): boolean {
-  return /^\d+\.\d+\.\d+-/.test(version ?? "");
-}
-
-function Newer({
-  kept,
-  here,
-  route,
-  change,
-  onShelf,
-  onWeb,
-}: Readonly<{
-  kept: Kept | null;
-  here: string | null;
-  route: Route | null;
-  change: (what: Partial<Kept>) => Promise<void>;
-  onShelf: () => void;
-  onWeb: () => void;
-}>) {
-  const { seen, busy, trouble, stranded, step, look, install } = useUpdate();
-  const ready = seen?.ready ?? null;
-  const looked = !trouble && (seen?.looked ?? false);
-  const itself = kept?.["updates-itself"] === true;
-  const candidates = kept?.candidates ?? candidate(here);
-  const looksAlone = kept?.["looks-for-updates"] !== false;
-  const asks = ready && !busy && !step && asksToUpdateItself(seen, kept, here);
-
-  const going = trouble ? null : underway(seen, busy, step);
-
-  return (
-    <Card says={t("bandUpdates")}>
-      <div className={ready || going ? "line newer" : "line"}>
-        <div className="what" aria-live="polite">
-          <b>{going ?? headline(seen, looked)}</b>
-          {going ? (
-            step?.stage === "getting" && (
-              <progress className="bar" aria-label={t("updateDo")} value={step.far} max={100} />
-            )
-          ) : (
-            <Status seen={seen} trouble={trouble} stranded={stranded} onWeb={onWeb} />
-          )}
-          {asks && <AsksItself offered={ready.version} change={change} />}
-        </div>
-        <div className="does">
-          <Action
-            seen={seen}
-            busy={busy}
-            onInstall={install}
-            onLook={() => look(true)}
-            onShelf={onShelf}
-          />
-        </div>
-      </div>
-      {kept && seen?.replacesItself && (
-        <Line says={t("itself")} why={t("itselfWhy")}>
-          <Knob
-            on={itself}
-            says={t("itself")}
-            onPress={() => change({ "updates-itself": !itself })}
-          />
-        </Line>
-      )}
-      {kept && here && route === "download" && (
-        <Line says={t("candidates")} why={t("candidatesWhy")}>
-          <Knob
-            on={candidates}
-            says={t("candidates")}
-            onPress={() => {
-              void change({ candidates: !candidates }).then(() => look(true));
-            }}
-          />
-        </Line>
-      )}
-      {kept && route === "download" && (
-        <Line says={t("looksAlone")} why={t("looksAloneWhy")}>
-          <Knob
-            on={looksAlone}
-            says={t("looksAlone")}
-            onPress={() => change({ "looks-for-updates": !looksAlone })}
-          />
-        </Line>
-      )}
-      {kept && route === "download" && (
-        <OwnSource saved={kept["update-source"] ?? ""} change={change} onSaved={() => look(true)} />
-      )}
-    </Card>
-  );
-}
-
-function OwnSource({
-  saved,
-  change,
-  onSaved,
-}: Readonly<{
-  saved: string;
-  change: (what: Partial<Kept>) => Promise<void>;
-  onSaved: () => void;
-}>) {
-  const [said, setSaid] = useState(saved);
-  const [bad, setBad] = useState(false);
-  const [open, setOpen] = useState(saved !== "");
-  useEffect(() => setSaid(saved), [saved]);
-
-  const save = () => {
-    const base = updateBase(said);
-    if (base === undefined) {
-      setBad(true);
-      return;
-    }
-    setBad(false);
-    setSaid(base ?? "");
-    if ((base ?? "") === saved) return;
-    void change({ "update-source": base }).then(onSaved);
-  };
-
-  return (
-    <>
-      <Line says={t("ownSource")}>
-        <button type="button" className="mild" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {t("ownSourceOpen")}
-        </button>
-      </Line>
-      {open && (
-        <div className="unfolded secret">
-          <p className="note">{t("ownSourceWhy")}</p>
-          <input
-            type="url"
-            inputMode="url"
-            spellCheck={false}
-            autoComplete="off"
-            aria-label={t("ownSource")}
-            aria-invalid={bad}
-            placeholder="https://"
-            value={said}
-            onChange={(event) => {
-              setSaid(event.target.value);
-              setBad(false);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") save();
-            }}
-          />
-          {bad && (
-            <p className="alarm" role="alert">
-              {t("ownSourceBad")}
-            </p>
-          )}
-          <div className="secret-does">
-            <button type="button" className="mild" onClick={save}>
-              {t("ownSourceSave")}
-            </button>
-          </div>
-        </div>
-      )}
-    </>
-  );
-}
 
 const TOOLS = [
   {
@@ -410,8 +104,6 @@ export default function About({
   const fromStore = route === "store";
   const [said, setSaid] = useState<string | null>(null);
   const [texts, setTexts] = useState<string | null>(null);
-  const [report, setReport] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     getVersion()
@@ -438,22 +130,6 @@ export default function About({
         ? invoke("open_web", { url: where })
         : openUrl(where);
     asked.catch(() => setTrouble(t("linkRefused", { url: where })));
-  };
-
-  const saveReport = () => {
-    setTrouble(null);
-    setSaving(true);
-    invoke<string | null>("save_report")
-      .then((path) => {
-        if (path) setReport(path);
-      })
-      .catch(() => setTrouble(t("reportRefused")))
-      .finally(() => setSaving(false));
-  };
-
-  const openLog = () => {
-    setTrouble(null);
-    invoke("open_log").catch(() => setTrouble(t("logRefused")));
   };
 
   return (
@@ -487,7 +163,7 @@ export default function About({
         </button>
       </div>
 
-      <Newer
+      <Updates
         kept={kept}
         here={version}
         route={route}
@@ -496,35 +172,7 @@ export default function About({
         onWeb={() => go(releases())}
       />
 
-      <Card says={t("troubleTitle")} note={t("troubleWhat")}>
-        <Line
-          says={t("troubleRow")}
-          why={t("troubleNeverSent")}
-          more={
-            report && (
-              <div className="said-plain">
-                {t("reportSaved")}{" "}
-                <button
-                  type="button"
-                  className="welcome-link"
-                  onClick={() => {
-                    revealItemInDir(report).catch(() => setTrouble(t("reportShowRefused")));
-                  }}
-                >
-                  {t("reportShow")}
-                </button>
-              </div>
-            )
-          }
-        >
-          <button type="button" className="mild" {...whileBusy(saving, saveReport)}>
-            {saving ? t("busy") : t("troubleReport")}
-          </button>
-          <button type="button" className="mild" onClick={openLog}>
-            {t("troubleLog")}
-          </button>
-        </Line>
-      </Card>
+      <Report onTrouble={setTrouble} />
 
       <Band says={t("supportTitle")} />
       <div className="gives">

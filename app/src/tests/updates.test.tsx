@@ -17,7 +17,8 @@ import {
   updateBase,
 } from "../core";
 import { adopt } from "../locales";
-import About, { candidate } from "../ui/About";
+import About from "../ui/About";
+import { candidate } from "../ui/Updates";
 
 type Invoke = (what: string, args?: never) => Promise<unknown>;
 type Heard = (event: { payload: unknown }) => void;
