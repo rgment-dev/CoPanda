@@ -1,0 +1,210 @@
+use crate::look::{READABLE, contrast, mix, reads_light};
+use crate::palette::{Inks, Palette, legible};
+use serde::{Deserialize, Serialize};
+
+const PANEL_DARK: f32 = 0.62;
+const PANEL_LIGHT: f32 = 0.70;
+const FOOTER: f32 = 0.20;
+const CARD_DARK: f32 = 0.06;
+const CARD_LIGHT: f32 = 0.62;
+const HOVER_DARK: f32 = 0.10;
+const HOVER_LIGHT: f32 = 0.80;
+const OWN_CARD: f32 = 0.70;
+const MENU: f32 = 0.97;
+
+const MATERIAL_DARK: [u32; 2] = [0x1C1C1C, 0x4A4A4A];
+const MATERIAL_LIGHT: [u32; 2] = [0xC8C8C8, 0xFFFFFF];
+
+const VEIL: u32 = 0xFFFFFF;
+const STEPS: u8 = 20;
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Finish {
+    Glass,
+    #[default]
+    Solid,
+}
+
+impl Finish {
+    #[must_use]
+    pub const fn worn(self, system_can: bool, contrast: bool) -> Self {
+        match self {
+            Self::Glass if system_can && !contrast => Self::Glass,
+            _ => Self::Solid,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Coat {
+    pub rgb: u32,
+    pub alpha: f32,
+}
+
+impl Coat {
+    const fn solid(rgb: u32) -> Self {
+        Self { rgb, alpha: 1.0 }
+    }
+
+    #[must_use]
+    pub fn argb(self) -> u32 {
+        ((self.alpha * 255.0).round() as u32) << 24 | self.rgb
+    }
+
+    #[must_use]
+    pub fn over(self, ground: u32) -> u32 {
+        mix(self.rgb, ground, self.alpha)
+    }
+
+    fn denser(self, by: f32) -> Self {
+        Self {
+            alpha: self.alpha + (1.0 - self.alpha) * by,
+            ..self
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Coats {
+    pub panel: Coat,
+    pub footer: Coat,
+    pub card: Coat,
+    pub hover: Coat,
+    pub field: Coat,
+    pub menu: Coat,
+}
+
+impl Coats {
+    #[must_use]
+    pub const fn solid(worn: &Palette) -> Self {
+        Self {
+            panel: Coat::solid(worn.panel),
+            footer: Coat::solid(worn.footer),
+            card: Coat::solid(worn.card),
+            hover: Coat::solid(worn.hover),
+            field: Coat::solid(worn.card),
+            menu: Coat::solid(worn.menu),
+        }
+    }
+
+    fn glass(worn: &Palette, denser: f32) -> Self {
+        let coat = |rgb, alpha| Coat { rgb, alpha };
+        let panel = if reads_light(worn.panel) {
+            PANEL_LIGHT
+        } else {
+            PANEL_DARK
+        };
+        let (card, hover) = if worn.own_ground {
+            (
+                coat(worn.card, OWN_CARD).denser(denser),
+                coat(worn.hover, OWN_CARD).denser(denser),
+            )
+        } else if worn.light_ground {
+            (
+                coat(worn.card, CARD_LIGHT).denser(denser),
+                coat(worn.hover, HOVER_LIGHT).denser(denser),
+            )
+        } else {
+            (coat(VEIL, CARD_DARK), coat(VEIL, HOVER_DARK))
+        };
+        Self {
+            panel: coat(worn.panel, panel).denser(denser),
+            footer: coat(worn.footer, FOOTER),
+            card,
+            hover,
+            field: card,
+            menu: coat(worn.menu, MENU),
+        }
+    }
+
+    fn under_panel_inks(&self, worn: &Palette) -> Vec<u32> {
+        material(worn.panel)
+            .map(|end| self.panel.over(end))
+            .into_iter()
+            .flat_map(|panel| [panel, self.footer.over(panel)])
+            .collect()
+    }
+
+    fn under_card_inks(&self, worn: &Palette) -> Vec<u32> {
+        material(worn.panel)
+            .map(|end| self.panel.over(end))
+            .into_iter()
+            .flat_map(|panel| [self.card, self.hover, self.field].map(|coat| coat.over(panel)))
+            .chain(self.under_menu_inks())
+            .chain([worn.tile])
+            .collect()
+    }
+
+    fn under_menu_inks(&self) -> [u32; 2] {
+        [0x000000, 0xFFFFFF].map(|under| self.menu.over(under))
+    }
+}
+
+#[must_use]
+pub fn material(panel: u32) -> [u32; 2] {
+    if reads_light(panel) {
+        MATERIAL_LIGHT
+    } else {
+        MATERIAL_DARK
+    }
+}
+
+#[must_use]
+pub fn coated(worn: &Palette, finish: Finish) -> (Palette, Coats) {
+    if finish == Finish::Solid {
+        return (*worn, Coats::solid(worn));
+    }
+    (0..STEPS)
+        .find_map(|step| {
+            let coats = Coats::glass(worn, f32::from(step) / f32::from(STEPS));
+            Some((relit(worn, &coats)?, coats))
+        })
+        .unwrap_or_else(|| (*worn, Coats::solid(worn)))
+}
+
+fn relit(worn: &Palette, coats: &Coats) -> Option<Palette> {
+    let on_panel = coats.under_panel_inks(worn);
+    let on_card = coats.under_card_inks(worn);
+    let was_card = [worn.card, worn.tile, worn.hover, worn.menu];
+    Some(Palette {
+        on_panel: inks(&worn.on_panel, &[worn.panel, worn.footer], &on_panel)?,
+        on_card: inks(&worn.on_card, &was_card, &on_card)?,
+        placeholder: lifted(worn.placeholder, &was_card, &on_card)?,
+        menu_accent: lifted(worn.menu_accent, &[worn.menu], &coats.under_menu_inks())?,
+        grip: lifted(worn.grip, &[worn.panel], &on_panel)?,
+        ..*worn
+    })
+}
+
+fn inks(kept: &Inks, was: &[u32], grounds: &[u32]) -> Option<Inks> {
+    let read = |ink: u32| lifted(ink, was, grounds);
+    let mut hues = kept.hues;
+    for hue in &mut hues {
+        *hue = read(*hue)?;
+    }
+    Some(Inks {
+        body: read(kept.body)?,
+        muted: read(kept.muted)?,
+        accent: read(kept.accent)?,
+        danger: read(kept.danger)?,
+        hues,
+    })
+}
+
+fn lifted(ink: u32, was: &[u32], grounds: &[u32]) -> Option<u32> {
+    let least = weakest(ink, was).min(READABLE);
+    let said = legible(ink, grounds, least);
+    (weakest(said, grounds) >= least).then_some(said)
+}
+
+fn weakest(ink: u32, grounds: &[u32]) -> f64 {
+    grounds
+        .iter()
+        .map(|ground| contrast(ink, *ground))
+        .fold(f64::INFINITY, f64::min)
+}
+
+#[cfg(test)]
+#[path = "finish_test.rs"]
+mod tests;
