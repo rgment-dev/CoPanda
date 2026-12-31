@@ -8,7 +8,7 @@ There are no *Save* or *Cancel* buttons: every change applies and is saved on th
 
 Whatever deletes items from the history asks first: a bar at the foot of the window says how many there are and how much space they take, and nothing goes until you confirm. **Cancel**, `Esc` or moving to another section leaves everything as it was.
 
-Settings has seven sections.
+Settings has nine sections.
 
 ## General
 
@@ -21,7 +21,7 @@ Settings has seven sections.
 **Panel**
 
 - **Open the panel at**: *The newest*, or *Where I left it*, the item you had chosen when you closed it.
-- **Paste with**: *Single click* or *Double click*. With a single click, `Shift + click` pastes as plain text and the right arrow opens the card.
+- **Paste with**: two buttons, *Double click* and *Single click* (the default). With a single click, `Shift + click` pastes as plain text and the right arrow opens the card.
 - **Format when the type is unclear**: *Plain text (.txt)*, *Markdown (.md)* or *Word (.docx)*. It applies when you paste a text as a file and CoPanda can't tell what it is.
 - **Hide when you click elsewhere**: the panel goes away on its own as soon as you click another window.
 
@@ -29,9 +29,14 @@ Settings has seven sections.
 
 The **preview** is always in view, beside the controls, and changes as you adjust.
 
+**Finish**
+
+- **Glass**, the one you start with, lets you see what is behind the panel. **Solid** is more solid and faster.
+- With **High contrast** on, with the system's transparency off or on a computer that doesn't support it, the panel looks Solid. Your choice is kept.
+
 **Theme**
 
-- **Theme**: *Violet*, the default, or *Slate*. It changes the colours of the panel and of these settings; the accent and the colours you choose go on top.
+- **Theme**: *Slate*, the default, or *Violet*. It changes the colours of the panel and of these settings; the accent and the colours you choose go on top.
 - **Mode**: *System*, *Light* or *Dark*.
 - **Accent colour**: marks the chosen card and what a search finds. Indigo, Blue, Teal, Green, Amber or Rose.
 - **High contrast**: stronger text and stronger card edges.
@@ -47,13 +52,13 @@ The **preview** is always in view, beside the controls, and changes as you adjus
 
 - **Panel size**: Normal, Large, or Tall, which takes the full height of the screen.
 - **Density**: how many lines a closed card shows. Compact, Normal or Roomy; *List* shows one row per item.
-- **Image preview quality**: how sharp the pictures on the cards look. Higher takes more memory and disk.
+- **Image preview quality**: *Low*, *Medium* or *High*; how sharp the pictures on the cards look. Higher takes more memory and disk.
 
 **Bubble**
 
-- **Full-text bubble**: shows the whole long text of the chosen card, beside the panel. You can change its colour, shape and size. The *Panel* colour, the default, follows the theme and the colours you choose.
+- **Full-text bubble**: shows the whole long text of the chosen card, beside the panel. It is on by default on Windows and off on a Mac. When it is on you can change its colour, its shape (*Straight*, *Rounded* or, on Windows only, *With a tail*) and its size. The *Panel* colour, the default, follows the theme and the colours you choose.
 
-**Reset the appearance** puts the Violet theme, size, fonts, colours, density and panel size back the way they came.
+**Reset the appearance** puts the Glass finish, the Slate theme, the accent, text size, fonts, colours, density and panel size back the way they came, and turns high contrast off. The mode, the preview quality and the bubble stay as they are.
 
 ## Keyboard shortcuts
 
@@ -72,9 +77,9 @@ If you pick a combination another CoPanda shortcut already uses, it isn't accept
 
 ## Filters
 
-Choose which kinds and which of your tags show up as filters above the panel's list. *How it will look* shows the result.
+Choose which kinds and which of your tags show up as filters above the panel's list. *How it will look* shows the result; below it are the kinds and **Your tags**.
 
-- **The eye** hides a filter or shows it again. Hiding it deletes nothing: CoPanda always saves every kind and keeps counting them.
+- **Each filter has a switch** to hide it or show it again. Hiding it deletes nothing: CoPanda always saves every kind and keeps counting them.
 - **Order**: *By use* or *By hand*, dragging them or with the arrows. *Reset* brings back the usual order and filters.
 - **Your tags**: *+ New* creates one before you put it on anything. A tag no item has can be removed.
 - **The pencil** opens a tag's rule, so it is added on its own. Each tag has one:
@@ -117,34 +122,41 @@ A rule for one app, for all its kinds or just one, which wins over the one for t
 
 ## Backup
 
-**Data folder**
-
-- Where your history lives. **Open folder** opens it and **Move…** takes the history, pictures and settings to an empty folder. If you moved it, **Back to the usual one** brings them home.
-
 **Export and import**
 
-- **Export…**: writes a `.cpbackup` file with your whole history: text, images and what you pinned. **Protect with a password** encrypts it.
+- **Export…**: writes a `.cpbackup` file with your whole history: text, images and what you pinned. **Protect with a password** encrypts it; the password needs at least 12 characters and cannot be recovered if you forget it.
 - **Choose a file…**: imports a `.cpbackup` and **adds** what it holds to what you already have. Nothing is duplicated. If **Keep** is set to anything but *Forever*, it asks first: what is already past that time and has no pin will be deleted. The file is not touched.
 - **CopyPaste 2 data**: only shown while there is some on this computer. **Bring the history over** imports it and **Delete its data…** removes it when you no longer want it.
+
+**Data folder**
+
+- Where your history lives. **Open folder** opens it and **Move…** takes the history, pictures and settings to an empty folder; if the one you pick already holds a CoPanda history, it is used as it is. If you moved it, **Back to the usual one** brings them home.
 
 All of this is explained in [[Backup and migration|Backup-and-Migration]].
 
 ## Updates
 
-- The version you have and whether a newer one exists: **Check now** and **Update**, with the progress of the download. The Store updates the Microsoft Store copy.
+- The version you have and whether a newer one exists: **Check now** and **Update**, with the progress of the download. The Store updates the Microsoft Store copy. When there is a newer version, the sidebar also shows a button that brings you here.
 - **Update automatically**: the new version installs when CoPanda starts, never while you use it.
 - **Get release candidates**: **Update** also offers the test versions, which come before a version is finished. It starts on when the copy you have is a test version. Turning it off keeps the one you have until the next stable version replaces it. Not on the Microsoft Store copy.
 
 ## Advanced
 
-- **If something goes wrong**: **Save a report…** and **Open the log**. See [[Troubleshooting|Troubleshooting#putting-together-a-report]].
-- **Check for new versions**: once a day, on by default. Turned off, CoPanda asks nothing in the background and downloads nothing ahead, so **Update automatically** has nothing to install; **Check now** still works. Not on the Microsoft Store copy.
+**If something goes wrong**
+
+- **Save a report…** and **Open the log**. The report is not sent anywhere. See [[Troubleshooting|Troubleshooting#putting-together-a-report]].
+
+**Network** (not on the Microsoft Store copy)
+
+- **Check for new versions**: once a day, on by default. Turned off, CoPanda asks nothing in the background and downloads nothing ahead, so **Update automatically** has nothing to install; **Check now** still works.
 - **Your own update source**: an advanced option, behind **Set up**. An https address that serves CoPanda's signed feed, asked before ours; what it says is believed only with our signature. Leave it empty to use ours. See [[Privacy|Privacy#the-only-network-request]].
 
 ## About
 
-- **Support**: give it a star, rate it on the Store, sponsor the project or buy me a coffee.
-- **Show the welcome**, and links to the repository, the privacy policy, the third-party notices and the licence texts.
+- The version you have and the **Show the welcome** button.
+- **Support**: give it a star, rate it on the Store (on the Microsoft Store copy), sponsor the project or buy me a coffee.
+- **By the same author**: Tisty and TaBear.
+- Links to the repository, AlternativeTo, the privacy policy, the third-party notices and the licence texts.
 
 ## Where settings are stored
 
