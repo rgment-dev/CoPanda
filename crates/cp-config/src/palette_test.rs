@@ -927,12 +927,17 @@ fn some_colours_of_ones_own_from_the_former_version_leave_the_rest_violet_and_le
             let said = shown(&config, light);
             let (panel, card, menu, accent) = violet;
             let wanted = match token {
-                "card" => (panel, said.card, said.card, accent),
-                "background" => (said.panel, said.card, said.card, accent),
+                "card" if light => (panel, said.card, said.card, accent),
+                "card" | "background" => (said.panel, said.card, said.card, accent),
                 "accent" => (panel, card, menu, one),
                 _ => violet,
             };
             assert_eq!(grounds_of(&said), wanted, "{what}");
+            if token == "card" {
+                assert_eq!(reads_light(said.panel), light, "{what}");
+                let apart = contrast(said.panel, said.card);
+                assert!(apart >= TOLD, "{what}: {:06X} {apart:.2}", said.panel);
+            }
             let stays = match token {
                 "border" => said.card_edge,
                 "highlight" => said.selected,

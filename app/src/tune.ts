@@ -3,6 +3,7 @@ import { contrast, hexOf, type Mode, rgbOf, type Tokens } from "./tokens";
 export const TOLD = 1.06;
 const EDGED = 1.2;
 const RICHER = 1.5;
+const MUTED = 0.6;
 
 type Place = { levels: [number, number]; chroma: number };
 
@@ -111,7 +112,8 @@ function asFarAs(
 ): string {
   const { level, a, b } = lab(from);
   const had = Math.sqrt(a * a + b * b);
-  const keeps = had * richer > chroma ? Math.max(chroma, had) / had : richer;
+  const most = Math.max(chroma, had * Math.min(richer, 1));
+  const keeps = had * richer > most ? most / had : richer;
   const apart = contrast(one, other);
   const up = lab(other).level > lab(one).level;
   for (const way of [up, !up]) {
@@ -123,6 +125,18 @@ function asFarAs(
     }
   }
   return from;
+}
+
+function behind(card: string, [usualCard, usualPanel]: [string, string], chroma: number): string {
+  const panel = movedTo(card, lab(usualPanel).level, chroma, MUTED);
+  const apart = contrast(usualCard, usualPanel);
+  if (contrast(panel, card) >= apart) return panel;
+  return asFarAs(card, [usualCard, usualPanel], MUTED, chroma);
+}
+
+function ahead(card: string, panel: string, usual: [string, string], chroma: number): string {
+  const lit = asFarAs(card, usual, RICHER, chroma);
+  return contrast(lit, panel) < TOLD ? asFarAs(panel, usual, RICHER, chroma) : lit;
 }
 
 export type Tuned = { own: Tokens; moved: boolean; edged: boolean };
@@ -139,10 +153,17 @@ export function tuned(
   if (own.card) said.card = placed(range, own.card, range.card, said.background);
   else if (said.background)
     said.card = asFarAs(said.background, [usual.background, usual.card], 1, range.card.chroma);
+  if (mode === "dark" && said.card && !own.background)
+    said.background = behind(said.card, [usual.card, usual.background], range.panel.chroma);
   const beside = said.card ?? usual.card;
   if (own.highlight) said.highlight = placed(range, own.highlight, range.lit, beside);
   else if (said.card && !own.accent)
-    said.highlight = asFarAs(beside, [usual.card, usual.selected], RICHER, range.lit.chroma);
+    said.highlight = ahead(
+      beside,
+      said.background ?? usual.background,
+      [usual.card, usual.selected],
+      range.lit.chroma,
+    );
   const moved = (["background", "card", "highlight"] as const).some(
     (token) => own[token] !== undefined && own[token] !== said[token],
   );

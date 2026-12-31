@@ -4,6 +4,7 @@ use crate::palette::Ground;
 pub(crate) const TOLD: f64 = 1.06;
 const EDGED: f64 = 1.2;
 const RICHER: f64 = 1.5;
+const MUTED: f64 = 0.6;
 
 #[derive(Clone, Copy)]
 struct Place {
@@ -175,8 +176,9 @@ impl Mode {
 fn as_far_as(from: u32, [one, other]: [u32; 2], richer: f64, chroma: f64) -> u32 {
     let Lab { level, a, b } = lab(from);
     let had = (a * a + b * b).sqrt();
-    let keeps = if had * richer > chroma {
-        chroma.max(had) / had
+    let most = chroma.max(had * richer.min(1.0));
+    let keeps = if had * richer > most {
+        most / had
     } else {
         richer
     };
@@ -202,6 +204,24 @@ fn as_far_as(from: u32, [one, other]: [u32; 2], richer: f64, chroma: f64) -> u32
     from
 }
 
+fn behind(card: u32, [usual_card, usual_panel]: [u32; 2], chroma: f64) -> u32 {
+    let panel = moved(card, lab(usual_panel).level, chroma, MUTED);
+    if contrast(panel, card) >= contrast(usual_card, usual_panel) {
+        panel
+    } else {
+        as_far_as(card, [usual_card, usual_panel], MUTED, chroma)
+    }
+}
+
+fn ahead(card: u32, panel: u32, usual: [u32; 2], chroma: f64) -> u32 {
+    let lit = as_far_as(card, usual, RICHER, chroma);
+    if contrast(lit, panel) < TOLD {
+        as_far_as(panel, usual, RICHER, chroma)
+    } else {
+        lit
+    }
+}
+
 pub(crate) struct Tuned {
     pub tokens: Tokens,
     pub moved: bool,
@@ -223,20 +243,28 @@ pub(crate) fn tuned(own: Tokens, light: bool, usual: &Ground) -> Tuned {
         )),
         (None, None) => None,
     };
+    let background = match (background, card) {
+        (None, Some(card)) if !light => Some(behind(
+            card,
+            [usual.card, usual.background],
+            mode.panel.chroma,
+        )),
+        _ => background,
+    };
     let beside = card.unwrap_or(usual.card);
     let highlight = match own.highlight {
         Some(one) => Some(mode.placed(one, mode.lit, Some(beside))),
-        None if own.accent.is_none() => card.map(|_| {
-            as_far_as(
-                beside,
+        None if own.accent.is_none() => card.map(|card| {
+            ahead(
+                card,
+                background.unwrap_or(usual.background),
                 [usual.card, usual.selected],
-                RICHER,
                 mode.lit.chroma,
             )
         }),
         None => None,
     };
-    let moved = background != own.background
+    let moved = own.background.is_some_and(|one| background != Some(one))
         || own.card.is_some_and(|one| card != Some(one))
         || own.highlight.is_some_and(|one| highlight != Some(one));
     let text = own.text.map(|one| {

@@ -229,3 +229,45 @@ fn a_card_alone_gives_its_hue_to_the_chosen_one() {
     assert_eq!(lit(0x405060, true), Some(0xC9D9EB));
     assert_eq!(lit(0x405060, false), Some(0x435C74));
 }
+
+#[test]
+fn in_the_dark_a_card_alone_gives_a_muted_hue_to_the_panel() {
+    let panel = |one, light| tuned(card(one), light, &usual(light)).tokens.background;
+    assert_eq!(panel(0xFFE3D0, false), Some(0x21160E));
+    assert_eq!(panel(0xD8F0DC, false), Some(0x111C13));
+    assert_eq!(panel(0x405060, false), Some(0x121A22));
+    assert_eq!(panel(0xFFE3D0, true), None);
+    let both = Tokens {
+        background: Some(0x101018),
+        ..card(0xFFE3D0)
+    };
+    let said = tuned(both, false, &usual(false)).tokens;
+    assert_eq!(said.background, Some(0x101018), "what is chosen wins");
+}
+
+#[test]
+fn what_is_made_from_a_card_alone_is_told_from_the_rest() {
+    for tone in Tone::ALL {
+        for light in [true, false] {
+            let usual = ground(tone, light);
+            for one in EXTREMES {
+                let said = tuned(card(one), light, &usual);
+                let card = said.tokens.card.expect("a card");
+                let lit = said.tokens.highlight.expect("a chosen one");
+                let panel = said.tokens.background.unwrap_or(usual.background);
+                let what = format!("{tone:?} light={light} {one:06X}");
+                assert_eq!(said.moved, card != one, "{what}");
+                assert_eq!(reads_light(panel), light, "{what}");
+                assert!(
+                    contrast(lit, panel) >= TOLD,
+                    "{what}: {lit:06X} {panel:06X}"
+                );
+                assert!(contrast(lit, card) >= TOLD, "{what}: {lit:06X} {card:06X}");
+                if !light {
+                    let apart = contrast(usual.background, usual.card);
+                    assert!(contrast(panel, card) >= apart, "{what}: {panel:06X}");
+                }
+            }
+        }
+    }
+}

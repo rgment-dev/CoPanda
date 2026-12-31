@@ -904,7 +904,7 @@ describe("the colours of the panel", () => {
     expect(style["--dark-card"]).toBe("#405060");
     expect(style["--dark-text"]).toBe("#EEEEEE");
     expect(style["--light-card"]).toBe("#CEDAE6");
-    expect(style["--dark-background"]).toBeUndefined();
+    expect(style["--dark-background"]).toBe("#121A22");
     expect(style["--light-border"]).toBe(mix("#D8E4F0", "#1E1C33", 0.8));
     expect(contrast("#1E1C33", "#D8E4F0")).toBeGreaterThanOrEqual(4.5);
     expect(style["--dark-lit-text"]).toBe("#EEEEEE");
