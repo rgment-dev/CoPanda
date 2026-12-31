@@ -172,6 +172,14 @@ export function Bin() {
   );
 }
 
+export function Check() {
+  return (
+    <Stroke>
+      <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </Stroke>
+  );
+}
+
 export function Newer() {
   return (
     <Stroke>

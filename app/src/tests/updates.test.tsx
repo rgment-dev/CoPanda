@@ -232,6 +232,35 @@ describe("updates", () => {
     });
   });
 
+  describe("the circle beside the state", () => {
+    const circle = (container: HTMLElement) => container.querySelector(".orb");
+    const shown = () =>
+      render(<Updates kept={{} as Kept} change={nothing} onAdvanced={() => {}} />).container;
+
+    it.each([
+      ["good", "nothing newer was found", looked({})],
+      ["fresh", "a version waits", looked({ ready: take })],
+      ["unknown", "nobody has looked", looked({ looked: false })],
+      ["unknown", "the Store does not sell this copy", looked({ route: "store", notSold: true })],
+    ])("is %s when %s", async (mood, _, seen) => {
+      await given(seen);
+      const container = shown();
+      await waitFor(() => expect(circle(container)).toHaveClass(mood));
+      await screen.findByText(/^Versión/);
+      expect(circle(container)).toHaveClass(mood);
+    });
+
+    it("is bad when the look failed", async () => {
+      const { invoke } = await import("@tauri-apps/api/core");
+      await given(looked({}));
+      const answers = vi.mocked(invoke).getMockImplementation() as Invoke;
+      vi.mocked(invoke).mockImplementation(((what: string, args?: never) =>
+        what === "update_ready" ? Promise.reject("offline") : answers(what, args)) as never);
+      const container = shown();
+      await waitFor(() => expect(circle(container)).toHaveClass("bad"));
+    });
+  });
+
   describe("the switch in Updates", () => {
     it("shows the state kept and flips it", async () => {
       const who = userEvent.setup();

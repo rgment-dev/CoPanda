@@ -1342,12 +1342,12 @@ button[aria-disabled="true"] {
 .brow {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin: 6px 0 4px;
+  gap: 18px;
+  padding: 20px;
 }
 
 .brow .mark {
-  width: 40px;
+  width: 60px;
   height: auto;
   flex: none;
 }
@@ -1357,10 +1357,6 @@ button[aria-disabled="true"] {
   min-width: 0;
 }
 
-.brow h1 {
-  margin: 0;
-}
-
 .brow p {
   margin: 0;
   font-size: var(--fs-meta);
@@ -1368,9 +1364,62 @@ button[aria-disabled="true"] {
   color: var(--muted);
 }
 
-.badges span + span::before {
-  content: "·";
-  margin: 0 5px;
+.brow .name {
+  font-family: var(--display);
+  font-size: var(--fs-title);
+  font-weight: var(--fw-title);
+  line-height: var(--lh-title);
+  color: var(--ink);
+}
+
+.card + .card {
+  margin-top: 12px;
+}
+
+.line.hero {
+  gap: 10px 16px;
+  padding: 18px;
+}
+
+.line.hero .what > b {
+  font-size: var(--fs-figure);
+  font-weight: var(--fw-title);
+}
+
+.orb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--tile);
+  color: var(--muted);
+}
+
+.orb.good {
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.orb.fresh {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.orb.bad {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.orb svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .line.newer {
@@ -1436,6 +1485,7 @@ button[aria-disabled="true"] {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-height: 52px;
   text-align: left;
   border: 1px solid transparent;
   border-radius: var(--r-card);
@@ -1510,10 +1560,6 @@ button[aria-disabled="true"] {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
-  margin-top: 8px;
-}
-
-.about-end {
   margin-top: 16px;
 }
 

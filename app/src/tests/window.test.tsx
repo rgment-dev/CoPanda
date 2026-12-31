@@ -747,7 +747,7 @@ describe("the window", () => {
       render(<App />);
       await who.click(screen.getByRole("button", { name: "Actualizaciones" }));
       expect(await screen.findByText(/Se mira una vez al día/)).toBeDefined();
-      expect(screen.queryByText("Estás en la última versión")).toBeNull();
+      expect(screen.queryByText("CoPanda está al día")).toBeNull();
       expect(document.querySelector(".newer")).toBeNull();
       expect(screen.queryByText("Recibir versiones de prueba")).toBeNull();
     } finally {
@@ -792,7 +792,7 @@ describe("the window", () => {
       render(<App />);
       await userEvent.click(screen.getByRole("button", { name: "Actualizaciones" }));
       expect(await screen.findByText("La Microsoft Store se encarga")).toBeDefined();
-      expect(screen.queryByText("Estás en la última versión")).toBeNull();
+      expect(screen.queryByText("CoPanda está al día")).toBeNull();
       expect(document.querySelector(".newer")).toBeNull();
       expect(screen.getByRole("button", { name: "Buscar ahora" })).toBeDefined();
     } finally {
@@ -804,7 +804,7 @@ describe("the window", () => {
     const who = userEvent.setup();
     render(<App />);
     await who.click(screen.getByRole("button", { name: "Actualizaciones" }));
-    expect(await screen.findByText("Estás en la última versión")).toBeDefined();
+    expect(await screen.findByText("CoPanda está al día")).toBeDefined();
     expect(document.querySelector(".newer")).toBeNull();
   });
 
@@ -873,7 +873,7 @@ describe("the window", () => {
       render(<App />);
       await userEvent.click(screen.getByRole("button", { name: "Actualizaciones" }));
       expect(await screen.findByText(/Revisa tu conexión/)).toBeDefined();
-      expect(screen.queryByText("Estás en la última versión")).toBeNull();
+      expect(screen.queryByText("CoPanda está al día")).toBeNull();
       expect(document.querySelector(".newer")).toBeNull();
     } finally {
       vi.mocked(invoke).mockImplementation(real as never);
@@ -884,7 +884,7 @@ describe("the window", () => {
     const who = userEvent.setup();
     render(<App />);
     await who.click(screen.getByRole("button", { name: "Acerca de" }));
-    expect(await screen.findByText("3.0.0")).toBeDefined();
+    expect(await screen.findByText("Versión 3.0.0")).toBeDefined();
   });
 
   it("a link that cannot be opened is said, not swallowed", async () => {
@@ -963,7 +963,7 @@ describe("the window", () => {
     await who.click(screen.getByRole("button", { name: "Appearance" }));
     expect(screen.getByRole("radiogroup", { name: "Theme" })).toBeDefined();
     await who.click(screen.getByRole("button", { name: "About" }));
-    expect(screen.getByText("All local")).toBeDefined();
+    expect(screen.getByText(/^Your history stays on this computer/)).toBeDefined();
     expect(invoke).toHaveBeenCalledWith("relabel", { locale: "en" });
   });
 
@@ -981,8 +981,8 @@ describe("the window", () => {
     render(<App />);
     await who.click(screen.getByRole("button", { name: "Acerca de" }));
     expect(screen.getByText(/sin anuncios/i)).toBeDefined();
-    expect(screen.getByText("Todo local")).toBeDefined();
-    expect(screen.getByText("Sin nube")).toBeDefined();
+    expect(screen.getByText(/^Un gestor de portapapeles/)).toBeDefined();
+    expect(screen.getByText(/^Tu historial se queda en este equipo/)).toBeDefined();
   });
 });
 
