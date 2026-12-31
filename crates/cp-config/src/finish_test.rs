@@ -92,7 +92,7 @@ fn both_themes_let_the_material_through_and_still_read_at_either_end_of_it() {
         let asked = if worn.light_ground {
             PANEL_LIGHT
         } else {
-            PANEL_DARK
+            PANEL_STEEP
         };
         assert!(coats.panel.alpha <= asked, "{:?}", coats.panel);
         reads_over_the_material(&worn);
@@ -212,6 +212,17 @@ fn a_dark_theme_is_seen_in_its_own_color_over_the_gray_of_the_material() {
             assert!(blue > red && blue > green, "{tone:?} {seen:06X}");
             assert_eq!(red > green, violet, "{tone:?} {seen:06X}");
         }
+    }
+}
+
+#[test]
+fn a_dark_theme_stays_blue_over_a_warm_page() {
+    const ORANGE_THROUGH_THE_MATERIAL: u32 = 0x975C19;
+    for tone in [Tone::Violet, Tone::Slate] {
+        let worn = worn_in(tone, false, Tokens::default());
+        let (_, coats) = coated(&worn, Finish::Glass);
+        let [_, red, _, blue] = coats.panel.over(ORANGE_THROUGH_THE_MATERIAL).to_be_bytes();
+        assert!(blue >= red + 10, "{tone:?} {red} {blue}");
     }
 }
 

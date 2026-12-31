@@ -141,7 +141,7 @@ pub const SLATE_DARK: Ground = Ground {
     grip: 0x6F7386,
     muted: 0xA3A8B8,
     steep: Some(Steep {
-        panel: 0x151C2E,
+        panel: 0x151E34,
         veil: 0x82A0EB,
     }),
 };
