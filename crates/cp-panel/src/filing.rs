@@ -6,7 +6,9 @@ use std::ffi::OsString;
 use std::fs::File;
 use std::io::{self, Seek, Write};
 use std::path::{Path, PathBuf};
-use std::time::SystemTime;
+use std::time::{Duration, SystemTime};
+
+const READ_IN_FULL: Duration = Duration::from_secs(8);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Loose {
@@ -217,6 +219,13 @@ pub enum Kept {
 }
 
 impl Kept {
+    pub fn stays(&self) -> Duration {
+        match self {
+            Self::Damaged(Some(_)) => READ_IN_FULL,
+            _ => crate::showing::NOTICE_STAYS,
+        }
+    }
+
     pub fn complaint(&self) -> Option<String> {
         match self {
             Self::Saved | Self::Cancelled => None,
@@ -230,7 +239,7 @@ impl Kept {
     }
 }
 
-// the notice is one short line, so it says the last two folders and the log the whole path
+// the notice is one short line, so it says only the last two folders
 fn in_short(folder: &Path) -> String {
     let above = folder.parent().and_then(Path::parent);
     above
@@ -238,6 +247,15 @@ fn in_short(folder: &Path) -> String {
         .unwrap_or(folder)
         .display()
         .to_string()
+}
+
+// the copy keeps the person's own file name, and the log may end in a report
+fn damage_noted(why: &io::Error, copy: Option<&Path>) -> String {
+    let left = copy.and_then(Path::parent).map_or_else(
+        || "no copy of it is left".to_owned(),
+        |folder| format!("its copy is in {}", folder.display()),
+    );
+    format!("a file could not be saved, and the one it replaced was damaged; {left}: {why}")
 }
 
 pub fn kept_by(loose: &Loose, said: Answer) -> Kept {
@@ -256,13 +274,7 @@ pub fn kept_by(loose: &Loose, said: Answer) -> Kept {
             Kept::Failed
         }
         Err(Unsaved::Damaged(why, copy)) => {
-            let left = copy.as_ref().map_or_else(
-                || "no copy of it is left".to_owned(),
-                |copy| format!("its copy is {}", copy.display()),
-            );
-            crate::note::note(&format!(
-                "a file could not be saved, and the one it replaced was damaged; {left}: {why}"
-            ));
+            crate::note::note(&damage_noted(&why, copy.as_deref()));
             Kept::Damaged(copy)
         }
     }
@@ -284,6 +296,9 @@ pub fn ask(loose: Loose, finished: impl FnOnce(Kept) + 'static) {
     let title = crate::say::say(panel::SAVE_TITLE);
     crate::here::ask_where(&name, title, move |said| {
         let kept = kept_by(&loose, said);
+        if let Kept::Damaged(Some(copy)) = &kept {
+            crate::here::reveal(copy);
+        }
         let _ = slint::invoke_from_event_loop(move || settled(kept));
     });
 }

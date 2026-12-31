@@ -6,6 +6,7 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 pub const NEXT_FRAME: Duration = Duration::from_millis(16);
+pub const NOTICE_STAYS: Duration = Duration::from_millis(2_200);
 const OUT: Duration = if cfg!(target_os = "macos") {
     Duration::ZERO
 } else {

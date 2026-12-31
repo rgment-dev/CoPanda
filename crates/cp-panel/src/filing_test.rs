@@ -403,6 +403,15 @@ fn a_rescued_copy_outlives_the_sweep_of_our_own_copies() {
 }
 
 #[test]
+fn the_log_says_the_folder_of_a_rescued_copy_and_never_its_name() {
+    let folder = Path::new("CopyPaste").join("rescued");
+    let why = std::io::ErrorKind::StorageFull.into();
+    let noted = damage_noted(&why, Some(&folder.join("a private name.txt")));
+    assert!(noted.contains(&folder.display().to_string()), "{noted}");
+    assert!(!noted.contains("private"), "{noted}");
+}
+
+#[test]
 fn the_notice_of_a_damaged_file_says_the_folder_its_copy_is_in() {
     let copy = Path::new("a").join("long").join("way").join("CopyPaste");
     let short = Path::new("CopyPaste").join("rescued");

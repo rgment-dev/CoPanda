@@ -16,8 +16,8 @@ pub use platform::{
     file_item, files_in, forward, front, front_now, ground, hand_back, holds_front, host, in_front,
     is_screen_capture, keep_awake, kept_at, keys_with_another_of_ours, kind_of_files,
     left_in_the_cloud, marked_late_since, media_of, narrowed, ocr_available, on_foreground,
-    open_link, open_path, ours_up_front, pointer, read_stuck, rebuilds_whole, screen_of, sequence,
-    still_open, system_is_light, system_wants_contrast, system_wears_glass, takes_files,
+    open_link, open_path, ours_up_front, pointer, read_stuck, rebuilds_whole, reveal, screen_of,
+    sequence, still_open, system_is_light, system_wants_contrast, system_wears_glass, takes_files,
     tell_the_stuck_read, text_in, thumb_of_file, tie, to_clipboard, towards, unreadable,
     utc_offset_at, watch_start, worn_sequence,
 };
@@ -274,6 +274,10 @@ mod platform {
 
     pub fn open_link(url: &str) -> bool {
         cp_win_sys::files::open_link(url)
+    }
+
+    pub fn reveal(path: &Path) -> bool {
+        cp_win_sys::files::reveal(path)
     }
 
     pub fn content_of<'a>(item: &'a Item, ocr: Option<&'a str>) -> Content<'a> {
@@ -766,6 +770,10 @@ mod platform {
 
     pub fn open_link(url: &str) -> bool {
         cp_mac_sys::files::open_link(url)
+    }
+
+    pub fn reveal(path: &Path) -> bool {
+        cp_mac_sys::files::reveal(path)
     }
 
     pub fn content_of<'a>(item: &'a Item, ocr: Option<&'a str>) -> Content<'a> {

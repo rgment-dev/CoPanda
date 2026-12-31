@@ -100,7 +100,7 @@ pub(super) fn saved(ui: &Panel, state: &Rc<RefCell<State>>, id: i64, ahead: isiz
         return give_back(ui, state, ahead);
     };
     if back_in_sight(ui, state, ahead) {
-        complain(ui, &said);
+        complain_for(ui, &said, kept.stays());
     }
 }
 

@@ -39,6 +39,17 @@ fn a_file_that_could_not_be_saved_brings_the_panel_back_with_the_complaint() {
 }
 
 #[test]
+fn the_panel_says_where_a_rescued_copy_is_for_long_enough_to_read_it() {
+    let (bench, id) = put_away();
+    let copy = std::path::Path::new("rescued").join("nota.txt");
+    answered(&bench, id, Kept::Damaged(Some(copy)));
+    tick(7_000);
+    assert!(bench.panel.get_complaining());
+    tick(1_500);
+    assert!(!bench.panel.get_complaining());
+}
+
+#[test]
 fn a_save_that_was_cancelled_stays_quiet_and_counts_no_use() {
     let (bench, id) = put_away();
     answered(&bench, id, Kept::Cancelled);

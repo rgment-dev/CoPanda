@@ -1289,10 +1289,14 @@ pub fn busy() -> &'static str {
     crate::say::say(panel::BUSY)
 }
 fn complain(ui: &Panel, said: &str) {
+    complain_for(ui, said, crate::showing::NOTICE_STAYS);
+}
+
+fn complain_for(ui: &Panel, said: &str, stays: Duration) {
     ui.set_count_text(said.into());
     ui.set_complaining(true);
     let weak = ui.as_weak();
-    slint::Timer::single_shot(Duration::from_millis(2_200), move || {
+    slint::Timer::single_shot(stays, move || {
         if let Some(ui) = weak.upgrade() {
             ui.set_complaining(false);
             ui.invoke_reopened();
