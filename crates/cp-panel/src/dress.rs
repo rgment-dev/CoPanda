@@ -65,6 +65,7 @@ fn lay(theme: &crate::Theme<'_>, worn: &Palette, coats: &Coats) {
     theme.set_grip(opaque(worn.grip));
     theme.set_placeholder(opaque(worn.placeholder));
     theme.set_menu(through(coats.menu));
+    theme.set_sheen(through(coats.sheen));
     theme.set_menu_edge(opaque(worn.menu_edge));
     theme.set_menu_accent(opaque(worn.menu_accent));
     theme.set_lit_edge(opaque(worn.lit_edge));

@@ -1,5 +1,5 @@
 use crate::look::{READABLE, contrast, mix, reads_light};
-use crate::palette::{Inks, Palette, legible};
+use crate::palette::{Inks, Palette, Steep, legible};
 use serde::{Deserialize, Serialize};
 
 const PANEL_DARK: f32 = 0.80;
@@ -9,6 +9,11 @@ const CARD_DARK: f32 = 0.055;
 const CARD_LIGHT: f32 = 0.58;
 const HOVER_DARK: f32 = 0.10;
 const HOVER_LIGHT: f32 = 0.80;
+const CARD_STEEP: f32 = 0.10;
+const HOVER_STEEP: f32 = 0.17;
+const EDGE_STEEP: f32 = 0.16;
+const FIELD_EDGE_STEEP: f32 = 0.24;
+const SHEEN: f32 = 0.07;
 const CHOSEN_DARK: f32 = 0.20;
 const CHOSEN_LIGHT: f32 = 0.13;
 const CHOSEN_VEIL: f32 = 0.72;
@@ -89,6 +94,7 @@ pub struct Coats {
     pub selected_solid: u32,
     pub field: Coat,
     pub menu: Coat,
+    pub sheen: Coat,
 }
 
 impl Coats {
@@ -103,6 +109,10 @@ impl Coats {
             selected_solid: worn.selected,
             field: Coat::solid(worn.card),
             menu: Coat::solid(worn.menu),
+            sheen: Coat {
+                rgb: VEIL,
+                alpha: 0.0,
+            },
         }
     }
 
@@ -124,10 +134,12 @@ impl Coats {
                 coat(worn.card, CARD_LIGHT).denser(denser),
                 coat(worn.hover, HOVER_LIGHT).denser(denser),
             )
+        } else if let Some(Steep { veil, .. }) = worn.steep {
+            (coat(veil, CARD_STEEP), coat(veil, HOVER_STEEP))
         } else {
             (coat(VEIL, CARD_DARK), coat(VEIL, HOVER_DARK))
         };
-        let panel = coat(worn.panel, panel).denser(denser);
+        let panel = seen_through(worn.panel, coat(worn.panel, panel).denser(denser).alpha);
         let selected = if worn.own_ground {
             Coat::solid(worn.selected)
         } else if worn.light_ground {
@@ -150,6 +162,7 @@ impl Coats {
             selected_solid: selected.over(panel.over(mix(dim, bright, 0.5))),
             field: card,
             menu: coat(worn.menu, MENU),
+            sheen: coat(worn.steep.map_or(VEIL, |steep| steep.veil), SHEEN),
         }
     }
 
@@ -198,23 +211,61 @@ pub fn material(panel: u32) -> [u32; 2] {
     }
 }
 
+// the material is gray of its own: what it adds is taken off, so the panel is seen in the color asked for
+fn seen_through(asked: u32, alpha: f32) -> Coat {
+    let [dim, bright] = material(asked);
+    let gray = (mix(dim, bright, 0.5) & 0xFF) as f32;
+    let less = |shift: u32| {
+        let seen = (asked >> shift & 0xFF) as f32;
+        let laid = (seen - (1.0 - alpha) * gray) / alpha;
+        (laid.round().clamp(0.0, 255.0) as u32) << shift
+    };
+    let laid = less(16) | less(8) | less(0);
+    let kept = reads_light(asked) || reads_light(laid);
+    Coat {
+        rgb: if kept { asked } else { laid },
+        alpha,
+    }
+}
+
+fn steeped(worn: &Palette) -> Palette {
+    let Some(Steep { panel, veil }) = worn.steep else {
+        return *worn;
+    };
+    let lit = |weight| mix(veil, panel, weight);
+    let edge = |chosen, weight| if worn.outlined { chosen } else { lit(weight) };
+    Palette {
+        panel,
+        footer: panel,
+        tile: panel,
+        card: lit(CARD_STEEP),
+        menu: lit(CARD_STEEP),
+        hover: lit(HOVER_STEEP),
+        card_edge: edge(worn.card_edge, EDGE_STEEP),
+        panel_border: edge(worn.panel_border, EDGE_STEEP),
+        field_border: edge(worn.field_border, FIELD_EDGE_STEEP),
+        ..*worn
+    }
+}
+
 #[must_use]
 pub fn coated(worn: &Palette, finish: Finish) -> (Palette, Coats) {
     if finish == Finish::Solid {
         return (*worn, Coats::solid(worn));
     }
+    let steep = steeped(worn);
     (0..STEPS)
         .find_map(|step| {
-            let coats = Coats::glass(worn, f32::from(step) / f32::from(STEPS));
-            Some((relit(worn, &coats)?, coats))
+            let coats = Coats::glass(&steep, f32::from(step) / f32::from(STEPS));
+            Some((relit(worn, &steep, &coats)?, coats))
         })
         .unwrap_or_else(|| (*worn, Coats::solid(worn)))
 }
 
-fn relit(worn: &Palette, coats: &Coats) -> Option<Palette> {
-    let on_panel = coats.under_panel_inks(worn);
-    let on_card = coats.under_card_inks(worn);
-    let on_chosen = coats.under_chosen_inks(worn);
+fn relit(worn: &Palette, steep: &Palette, coats: &Coats) -> Option<Palette> {
+    let on_panel = coats.under_panel_inks(steep);
+    let on_card = coats.under_card_inks(steep);
+    let on_chosen = coats.under_chosen_inks(steep);
     let was_card = [worn.card, worn.tile, worn.hover, worn.menu];
     let mut card_inks = inks(&worn.on_card, &was_card, &on_card)?;
     if !worn.own_ground {
@@ -231,7 +282,7 @@ fn relit(worn: &Palette, coats: &Coats) -> Option<Palette> {
         placeholder: lifted(worn.placeholder, &was_card, &on_card)?,
         menu_accent: lifted(worn.menu_accent, &[worn.menu], &coats.under_menu_inks())?,
         grip: lifted(worn.grip, &[worn.panel], &on_panel)?,
-        ..*worn
+        ..*steep
     })
 }
 

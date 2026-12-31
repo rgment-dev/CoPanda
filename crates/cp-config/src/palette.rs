@@ -44,6 +44,13 @@ pub struct Palette {
     pub light_ground: bool,
     pub own_ground: bool,
     pub own_card: bool,
+    pub steep: Option<Steep>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Steep {
+    pub panel: u32,
+    pub veil: u32,
 }
 
 #[derive(Clone, Copy)]
@@ -66,6 +73,7 @@ pub struct Ground {
     pub menu: u32,
     pub grip: u32,
     pub muted: u32,
+    pub steep: Option<Steep>,
 }
 
 pub const VIOLET_LIGHT: Ground = Ground {
@@ -81,6 +89,7 @@ pub const VIOLET_LIGHT: Ground = Ground {
     menu: 0xFFFFFF,
     grip: 0x7F7EA3,
     muted: 0x5E5D7A,
+    steep: None,
 };
 
 pub const VIOLET_DARK: Ground = Ground {
@@ -96,6 +105,10 @@ pub const VIOLET_DARK: Ground = Ground {
     menu: 0x211D36,
     grip: 0x716BA0,
     muted: 0xAAA5C8,
+    steep: Some(Steep {
+        panel: 0x1F183E,
+        veil: 0x9682FF,
+    }),
 };
 
 pub const SLATE_LIGHT: Ground = Ground {
@@ -111,6 +124,7 @@ pub const SLATE_LIGHT: Ground = Ground {
     menu: 0xFFFFFF,
     grip: 0x7C7E98,
     muted: 0x565B6B,
+    steep: None,
 };
 
 pub const SLATE_DARK: Ground = Ground {
@@ -126,6 +140,10 @@ pub const SLATE_DARK: Ground = Ground {
     menu: 0x1D202B,
     grip: 0x6F7386,
     muted: 0xA3A8B8,
+    steep: Some(Steep {
+        panel: 0x151C2E,
+        veil: 0x82A0EB,
+    }),
 };
 
 #[must_use]
@@ -318,6 +336,7 @@ fn strong(accent: Accent, light: bool) -> Palette {
         light_ground: light,
         own_ground: false,
         own_card: false,
+        steep: None,
     }
 }
 
@@ -450,6 +469,9 @@ pub fn palette(
         light_ground,
         own_ground: own.background.is_some() || own.card.is_some() || own.highlight.is_some(),
         own_card: own.card.is_some(),
+        steep: base
+            .steep
+            .filter(|_| own.background.is_none() && own.card.is_none()),
     }
 }
 
