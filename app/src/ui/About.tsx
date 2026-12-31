@@ -92,23 +92,18 @@ export default function About() {
 
   return (
     <>
+      <h1>{t("railAbout")}</h1>
       {trouble && <p className="alarm">{trouble}</p>}
 
-      <div className="brow">
+      <div className="card brow">
         <img className="mark" src={panda} alt="" />
         <div className="who">
-          <h1>
-            CoPanda{" "}
-            <span className="total">
-              <span>{version ?? "—"}</span> · GPL-3.0
-            </span>
-          </h1>
-          <p>{t("aboutWhat")}</p>
-          <p className="badges">
-            {(["badgeLocal", "badgeOpen", "badgeFree", "badgeQuiet"] as const).map((one) => (
-              <span key={one}>{t(one)}</span>
-            ))}
+          <p className="name">CoPanda</p>
+          <p>
+            <span>{version ? t("updateHere", { version }) : "—"}</span> · GPL-3.0
           </p>
+          <p>{t("aboutWhat")}</p>
+          <p>{t("aboutPrivacy")}</p>
         </div>
         <button
           type="button"
@@ -187,8 +182,6 @@ export default function About() {
           </button>
         ))}
       </div>
-
-      <p className="note about-end">{t("aboutPrivacy")}</p>
 
       <div className="links">
         <button type="button" onClick={() => go(STARS)}>
