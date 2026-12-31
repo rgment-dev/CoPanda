@@ -649,6 +649,17 @@ describe("updates", () => {
       await waitFor(() => expect(field).toHaveValue("https://b.example.org/"));
     });
 
+    it("tells when the look after saving the source fails", async () => {
+      const who = userEvent.setup();
+      const { invoke } = await import("@tauri-apps/api/core");
+      await given(looked({}));
+      render(<Advanced kept={{} as Kept} change={nothing} />);
+      await who.click(await setUp());
+      vi.mocked(invoke).mockRejectedValueOnce("offline");
+      await who.type(await screen.findByLabelText(own), "https://mirror.example.org/{Enter}");
+      expect(await screen.findByText(/^No se pudo comprobar ahora/)).toBeInTheDocument();
+    });
+
     it("saves with Enter too", async () => {
       const who = userEvent.setup();
       await given(looked({}));

@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useState } from "react";
-import type { Kept } from "../core";
+import { type Kept, troubleSaid } from "../core";
 import { useRoute } from "../installed";
 import { t } from "../locales";
 import { Card, Knob, Line } from "./Bits";
@@ -36,7 +36,10 @@ export default function Advanced({
             saved={kept["update-source"] ?? ""}
             change={change}
             onSaved={() => {
-              invoke("update_ready", { nowPlease: true }).catch(() => {});
+              setTrouble(null);
+              invoke("update_ready", { nowPlease: true }).catch((why) =>
+                setTrouble(troubleSaid(why)),
+              );
             }}
           />
         </Card>
