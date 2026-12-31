@@ -2,15 +2,17 @@ use crate::look::{READABLE, contrast, mix, reads_light};
 use crate::palette::{Inks, Palette, legible};
 use serde::{Deserialize, Serialize};
 
-const PANEL_DARK: f32 = 0.62;
-const PANEL_LIGHT: f32 = 0.70;
+const PANEL_DARK: f32 = 0.80;
+const PANEL_LIGHT: f32 = 0.80;
 const FOOTER: f32 = 0.20;
-const CARD_DARK: f32 = 0.06;
-const CARD_LIGHT: f32 = 0.62;
+const CARD_DARK: f32 = 0.055;
+const CARD_LIGHT: f32 = 0.58;
 const HOVER_DARK: f32 = 0.10;
 const HOVER_LIGHT: f32 = 0.80;
 const OWN_CARD: f32 = 0.70;
 const MENU: f32 = 0.97;
+const MUTED_DARK: u32 = 0xBCC0CE;
+const MUTED_LIGHT: u32 = 0x474C5B;
 
 const MATERIAL_DARK: [u32; 2] = [0x1C1C1C, 0x4A4A4A];
 const MATERIAL_LIGHT: [u32; 2] = [0xC8C8C8, 0xFFFFFF];
@@ -186,11 +188,21 @@ fn inks(kept: &Inks, was: &[u32], grounds: &[u32]) -> Option<Inks> {
     }
     Some(Inks {
         body: read(kept.body)?,
-        muted: read(kept.muted)?,
+        muted: marked(read(kept.muted)?, kept.body, grounds),
         accent: read(kept.accent)?,
         danger: read(kept.danger)?,
         hues,
     })
+}
+
+fn marked(muted: u32, body: u32, grounds: &[u32]) -> u32 {
+    let mark = if reads_light(grounds[0]) {
+        MUTED_LIGHT
+    } else {
+        MUTED_DARK
+    };
+    let least = weakest(mark, grounds).min(weakest(body, grounds));
+    legible(muted, grounds, least)
 }
 
 fn lifted(ink: u32, was: &[u32], grounds: &[u32]) -> Option<u32> {

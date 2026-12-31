@@ -79,7 +79,12 @@ fn a_solid_finish_keeps_every_color_and_lets_nothing_through() {
 fn both_themes_let_the_material_through_and_still_read_at_either_end_of_it() {
     for worn in everyone(Tokens::default()) {
         let (_, coats) = coated(&worn, Finish::Glass);
-        assert!(coats.panel.alpha <= PANEL_LIGHT, "{:?}", coats.panel);
+        let asked = if worn.light_ground {
+            PANEL_LIGHT
+        } else {
+            PANEL_DARK
+        };
+        assert!(coats.panel.alpha <= asked, "{:?}", coats.panel);
         reads_over_the_material(&worn);
     }
 }
@@ -127,5 +132,22 @@ fn a_finish_nobody_knows_reads_as_solid_and_leaves_the_rest_alone() {
         let kept: crate::Config = toml::from_str(&text).expect("reads");
         assert_eq!(kept.finish, finish, "{said}");
         assert_eq!(kept.theme, crate::Theme::Dark, "{said}");
+    }
+}
+
+#[test]
+fn what_is_written_reads_even_when_the_material_does_not_tone_down_a_white_or_black_page() {
+    for worn in everyone(Tokens::default()) {
+        let (said, coats) = coated(&worn, Finish::Glass);
+        for page in [0x000000, 0xFFFFFF] {
+            let panel = coats.panel.over(page);
+            let card = coats.card.over(panel);
+            for (inks, ground) in [(said.on_panel, panel), (said.on_card, card)] {
+                for ink in [inks.body, inks.muted] {
+                    let reads = contrast(ink, ground);
+                    assert!(reads >= READABLE, "{ink:06X} over {ground:06X}: {reads:.2}");
+                }
+            }
+        }
     }
 }
