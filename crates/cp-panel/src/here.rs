@@ -12,8 +12,8 @@ pub use platform::{
     FILE_LISTS, KEEPS_PRIVATE, LINGERS, Listening, THUMBNAILS_FILES, WATCHES_SCREENSHOTS, Watching,
     activated, ahead_now, ask_where, booted_at, bubble_born, bubble_corner, bubble_grounded,
     bubble_on_screen, bubble_ordered, capture_insisting, capture_private, clicks_activate,
-    clipboard_now, clock_hours, content_of, copied_from, double_click, drag_out, dress, file_item,
-    files_in, forward, front, front_now, ground, hand_back, holds_front, host, in_front,
+    clipboard_now, clock_hours, content_of, copied_from, cut, double_click, drag_out, dress,
+    file_item, files_in, forward, front, front_now, ground, hand_back, holds_front, host, in_front,
     is_screen_capture, keep_awake, kept_at, keys_with_another_of_ours, kind_of_files,
     left_in_the_cloud, marked_late_since, media_of, narrowed, ocr_available, on_foreground,
     open_link, open_path, ours_up_front, pointer, read_stuck, rebuilds_whole, screen_of, sequence,
@@ -464,7 +464,9 @@ mod platform {
         cp_win_sys::backdrop::acrylic_is_worn_here()
     }
 
-    pub fn dress(handle: RawWindowHandle, glass: bool, light: bool, _corner: f32) -> bool {
+    pub fn cut(_handle: RawWindowHandle, _corner: f32, _edge: slint::Color) {}
+
+    pub fn dress(handle: RawWindowHandle, glass: bool, light: bool) -> bool {
         use cp_win_sys::backdrop::{take_off_acrylic, wear_acrylic};
         let RawWindowHandle::Win32(win32) = handle else {
             return !glass;
@@ -938,12 +940,25 @@ mod platform {
         cp_mac_sys::glass::glass_is_worn_here()
     }
 
-    pub fn dress(handle: RawWindowHandle, glass: bool, light: bool, corner: f32) -> bool {
-        use cp_mac_sys::glass::{round_the_panel, take_off_glass, wear_glass};
+    pub fn cut(handle: RawWindowHandle, corner: f32, edge: slint::Color) {
+        let RawWindowHandle::AppKit(appkit) = handle else {
+            return;
+        };
+        let slint::RgbaColor::<f32> {
+            red,
+            green,
+            blue,
+            alpha,
+        } = edge.into();
+        let edge = [red, green, blue, alpha].map(f64::from);
+        cp_mac_sys::glass::round_the_panel(appkit.ns_view, f64::from(corner), edge);
+    }
+
+    pub fn dress(handle: RawWindowHandle, glass: bool, light: bool) -> bool {
+        use cp_mac_sys::glass::{take_off_glass, wear_glass};
         let RawWindowHandle::AppKit(appkit) = handle else {
             return !glass;
         };
-        round_the_panel(appkit.ns_view, f64::from(corner));
         let worn = glass && wear_glass(appkit.ns_view, !light);
         if !worn {
             take_off_glass(appkit.ns_view);

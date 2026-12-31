@@ -574,9 +574,9 @@ export component Panel inherits Window {
         property <length> sheet-top: root.list-top + root.sheet-anchor + root.sheet-span + list.content-y + 4px;
         width: Theme.width;
         height: Theme.height;
-        border-radius: Theme.radius-panel;
+        border-radius: Theme.radius;
         border-width: 1px;
-        border-color: Theme.window-edge;
+        border-color: Theme.apple ? transparent : Theme.window-edge;
         background: Theme.panel;
         opacity: Theme.apple ? 1.0 : root.lingering ? 0.0 : Theme.glass ? 1.0 : root.shown;
         y: Theme.apple || Theme.glass || Theme.contrast ? 0px : (1 - root.risen) * 8px;

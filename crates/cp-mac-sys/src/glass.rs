@@ -1,6 +1,6 @@
 use crate::bubble::{corner_of, rounded, window_of};
 use objc2::rc::Retained;
-use objc2::runtime::AnyClass;
+use objc2::runtime::{AnyClass, AnyObject};
 use objc2::{MainThreadOnly, define_class, msg_send, sel};
 use objc2_app_kit::{
     NSAccessibility, NSAppearance, NSAppearanceCustomization, NSAppearanceNameAqua,
@@ -68,8 +68,8 @@ pub fn glass_is_worn_here() -> bool {
     !NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceTransparency()
 }
 
-pub fn round_the_panel(ns_view: NonNull<c_void>, corner: f64) -> bool {
-    window_of(ns_view).is_some_and(|panel| round(&panel, corner))
+pub fn round_the_panel(ns_view: NonNull<c_void>, corner: f64, edge: [f64; 4]) -> bool {
+    window_of(ns_view).is_some_and(|panel| round(&panel, corner) && edged(&panel, edge))
 }
 
 pub fn wear_glass(ns_view: NonNull<c_void>, dark: bool) -> bool {
@@ -89,6 +89,20 @@ fn round(panel: &NSWindow, corner: f64) -> bool {
     let done = rounded(panel, corner);
     panel.invalidateShadow();
     done
+}
+
+fn edged(panel: &NSWindow, [red, green, blue, alpha]: [f64; 4]) -> bool {
+    let Some(layer) = panel.contentView().and_then(|view| layer_of(&view)) else {
+        return false;
+    };
+    let ink = NSColor::colorWithSRGBRed_green_blue_alpha(red, green, blue, alpha).CGColor();
+    let () = unsafe { msg_send![&*layer, setBorderColor: &*ink] };
+    let () = unsafe { msg_send![&*layer, setBorderWidth: 1.0_f64] };
+    true
+}
+
+fn layer_of(view: &NSView) -> Option<Retained<AnyObject>> {
+    unsafe { msg_send![view, layer] }
 }
 
 fn wear(mtm: MainThreadMarker, panel: &NSWindow, dark: bool) -> bool {
