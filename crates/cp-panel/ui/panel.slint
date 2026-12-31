@@ -190,7 +190,8 @@ export component Panel inherits Window {
     in-out property <bool> sheet-armed: false;
     out property <length> viewport-height: list.visible-height;
     out property <length> page-tall: root.gridded ? grid.visible-height : list.visible-height;
-    out property <length> list-top: list.absolute-position.y - panel.absolute-position.y;
+    out property <length> list-top: wheel.absolute-position.y - panel.absolute-position.y + (wheel.height - list.height) / 2;
+    property <bool> day-held: list.visible && list.content-y < 0px && root.heading-at(-list.content-y) != "";
     out property <length> chips-bottom: strip.absolute-position.y - panel.absolute-position.y
         + strip.height;
 
@@ -1256,203 +1257,223 @@ export component Panel inherits Window {
                         }
                     }
                 }
-                list := ListView {
-                    opacity: root.behind-the-big;
-                    scrolled => { root.rolled(); }
-                    visible: root.layout != "image" || root.way == "rows";
-                    height: root.layout != "image" || root.way == "rows" ? parent.height : 0px;
-                    accessible-role: AccessibleRole.list;
-                    vertical-scrollbar-policy: ScrollBarPolicy.always-off;
-                    animate content-y { duration: root.gliding ? 110ms : 0ms; easing: ease-out; }
-                    for card[index] in root.cards : Rectangle {
-                        property <bool> mine: index == root.current;
-                        property <bool> day-covered: (root.sheet-below || root.tags-open)
-                            && abs(self.y - root.sheet-anchor - root.sheet-span) < 1px;
-                        property <bool> marked-here: index == root.marked;
-                        property <{ row: int, above: length }> seen: { row: index, above: self.y + list.content-y };
-                        init => {
-                            if (self.mine) {
-                                root.sheet-anchor = self.y;
-                                root.sheet-span = self.height;
-                            }
-                            if (self.marked-here) {
-                                root.mark-anchor = self.y;
-                                root.mark-span = self.height;
-                                root.mark-row = index;
-                            }
-                        }
-                        property <int> marked-row: self.marked-here ? index : -1;
-                        changed marked-row => {
-                            if (self.marked-here) {
-                                root.mark-anchor = self.y;
-                                root.mark-span = self.height;
-                                root.mark-row = index;
-                            }
-                        }
-                        changed y => {
-                            if (self.marked-here) {
-                                root.mark-anchor = self.y;
-                            }
-                            if (self.mine) {
-                                root.sheet-anchor = self.y;
-                            }
-                        }
-                        changed seen => {
-                            if (self.seen.above <= 0px && self.seen.above + self.height > 0px) {
-                                root.first-seen = index;
-                                root.first-above = self.seen.above;
-                                root.aim-waits = false;
-                            }
-                        }
-                        property <bool> tails-view: self.y + list.content-y < list.visible-height
-                            && self.y + self.height + list.content-y >= list.visible-height;
-                        changed tails-view => {
-                            if (self.tails-view) {
-                                root.last-seen = index;
-                            }
-                        }
-                        changed mine => {
-                            if (self.mine) {
-                                root.sheet-anchor = self.y;
-                                root.sheet-span = self.height;
-                            }
-                        }
-                        changed height => {
-                            if (self.mine) {
-                                root.sheet-span = self.height;
-                            }
-                            if (self.marked-here) {
-                                root.mark-span = self.height;
-                            }
-                        }
-                        property <bool> open-here: index == root.current && root.opened;
-                        height: (card.heads-group ? Theme.row-head : 0px)
-                            + (open-here ? card.open-px : card.shut-px);
-                        animate height { duration: root.gliding ? Theme.settle : 0ms; easing: ease-out; }
-                        VerticalLayout {
-                        if card.heads-group : Rectangle {
-                            height: Theme.row-head;
-                            HorizontalLayout {
-                                y: Theme.head-top;
-                                height: Theme.line-note;
-                                padding-left: 18px;
-                                padding-right: 18px;
-                                spacing: 7px;
-                                Text {
-                                    text: card.group-said;
-                                    color: Theme.day;
-                                    opacity: day-covered ? 0 : root.behind-the-sheet;
-                                    font-size: Theme.fs-meta;
-                                    font-weight: Theme.contrast ? Theme.fw-title : Theme.fw-mid;
-                                    vertical-alignment: center;
+                Rectangle {
+                    y: root.day-held && Theme.glass ? held-day-end : 0px;
+                    height: parent.height - self.y;
+                    clip: self.y > 0px;
+                    property <length> held-day-end: root.heading-push(-list.content-y) + Theme.row-head;
+                    list := ListView {
+                        opacity: root.behind-the-big;
+                        scrolled => { root.rolled(); }
+                        visible: root.layout != "image" || root.way == "rows";
+                        y: (wheel.height - self.height) / 2 - parent.y;
+                        height: root.layout != "image" || root.way == "rows" ? wheel.height : 0px;
+                        accessible-role: AccessibleRole.list;
+                        vertical-scrollbar-policy: ScrollBarPolicy.always-off;
+                        animate content-y { duration: root.gliding ? 110ms : 0ms; easing: ease-out; }
+                        for card[index] in root.cards : Rectangle {
+                            property <bool> mine: index == root.current;
+                            property <bool> day-covered: (root.sheet-below || root.tags-open)
+                                && abs(self.y - root.sheet-anchor - root.sheet-span) < 1px;
+                            property <bool> marked-here: index == root.marked;
+                            property <{ row: int, above: length }> seen: { row: index, above: self.y + list.content-y };
+                            init => {
+                                if (self.mine) {
+                                    root.sheet-anchor = self.y;
+                                    root.sheet-span = self.height;
                                 }
-                                Rectangle { horizontal-stretch: 1; }
-                            }
-                        }
-                        CardView {
-                            opacity: mine ? 1 : root.behind-the-sheet;
-                            card: card;
-                            current: index == root.current;
-                            at: index;
-                            total: max(root.total, root.cards.length);
-                            marked => { root.chosen-by-reader(index); }
-                            open: index == root.current && root.opened;
-                            shown-here: root.hovered >= 0 ? index == root.hovered : index == root.current;
-                            plain-way: root.plain-way;
-                            one-kind: root.one-kind;
-                            quiet: root.quiet || root.rolling;
-                            one-click: root.one-click;
-                            spots: root.spots;
-                            spread-here: card.id == root.spread;
-                            spot-at: root.spot-at;
-                            spot-keyed: root.spot-keyed;
-                            spread-paste: root.spread-paste;
-                            spot-marked(at) => { root.spot-marked(at); }
-                            spot-open(at) => { root.spot-open(at); }
-                            spot-copy(at) => { root.spot-copy(at); }
-                            spot-drop(at) => { root.spot-drop(at); }
-                            paste-clicked(id, plain) => { root.tapped(id, plain); }
-                            stirred(ax, ay) => { root.pointed-at(index, ax, ay); }
-                            dragged(id) => { root.dragged(id); }
-                            let-go => { root.let-go(index); }
-                            unfold => { root.unfold-at(index); }
-                            fold => {
-                                root.current = index;
-                                root.fold-back();
-                            }
-                            x: Theme.side;
-                            width: parent.width - 2 * Theme.side;
-                            height: parent.height - (card.heads-group ? Theme.row-head : 0px) - (self.open ? Theme.card-gap : Theme.row-gap);
-                            chosen(id, px, py) => {
-                                if (root.clicked-again(px, py)) {
-                                    return;
+                                if (self.marked-here) {
+                                    root.mark-anchor = self.y;
+                                    root.mark-span = self.height;
+                                    root.mark-row = index;
                                 }
-                                root.last-chosen = id;
-                                root.last-at = animation-tick();
-                                root.last-x = px;
-                                root.last-y = py;
-                                if (root.sheet-open) {
-                                    root.sheet-open = false;
-                                } else if (index == root.current) {
-                                    root.opened = !root.opened;
-                                } else {
+                            }
+                            property <int> marked-row: self.marked-here ? index : -1;
+                            changed marked-row => {
+                                if (self.marked-here) {
+                                    root.mark-anchor = self.y;
+                                    root.mark-span = self.height;
+                                    root.mark-row = index;
+                                }
+                            }
+                            changed y => {
+                                if (self.marked-here) {
+                                    root.mark-anchor = self.y;
+                                }
+                                if (self.mine) {
+                                    root.sheet-anchor = self.y;
+                                }
+                            }
+                            changed seen => {
+                                if (self.seen.above <= 0px && self.seen.above + self.height > 0px) {
+                                    root.first-seen = index;
+                                    root.first-above = self.seen.above;
+                                    root.aim-waits = false;
+                                }
+                            }
+                            property <bool> tails-view: self.y + list.content-y < list.visible-height
+                                && self.y + self.height + list.content-y >= list.visible-height;
+                            changed tails-view => {
+                                if (self.tails-view) {
+                                    root.last-seen = index;
+                                }
+                            }
+                            changed mine => {
+                                if (self.mine) {
+                                    root.sheet-anchor = self.y;
+                                    root.sheet-span = self.height;
+                                }
+                            }
+                            changed height => {
+                                if (self.mine) {
+                                    root.sheet-span = self.height;
+                                }
+                                if (self.marked-here) {
+                                    root.mark-span = self.height;
+                                }
+                            }
+                            property <bool> open-here: index == root.current && root.opened;
+                            height: (card.heads-group ? Theme.row-head : 0px)
+                                + (open-here ? card.open-px : card.shut-px);
+                            animate height { duration: root.gliding ? Theme.settle : 0ms; easing: ease-out; }
+                            VerticalLayout {
+                            if card.heads-group : Rectangle {
+                                height: Theme.row-head;
+                                HorizontalLayout {
+                                    y: Theme.head-top;
+                                    height: Theme.line-note;
+                                    padding-left: 18px;
+                                    padding-right: 18px;
+                                    spacing: 7px;
+                                    Text {
+                                        text: card.group-said;
+                                        color: Theme.day;
+                                        opacity: day-covered ? 0 : root.behind-the-sheet;
+                                        font-size: Theme.fs-meta;
+                                        font-weight: Theme.contrast ? Theme.fw-title : Theme.fw-mid;
+                                        vertical-alignment: center;
+                                    }
+                                    Rectangle { horizontal-stretch: 1; }
+                                }
+                            }
+                            CardView {
+                                opacity: mine ? 1 : root.behind-the-sheet;
+                                card: card;
+                                current: index == root.current;
+                                at: index;
+                                total: max(root.total, root.cards.length);
+                                marked => { root.chosen-by-reader(index); }
+                                open: index == root.current && root.opened;
+                                shown-here: root.hovered >= 0 ? index == root.hovered : index == root.current;
+                                plain-way: root.plain-way;
+                                one-kind: root.one-kind;
+                                quiet: root.quiet || root.rolling;
+                                one-click: root.one-click;
+                                spots: root.spots;
+                                spread-here: card.id == root.spread;
+                                spot-at: root.spot-at;
+                                spot-keyed: root.spot-keyed;
+                                spread-paste: root.spread-paste;
+                                spot-marked(at) => { root.spot-marked(at); }
+                                spot-open(at) => { root.spot-open(at); }
+                                spot-copy(at) => { root.spot-copy(at); }
+                                spot-drop(at) => { root.spot-drop(at); }
+                                paste-clicked(id, plain) => { root.tapped(id, plain); }
+                                stirred(ax, ay) => { root.pointed-at(index, ax, ay); }
+                                dragged(id) => { root.dragged(id); }
+                                let-go => { root.let-go(index); }
+                                unfold => { root.unfold-at(index); }
+                                fold => {
                                     root.current = index;
-                                    root.opened = true;
+                                    root.fold-back();
                                 }
-                                root.moved(index);
-                            }
-                            layout: root.layout;
-                            copy(id) => { root.copy(id); }
-                            paste(id) => { root.paste(id); }
-                            plain(id) => { root.paste-as(id, "plain"); }
-                            forms(id) => {
-                                if (!(index == root.current && root.spreading)) {
-                                    root.opened = false;
+                                x: Theme.side;
+                                width: parent.width - 2 * Theme.side;
+                                height: parent.height - (card.heads-group ? Theme.row-head : 0px) - (self.open ? Theme.card-gap : Theme.row-gap);
+                                chosen(id, px, py) => {
+                                    if (root.clicked-again(px, py)) {
+                                        return;
+                                    }
+                                    root.last-chosen = id;
+                                    root.last-at = animation-tick();
+                                    root.last-x = px;
+                                    root.last-y = py;
+                                    if (root.sheet-open) {
+                                        root.sheet-open = false;
+                                    } else if (index == root.current) {
+                                        root.opened = !root.opened;
+                                    } else {
+                                        root.current = index;
+                                        root.opened = true;
+                                    }
+                                    root.moved(index);
                                 }
-                                root.current = index;
-                                root.moved(index);
-                                root.ask-forms(id);
-                            }
-                            naming: root.naming;
-                            edit(id) => {
-                                root.current = index;
-                                root.moved(index);
-                                root.naming = id;
-                            }
-                            named(id, said) => { root.named(id, said); }
-                            tags(id) => {
-                                if (!(index == root.current && root.spreading)) {
-                                    root.opened = false;
+                                layout: root.layout;
+                                copy(id) => { root.copy(id); }
+                                paste(id) => { root.paste(id); }
+                                plain(id) => { root.paste-as(id, "plain"); }
+                                forms(id) => {
+                                    if (!(index == root.current && root.spreading)) {
+                                        root.opened = false;
+                                    }
+                                    root.current = index;
+                                    root.moved(index);
+                                    root.ask-forms(id);
                                 }
-                                root.current = index;
-                                root.moved(index);
-                                root.ask-tags(id);
+                                naming: root.naming;
+                                edit(id) => {
+                                    root.current = index;
+                                    root.moved(index);
+                                    root.naming = id;
+                                }
+                                named(id, said) => { root.named(id, said); }
+                                tags(id) => {
+                                    if (!(index == root.current && root.spreading)) {
+                                        root.opened = false;
+                                    }
+                                    root.current = index;
+                                    root.moved(index);
+                                    root.ask-tags(id);
+                                }
+                                naming-dropped => { root.naming = -1; }
+                                pin(id, on) => { root.pin(id, on); }
+                                remove(id) => {
+                                    root.stirred(index);
+                                    root.remove(id);
+                                }
+                                open-asked(id) => { root.open-asked(id); }
                             }
-                            naming-dropped => { root.naming = -1; }
-                            pin(id, on) => { root.pin(id, on); }
-                            remove(id) => {
-                                root.stirred(index);
-                                root.remove(id);
                             }
-                            open-asked(id) => { root.open-asked(id); }
-                        }
-                        }
-                        if root.dimmed > 0 && !Theme.glass : Rectangle {
-                            y: 0px;
-                            height: !mine ? parent.height : card.heads-group ? Theme.row-head : 0px;
-                            background: root.veil;
+                            if root.dimmed > 0 && !Theme.glass : Rectangle {
+                                y: 0px;
+                                height: !mine ? parent.height : card.heads-group ? Theme.row-head : 0px;
+                                background: root.veil;
+                            }
                         }
                     }
                 }
                 }
-                if list.visible && list.content-y < 0px && root.heading-at(-list.content-y) != "" : Rectangle {
+                if root.day-held : Rectangle {
                     y: root.heading-push(-list.content-y);
                     height: Theme.row-head;
-                    opacity: root.behind-the-big;
-                    background: Theme.cover;
-                    TouchArea { }
+                    opacity: root.behind-the-big * root.behind-the-sheet;
+                    background: Theme.glass ? transparent : Theme.panel;
+                    TouchArea {
+                        scroll-event(event) => {
+                            if (!Theme.glass) {
+                                return reject;
+                            }
+                            list.content-y = clamp(
+                                list.content-y + event.delta-y,
+                                min(0px, list.visible-height - list.content-height),
+                                0px
+                            );
+                            root.rolled();
+                            return accept;
+                        }
+                    }
                     GroupHead { said: root.heading-at(-list.content-y); }
-                    if root.dimmed > 0 : Rectangle { background: root.veil; }
+                    if root.dimmed > 0 && !Theme.glass : Rectangle { background: root.veil; }
                 }
                 rail := Rail {
                     opacity: root.behind-the-big;
