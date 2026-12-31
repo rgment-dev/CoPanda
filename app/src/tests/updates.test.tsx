@@ -31,7 +31,11 @@ function looked(over: Partial<Looked>): Looked {
   return { route: "download", looked: true, ready: null, ...over };
 }
 
-async function scenario(seen: Looked, install: () => Promise<unknown> = () => Promise.resolve()) {
+async function scenario(
+  seen: Looked,
+  install: () => Promise<unknown> = () => Promise.resolve(),
+  replaces = false,
+) {
   const { invoke } = await import("@tauri-apps/api/core");
   const { listen } = await import("@tauri-apps/api/event");
   const realInvoke = vi.mocked(invoke).getMockImplementation() as Invoke;
@@ -49,6 +53,10 @@ async function scenario(seen: Looked, install: () => Promise<unknown> = () => Pr
       return install();
     }
     if (what === "install_route") return Promise.resolve(seen.route);
+    if (what === "replaces_itself") {
+      asked.push(what);
+      return Promise.resolve(replaces);
+    }
     if (what === "keep") {
       kept.push((args as unknown as { config: Record<string, unknown> }).config);
     }
@@ -97,8 +105,8 @@ describe("updates", () => {
     }
   });
 
-  async function given(seen: Looked, install?: () => Promise<unknown>) {
-    const one = await scenario(seen, install);
+  async function given(seen: Looked, install?: () => Promise<unknown>, replaces?: boolean) {
+    const one = await scenario(seen, install, replaces);
     undo.push(one.undo);
     return one;
   }
@@ -264,7 +272,7 @@ describe("updates", () => {
   describe("the switch in Updates", () => {
     it("shows the state kept and flips it", async () => {
       const who = userEvent.setup();
-      await given(looked({ replacesItself: true }));
+      await given(looked({}), undefined, true);
       const change = vi.fn(nothing);
       render(
         <Updates kept={{ "updates-itself": false } as Kept} change={change} onAdvanced={nothing} />,
@@ -277,7 +285,7 @@ describe("updates", () => {
 
     it("turns it off when it was on", async () => {
       const who = userEvent.setup();
-      await given(looked({ replacesItself: true }));
+      await given(looked({}), undefined, true);
       const change = vi.fn(nothing);
       render(
         <Updates kept={{ "updates-itself": true } as Kept} change={change} onAdvanced={nothing} />,
@@ -290,7 +298,7 @@ describe("updates", () => {
 
     it("says it sleeps while the daily check is off, and leads to where it is turned on", async () => {
       const who = userEvent.setup();
-      await given(looked({ replacesItself: true }));
+      await given(looked({}), undefined, true);
       const asleep = "Con la revisión diaria apagada, no se actualiza sola.";
       const off = { "updates-itself": true, "looks-for-updates": false } as Kept;
       const onAdvanced = vi.fn();
@@ -310,11 +318,24 @@ describe("updates", () => {
     });
 
     it("is not there when the copy cannot replace itself", async () => {
-      const said = await given(looked({ replacesItself: false }));
+      const said = await given(looked({}));
       render(<Updates kept={{} as Kept} change={nothing} onAdvanced={nothing} />);
-      await waitFor(() => expect(said.asked).toContain("update_ready"));
+      await waitFor(() => expect(said.asked).toContain("replaces_itself"));
       await screen.findByRole("button", { name: "Buscar ahora" });
       expect(screen.queryByText("Actualizar automáticamente")).toBeNull();
+    });
+
+    it("stays when there is no network to look with", async () => {
+      const { invoke } = await import("@tauri-apps/api/core");
+      await given(looked({}), undefined, true);
+      const answers = vi.mocked(invoke).getMockImplementation() as Invoke;
+      vi.mocked(invoke).mockImplementation(((what: string, args?: never) =>
+        what === "update_ready" ? Promise.reject("offline") : answers(what, args)) as never);
+      render(<Updates kept={{} as Kept} change={nothing} onAdvanced={nothing} />);
+      expect(await screen.findByText(/Revisa tu conexión/)).toBeInTheDocument();
+      expect(
+        await screen.findByRole("switch", { name: "Actualizar automáticamente" }),
+      ).toBeInTheDocument();
     });
   });
 

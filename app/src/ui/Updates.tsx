@@ -8,7 +8,7 @@ import {
   type Underway,
   useUpdate,
 } from "../core";
-import { useRoute, useVersion } from "../installed";
+import { useReplacesItself, useRoute, useVersion } from "../installed";
 import { SHELF, useLinks } from "../links";
 import { type Said, t } from "../locales";
 import { Knob, Line, whileBusy } from "./Bits";
@@ -184,6 +184,7 @@ export default function Updates({
 }>) {
   const here = useVersion();
   const route = useRoute();
+  const replacesItself = useReplacesItself();
   const { trouble: refused, go } = useLinks();
   const { seen, busy, trouble, stranded, step, look, install } = useUpdate();
   const ready = seen?.ready ?? null;
@@ -196,7 +197,7 @@ export default function Updates({
   const going = trouble ? null : underway(seen, busy, step);
   const mood = moodOf(Boolean(ready || going), trouble, looked && !seen?.notSold);
   const Drawn = DRAWN[mood];
-  const replaces = kept && seen?.replacesItself;
+  const replaces = kept && replacesItself;
   const offersCandidates = kept && here && route === "download";
 
   return (

@@ -90,6 +90,7 @@ pub fn run() {
             report::open_log,
             update::update_ready,
             update::install_route,
+            update::replaces_itself,
             update::update_install,
             empty,
             empty_kind,

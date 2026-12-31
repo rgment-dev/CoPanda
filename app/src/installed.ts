@@ -22,3 +22,13 @@ export function useRoute(): Route | null {
   }, []);
   return route;
 }
+
+export function useReplacesItself(): boolean {
+  const [replaces, setReplaces] = useState(false);
+  useEffect(() => {
+    invoke<boolean>("replaces_itself")
+      .then(setReplaces)
+      .catch(() => setReplaces(false));
+  }, []);
+  return replaces;
+}
