@@ -132,6 +132,34 @@ fn the_panel_and_its_windows(b: &mut Battery) {
         },
     );
 
+    let glazed = cp_mac_sys::glass::a_panel_would_wear_glass(12.0);
+
+    b.case(
+        "S13",
+        "the glass sits behind the panel, follows it, and never takes the keys or a click",
+        || {
+            let glazed = glazed.ok_or("this needs the main thread and windows of its own")?;
+            let wanted = cp_mac_sys::glass::Glazed {
+                right_behind: true,
+                refuses_the_keys: true,
+                lets_clicks_through: true,
+                without_shadow: true,
+                silent_to_a_reader: true,
+                follows_a_move: true,
+                follows_a_resize: true,
+                takes_the_corner: true,
+                turns_light: true,
+                worn_once: true,
+                hides_with_the_panel: true,
+                comes_off: true,
+            };
+            if glazed != wanted {
+                return Err(format!("the glass does not behave: {glazed:?}"));
+            }
+            Ok(())
+        },
+    );
+
     b.case(
         "S5",
         "the settings window keeps close and minimise and loses zoom",

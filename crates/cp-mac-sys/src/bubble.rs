@@ -54,7 +54,7 @@ pub struct Worn {
     pub back_as_it_was: bool,
 }
 
-fn window_of(ns_view: NonNull<c_void>) -> Option<Retained<NSWindow>> {
+pub(crate) fn window_of(ns_view: NonNull<c_void>) -> Option<Retained<NSWindow>> {
     MainThreadMarker::new()?;
     let view: &NSView = unsafe { ns_view.cast::<NSView>().as_ref() };
     view.window()
@@ -118,7 +118,7 @@ pub fn corner(ns_view: NonNull<c_void>, corner: f64) -> bool {
     rounded(&window, corner)
 }
 
-fn rounded(window: &NSWindow, corner: f64) -> bool {
+pub(crate) fn rounded(window: &NSWindow, corner: f64) -> bool {
     let Some(view) = window.contentView() else {
         return false;
     };
@@ -139,7 +139,7 @@ fn rounded(window: &NSWindow, corner: f64) -> bool {
     true
 }
 
-fn corner_of(window: &NSWindow) -> (Option<f64>, bool) {
+pub(crate) fn corner_of(window: &NSWindow) -> (Option<f64>, bool) {
     let Some(view) = window.contentView() else {
         return (None, false);
     };
@@ -185,7 +185,7 @@ fn order(window: &NSWindow, parent: Option<&NSWindow>, shown: bool) {
     window.orderFrontRegardless();
 }
 
-fn plain(mtm: MainThreadMarker, style: NSWindowStyleMask) -> Retained<NSWindow> {
+pub(crate) fn plain(mtm: MainThreadMarker, style: NSWindowStyleMask) -> Retained<NSWindow> {
     let window = unsafe {
         NSWindow::initWithContentRect_styleMask_backing_defer(
             NSWindow::alloc(mtm),
