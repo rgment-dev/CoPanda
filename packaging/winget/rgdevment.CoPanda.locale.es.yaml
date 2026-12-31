@@ -51,7 +51,7 @@ Tags:
 InstallationNotes: |-
   Pulsa el atajo que te muestra la bienvenida, Ctrl+Alt+V en la mayoría de los teclados, para abrir
   CoPanda sobre cualquier app; puedes cambiarlo en Ajustes.
-  CoPanda se actualiza desde Ajustes > Actualizaciones, o con: winget upgrade rgdevment.CoPanda
+  CoPanda se actualiza desde Ajustes > Acerca de, o con: winget upgrade rgdevment.CoPanda
 Documentations:
   - DocumentLabel: Primeros pasos
     DocumentUrl: https://www.copanda.app/es/ayuda/primeros-pasos/

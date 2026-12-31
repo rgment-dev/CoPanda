@@ -52,7 +52,7 @@ Tags:
 InstallationNotes: |-
   Press the shortcut the welcome shows you, Ctrl+Alt+V on most keyboards, to open CoPanda over any
   app; it can be changed in Settings.
-  CoPanda updates itself from Settings > Updates, or run: winget upgrade rgdevment.CoPanda
+  CoPanda updates itself from Settings > About, or run: winget upgrade rgdevment.CoPanda
 Documentations:
   - DocumentLabel: Getting started
     DocumentUrl: https://www.copanda.app/docs/first-steps/

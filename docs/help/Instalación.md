@@ -19,7 +19,7 @@ CoPanda funciona en **Windows** y **macOS**. Hoy no hay versión para Linux ni p
 winget install rgdevment.CoPanda
 ```
 
-Después CoPanda se actualiza solo desde **Ajustes › Actualizaciones**, y `winget upgrade rgdevment.CoPanda` también funciona. `winget upgrade --all` no lo toca.
+Después CoPanda se actualiza solo desde **Ajustes › Acerca de**, y `winget upgrade rgdevment.CoPanda` también funciona. `winget upgrade --all` no lo toca.
 
 **Instalador `.exe`**: descárgalo de [GitHub Releases](https://github.com/rgment-dev/CoPanda/releases/latest). Se llama `copanda-installer-<versión>-windows-x86_64.exe`.
 
@@ -41,7 +41,7 @@ Si prefieres no ver esas advertencias, usa la Microsoft Store.
 brew tap rgment-dev/tap && brew trust rgment-dev/tap && brew install --cask rgment-dev/tap/copanda
 ```
 
-Después CoPanda se actualiza solo desde **Ajustes › Actualizaciones**, y `brew upgrade --cask` también sigue funcionando.
+Después CoPanda se actualiza solo desde **Ajustes › Acerca de**, y `brew upgrade --cask` también sigue funcionando.
 
 **Imagen `.dmg`**: descárgala de [GitHub Releases](https://github.com/rgment-dev/CoPanda/releases/latest). Hay una por chip:
 
@@ -62,7 +62,7 @@ brew tap rgment-dev/tap && brew trust rgment-dev/tap && brew install --cask rgme
 
 En Windows, las versiones de prueba aparecen marcadas como *Pre-release* en [GitHub Releases](https://github.com/rgment-dev/CoPanda/releases). La Microsoft Store y winget solo entregan versiones estables.
 
-¿Ya tienes CoPanda desde GitHub, Homebrew o winget? Activa **Recibir versiones candidatas** en **Ajustes › Actualizaciones**, y **Actualizar** te ofrece también las versiones de prueba. Si lo desactivas, vuelves a las estables con la siguiente versión estable, sin bajar de versión. La copia de la Microsoft Store no tiene esta opción.
+¿Ya tienes CoPanda desde GitHub, Homebrew o winget? Activa **Recibir versiones candidatas** en **Ajustes › Acerca de**, y **Actualizar** te ofrece también las versiones de prueba. Si lo desactivas, vuelves a las estables con la siguiente versión estable, sin bajar de versión. La copia de la Microsoft Store no tiene esta opción.
 
 ## Requisitos
 
@@ -94,7 +94,7 @@ Compara el resultado con la línea correspondiente de `SHA256SUMS`.
 ## Actualizaciones
 
 - **Microsoft Store**: la Store se encarga. CoPanda no revisa nada en segundo plano; con **Ajustes** abierto le pregunta a la Store.
-- **Homebrew, winget y descarga directa**: CoPanda revisa una vez al día mientras está abierto, y cuando presionas **Buscar ahora** en **Ajustes › Actualizaciones**. Si hay una versión nueva, ahí aparece el botón **Actualizar**: se descarga, se verifica su firma, se instala y CoPanda se reinicia solo. Con **Actualizar automáticamente** activado, la versión nueva se descarga sola y se instala la próxima vez que CoPanda arranca.
+- **Homebrew, winget y descarga directa**: CoPanda revisa una vez al día mientras está abierto, y cuando presionas **Buscar ahora** en **Ajustes › Acerca de**. Si hay una versión nueva, ahí aparece el botón **Actualizar**: se descarga, se verifica su firma, se instala y CoPanda se reinicia solo. Con **Actualizar automáticamente** activado, la versión nueva se descarga sola y se instala la próxima vez que CoPanda arranca.
 
 Nada se descarga ni se instala si no presionas **Actualizar** o activas **Actualizar automáticamente**. Los detalles están en [[Privacidad]].
 

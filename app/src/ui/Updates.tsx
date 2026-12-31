@@ -202,7 +202,6 @@ export default function Updates({
 
   return (
     <>
-      <h1>{t("railUpdates")}</h1>
       {refused && <p className="alarm">{refused}</p>}
       <div className="card">
         <div className={ready || going ? "line hero newer" : "line hero"}>
