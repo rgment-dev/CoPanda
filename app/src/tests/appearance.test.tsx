@@ -3,14 +3,16 @@ import { join } from "node:path";
 import { listen } from "@tauri-apps/api/event";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import App from "../App";
 import {
   BUBBLE_COLORS,
   BUBBLE_CORNERS,
   BUBBLE_INKS,
   BUBBLE_TEXTS,
+  type Finish,
   type Kept,
+  PLAIN_LOOK,
   reachable,
   type Tone,
 } from "../core";
@@ -221,6 +223,88 @@ describe("the appearance", () => {
   it("names a colour it does not know by its id", () => {
     expect(accentSaid("teal", false)).toBe("Verde azulado");
     expect(accentSaid("violeta", false)).toBe("violeta");
+  });
+});
+
+describe("choosing the finish", () => {
+  beforeEach(() => {
+    adopt("es");
+    vi.clearAllMocks();
+  });
+
+  const finishes = () => within(screen.getByRole("radiogroup", { name: "Acabado" }));
+  const keptAs = async (finish: Finish) => {
+    const invoke = await saved();
+    const real = invoke.getMockImplementation() as NonNullable<
+      ReturnType<typeof invoke.getMockImplementation>
+    >;
+    invoke.mockImplementation((what, args) =>
+      what === "settings" ? Promise.resolve({ ...KEPT, finish }) : real(what, args),
+    );
+    onTestFinished(() => {
+      invoke.mockImplementation(real);
+    });
+    return invoke;
+  };
+
+  it.each([
+    ["glass", "Vidrio", "Ligero"],
+    ["solid", "Ligero", "Vidrio"],
+  ] as const)("shows %s when that is what was saved", async (finish, on, off) => {
+    await keptAs(finish);
+    await opened();
+    expect(finishes().getByRole("radio", { name: on })).toBeChecked();
+    expect(finishes().getByRole("radio", { name: off })).not.toBeChecked();
+  });
+
+  it("picks none on its own when the settings do not say, and can still be reached", async () => {
+    await opened();
+    const [first, second] = finishes().getAllByRole("radio");
+    expect(first).not.toBeChecked();
+    expect(second).not.toBeChecked();
+    expect(first).toHaveAttribute("tabindex", "0");
+  });
+
+  it("saves the finish picked with the mouse or the arrow keys", async () => {
+    const invoke = await keptAs("solid");
+    const who = await opened();
+    await who.click(finishes().getByRole("radio", { name: "Vidrio" }));
+    expect(invoke).toHaveBeenCalledWith("keep", {
+      config: expect.objectContaining({ finish: "glass" }),
+    });
+    await who.keyboard("{ArrowRight}");
+    expect(finishes().getByRole("radio", { name: "Ligero" })).toBeChecked();
+    await waitFor(() =>
+      expect(invoke).toHaveBeenCalledWith("keep", {
+        config: expect.objectContaining({ finish: "solid" }),
+      }),
+    );
+  });
+
+  it("goes back to the factory finish of the panel on resetting the look", async () => {
+    const factory = /#\[default\]\s+(\w+)/.exec(
+      readFileSync("../crates/cp-config/src/finish.rs", "utf8"),
+    );
+    expect(PLAIN_LOOK.finish).toBe(factory?.[1].toLowerCase());
+    const invoke = await keptAs(PLAIN_LOOK.finish === "solid" ? "glass" : "solid");
+    const who = await opened();
+    await who.click(screen.getByRole("button", { name: "Restablecer la apariencia" }));
+    expect(invoke).toHaveBeenCalledWith("keep", {
+      config: expect.objectContaining({ finish: PLAIN_LOOK.finish }),
+    });
+  });
+
+  it("says that high contrast wins, and keeps the choice", async () => {
+    const invoke = await keptAs("glass");
+    const who = await opened();
+    const group = screen.getByRole("radiogroup", { name: "Acabado" });
+    expect(group).toHaveAccessibleDescription(t("finishNote"));
+    await who.click(screen.getByRole("switch", { name: "Contraste alto" }));
+    expect(group).toHaveAccessibleDescription(t("finishContrastWins"));
+    expect(finishes().getByRole("radio", { name: "Vidrio" })).toBeChecked();
+    expect(invoke).toHaveBeenCalledWith("keep", {
+      config: expect.objectContaining({ finish: "glass", "high-contrast": true }),
+    });
   });
 });
 

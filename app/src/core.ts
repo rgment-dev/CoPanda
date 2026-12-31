@@ -22,6 +22,10 @@ export type Tone = "slate" | "violet";
 
 export const TONES: Tone[] = ["slate", "violet"];
 
+export type Finish = "glass" | "solid";
+
+export const FINISHES: Finish[] = ["glass", "solid"];
+
 export type BubbleColor = "note" | "panel" | "indigo" | "mint";
 
 export type BubbleShape = "straight" | "rounded" | "pointed";
@@ -55,6 +59,7 @@ export type Kept = {
   font?: string | null;
   "code-font"?: string | null;
   tone?: Tone;
+  finish?: Finish;
   accent?: string;
   "panel-size"?: PanelSize;
   "high-contrast"?: boolean;
@@ -272,6 +277,7 @@ export const PLAIN_LOOK: Partial<Kept> = {
   font: null,
   "code-font": null,
   tone: TONES[0],
+  finish: "solid",
   accent: "indigo",
   "panel-size": "normal",
   "high-contrast": false,

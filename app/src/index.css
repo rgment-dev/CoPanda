@@ -2391,6 +2391,91 @@ button[aria-disabled="true"] {
   outline-offset: 1px;
 }
 
+.finishes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.finish {
+  position: relative;
+  padding: 10px 10px 12px;
+  border: 2px solid transparent;
+  border-radius: var(--r-card);
+  background: var(--card);
+}
+
+.finish:hover {
+  border-color: var(--edge);
+}
+
+.finish:has(input:checked) {
+  border-color: var(--accent);
+}
+
+.finish:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.finish input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.finish b,
+.finish small {
+  display: block;
+  padding: 0 4px;
+}
+
+.finish b {
+  margin-top: 8px;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-mid);
+  line-height: var(--lh-row);
+}
+
+.finish small {
+  font-size: var(--fs-meta);
+  line-height: var(--lh-note);
+  color: var(--muted);
+}
+
+.finish-sample {
+  position: relative;
+  display: block;
+  height: 96px;
+  overflow: hidden;
+  border-radius: var(--r-inset);
+  background:
+    radial-gradient(50% 80% at 76% 20%, var(--good), transparent 70%),
+    radial-gradient(60% 90% at 22% 80%, var(--accent), transparent 70%),
+    radial-gradient(40% 60% at 55% 60%, var(--danger), transparent 70%), var(--rail);
+}
+
+.finish-sample i {
+  position: absolute;
+  inset: 14px 24% -8px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-inset) var(--r-inset) 0 0;
+  background:
+    linear-gradient(var(--hover), var(--hover)) 50% 12px / calc(100% - 18px) 17px no-repeat,
+    linear-gradient(var(--focus), var(--focus)) 50% 35px / calc(100% - 18px) 17px no-repeat,
+    var(--panel);
+}
+
+.finish-sample.glass i {
+  background-color: color-mix(in srgb, var(--panel) 45%, transparent);
+  backdrop-filter: blur(10px);
+}
+
 .mock {
   min-height: 340px;
   overflow: hidden;
@@ -3413,8 +3498,17 @@ button[aria-disabled="true"] {
     border-right: 1px solid CanvasText;
   }
 
-  .segment:not(.on) {
+  .segment:not(.on),
+  .finish:not(:has(input:checked)) {
     border-color: Canvas;
+  }
+
+  .finish:has(input:checked) {
+    border-color: Highlight;
+  }
+
+  .finish-sample {
+    forced-color-adjust: none;
   }
 
   select,
