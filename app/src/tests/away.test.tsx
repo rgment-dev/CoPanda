@@ -99,6 +99,28 @@ describe("the folder is away while the settings are opened", () => {
     expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
   });
 
+  it("keeps the data folder above the copies until Backup is opened again with it back", async () => {
+    render(<App />);
+    const move = () => screen.getByRole("button", { name: "Mover…" });
+    const copy = () => screen.getByRole("button", { name: "Exportar…" });
+    const usual = "Volver a la de siempre";
+    await screen.findByRole("button", { name: usual });
+    const card = move();
+    await waitFor(() =>
+      expect(card.compareDocumentPosition(copy())).toBe(Node.DOCUMENT_POSITION_FOLLOWING),
+    );
+    settingsFail = false;
+    asked.lives = { ...USUAL };
+    fire("found");
+    await waitFor(() => expect(screen.queryByRole("button", { name: usual })).toBeNull());
+    expect(move()).toBe(card);
+    expect(card.compareDocumentPosition(copy())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    await userEvent.click(screen.getByRole("button", { name: "General" }));
+    await userEvent.click(screen.getByRole("button", { name: "Copia de seguridad" }));
+    await waitFor(() => expect(move()).toBeEnabled());
+    expect(move().compareDocumentPosition(copy())).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+  });
+
   it.each(["General", "Apariencia", "Atajos de teclado", "Filtros", "Historial", "Acerca de"])(
     "shows the notice with its retry on %s too",
     async (section) => {
