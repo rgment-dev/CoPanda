@@ -745,7 +745,7 @@ describe("the window", () => {
     try {
       const who = userEvent.setup();
       render(<App />);
-      await who.click(screen.getByRole("button", { name: "Acerca de" }));
+      await who.click(screen.getByRole("button", { name: "Actualizaciones" }));
       expect(await screen.findByText(/Se mira una vez al día/)).toBeDefined();
       expect(screen.queryByText("Estás en la última versión")).toBeNull();
       expect(document.querySelector(".newer")).toBeNull();
@@ -790,7 +790,7 @@ describe("the window", () => {
     });
     try {
       render(<App />);
-      await userEvent.click(screen.getByRole("button", { name: "Acerca de" }));
+      await userEvent.click(screen.getByRole("button", { name: "Actualizaciones" }));
       expect(await screen.findByText("La Microsoft Store se encarga")).toBeDefined();
       expect(screen.queryByText("Estás en la última versión")).toBeNull();
       expect(document.querySelector(".newer")).toBeNull();
@@ -803,7 +803,7 @@ describe("the window", () => {
   it("says you are up to date only after having looked", async () => {
     const who = userEvent.setup();
     render(<App />);
-    await who.click(screen.getByRole("button", { name: "Acerca de" }));
+    await who.click(screen.getByRole("button", { name: "Actualizaciones" }));
     expect(await screen.findByText("Estás en la última versión")).toBeDefined();
     expect(document.querySelector(".newer")).toBeNull();
   });
@@ -824,7 +824,7 @@ describe("the window", () => {
     try {
       const who = userEvent.setup();
       render(<App />);
-      await who.click(screen.getByRole("button", { name: "Acerca de" }));
+      await who.click(screen.getByRole("button", { name: "Actualizaciones" }));
       expect(await screen.findByText("La versión 3.1.0 ya está disponible")).toBeDefined();
       expect(document.querySelector(".newer")).not.toBeNull();
       await who.click(screen.getByRole("button", { name: "Actualizar" }));
@@ -853,7 +853,7 @@ describe("the window", () => {
     try {
       const who = userEvent.setup();
       render(<App />);
-      await who.click(screen.getByRole("button", { name: "Acerca de" }));
+      await who.click(screen.getByRole("button", { name: "Actualizaciones" }));
       await who.click(await screen.findByRole("button", { name: "Actualizar" }));
       expect(await screen.findByText(/ya no está disponible/)).toBeDefined();
       expect(screen.queryByRole("button", { name: "Actualizar" })).toBeNull();
@@ -871,7 +871,7 @@ describe("the window", () => {
     });
     try {
       render(<App />);
-      await userEvent.click(screen.getByRole("button", { name: "Acerca de" }));
+      await userEvent.click(screen.getByRole("button", { name: "Actualizaciones" }));
       expect(await screen.findByText(/Revisa tu conexión/)).toBeDefined();
       expect(screen.queryByText("Estás en la última versión")).toBeNull();
       expect(document.querySelector(".newer")).toBeNull();
