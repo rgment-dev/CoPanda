@@ -4,12 +4,14 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
+pub mod finish;
 pub mod look;
 pub mod palette;
 pub mod rules;
 pub mod tag_rules;
 mod tune;
 
+pub use finish::Finish;
 pub use look::{Accent, BubbleColor, BubbleShape, BubbleSize, Density, PanelSize, TextSize, Tone};
 
 pub const FILE: &str = "config.toml";
@@ -197,6 +199,8 @@ pub struct Config {
     #[serde(with = "look::lenient")]
     pub tone: Tone,
     #[serde(with = "look::lenient")]
+    pub finish: Finish,
+    #[serde(with = "look::lenient")]
     pub accent: Accent,
     #[serde(with = "look::lenient")]
     pub panel_size: PanelSize,
@@ -323,6 +327,7 @@ impl Default for Config {
             font: None,
             code_font: None,
             tone: Tone::default(),
+            finish: Finish::default(),
             accent: Accent::default(),
             panel_size: PanelSize::default(),
             high_contrast: false,
