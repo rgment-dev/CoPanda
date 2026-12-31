@@ -196,6 +196,39 @@ fn deleting_the_card_cut_by_the_top_leaves_the_next_one_in_sight() {
 }
 
 #[test]
+fn deleting_a_cut_card_never_leaves_only_the_gap_of_the_next_in_sight() {
+    let bench = mixed(300);
+    let top = one(&bench.panel, "Rail::grip").absolute_position().y;
+    let gap = bench.panel.global::<crate::Theme>().get_row_gap();
+    let mut tried = 0;
+    for _ in 0..12 {
+        wheel(&bench, 1);
+        let before = laid(&bench);
+        let pair = before
+            .windows(2)
+            .find(|two| two[0].tall > two[1].tall + gap);
+        let Some(&[gone, next]) = pair else {
+            continue;
+        };
+        let wanted = top - next.tall - gap / 2.0;
+        bench.panel.set_gliding(false);
+        bench
+            .panel
+            .set_scroll_y(bench.panel.get_scroll_y() + wanted - gone.top);
+        frames(40);
+        assert!(near(laid(&bench)[0].top, wanted), "{gone:?}");
+        bench.panel.invoke_remove(gone.id);
+        settled(&bench);
+        let after = laid(&bench);
+        let now = after.iter().find(|card| card.id == next.id);
+        let now = now.unwrap_or_else(|| panic!("{next:?} left the view: {after:?}"));
+        assert!(near(now.top, top), "{now:?} is not under {top}");
+        tried += 1;
+    }
+    assert!(tried > 2, "only {tried} cards were tried");
+}
+
+#[test]
 fn deleting_at_the_very_top_stays_at_the_top() {
     let bench = mixed(300);
     let before = laid(&bench);

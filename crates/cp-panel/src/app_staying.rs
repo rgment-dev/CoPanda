@@ -59,7 +59,17 @@ pub(super) fn bring_into_view(ui: &Panel, state: &Rc<RefCell<State>>, index: usi
 
 fn keep_the_next_in_sight(ui: &Panel, rows: &Rows, next: usize) {
     let cut = -ui.get_first_above();
-    if rows.span_of(next).is_some_and(|(_, tall)| tall <= cut) {
+    let theme = ui.global::<crate::Theme>();
+    let open = ui.get_opened() && usize::try_from(ui.get_current()) == Ok(next + 1);
+    let gap = if open {
+        theme.get_card_gap()
+    } else {
+        theme.get_row_gap()
+    };
+    if rows
+        .span_of(next)
+        .is_some_and(|(_, tall)| tall - gap <= cut)
+    {
         at_once(ui, || ui.set_scroll_y(ui.get_scroll_y() + cut));
         ui.set_first_above(0.0);
     }
