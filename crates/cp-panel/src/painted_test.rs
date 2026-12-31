@@ -421,6 +421,17 @@ fn painted_days(panel: &Panel) -> Vec<String> {
 }
 
 #[test]
+fn in_glass_the_list_is_not_seen_through_the_card_that_covers_it() {
+    let panel = three_days();
+    panel.global::<crate::Theme>().set_glass(true);
+    assert!(!painted_days(&panel).is_empty());
+    panel.set_expanded(true);
+    assert_eq!(painted_days(&panel), Vec::<String>::new());
+    panel.set_expanded(false);
+    assert!(!painted_days(&panel).is_empty());
+}
+
+#[test]
 fn only_the_day_right_under_a_sheet_goes_and_it_is_back_when_the_sheet_closes() {
     let panel = three_days();
     let every = ["Hoy", DAY, "Antes"];

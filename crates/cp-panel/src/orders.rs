@@ -1,5 +1,5 @@
 use crate::Panel;
-use crate::app::{dress, forward, handle_of};
+use crate::app::{forward, handle_of, wear};
 use crate::aside::aimed_at;
 use crate::here;
 use crate::note::note;
@@ -43,7 +43,6 @@ impl Asked {
 pub fn listen(
     ui: slint::Weak<Panel>,
     ahead: Arc<AtomicIsize>,
-    backdrop: String,
     late: bool,
     shelf: crate::kept::Shelf,
 ) {
@@ -70,7 +69,6 @@ pub fn listen(
                     let (asked, aim) = (Asked::now(host), ahead.clone());
                     let kept = shelf.renew();
                     crate::say::adopt(kept.language);
-                    let dressed = backdrop.clone();
                     let _ = ui.upgrade_in_event_loop(move |panel| {
                         once_over(&panel, move |panel, waited| {
                             let asked = asked.after(waited);
@@ -84,7 +82,7 @@ pub fn listen(
                             }
                             zoom(panel);
                             place(panel);
-                            dress(panel, &dressed, kept.light(here::system_is_light()));
+                            wear(panel);
                             forward(panel);
                             appear(panel);
                             panel.invoke_focus_search();
@@ -178,6 +176,7 @@ pub fn watch_signals(ui: slint::Weak<Panel>, dir: std::path::PathBuf, shelf: cra
                             ready(&ui);
                             let _ = ui.show();
                             zoom(&ui);
+                            wear(&ui);
                             appear(&ui);
                             ui.invoke_focus_search();
                         } else {

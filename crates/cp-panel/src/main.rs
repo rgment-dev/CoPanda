@@ -184,7 +184,6 @@ pub struct Options {
     pub measure: bool,
     pub serve: bool,
     pub signals: Option<PathBuf>,
-    pub backdrop: String,
     pub late: bool,
 }
 
@@ -193,14 +192,12 @@ impl Options {
         let mut db = None;
         let mut measure = false;
         let mut serve = false;
-        let mut backdrop = "none".to_owned();
         let mut args = std::env::args().skip(1);
         while let Some(arg) = args.next() {
             match arg.as_str() {
                 "--db" => db = args.next().map(PathBuf::from),
                 "--measure" => measure = true,
                 "--serve" => serve = true,
-                "--backdrop" => backdrop = args.next().unwrap_or_default(),
                 other => eprintln!("argument ignored: {other}"),
             }
         }
@@ -214,7 +211,6 @@ impl Options {
             measure,
             serve,
             signals: std::env::var_os("CP_PANEL_SIGNALS").map(PathBuf::from),
-            backdrop,
             late: false,
         })
     }

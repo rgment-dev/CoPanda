@@ -268,15 +268,17 @@ fn the_panel_opens_where_it_was_left_only_when_asked() {
 }
 
 #[test]
-fn the_panel_size_and_the_contrast_chosen_reach_the_panel() {
+fn the_panel_size_the_finish_and_the_contrast_chosen_reach_the_panel() {
     let chosen = cp_config::Config {
         panel_size: cp_config::PanelSize::Tall,
         high_contrast: true,
+        finish: cp_config::Finish::Glass,
         ..cp_config::Config::default()
     };
     let look = look_of(&chosen, &fonts());
     assert_eq!(look.panel_size, cp_config::PanelSize::Tall);
     assert!(look.contrast);
+    assert_eq!(look.finish, cp_config::Finish::Glass);
     let plain = look_of(&cp_config::Config::default(), &fonts());
     assert_eq!(plain.panel_size, cp_config::PanelSize::Normal);
     assert!(!plain.contrast);

@@ -270,7 +270,7 @@ pub fn vanish(ui: &Panel, why: Gone) {
     let weak = ui.as_weak();
     CURTAIN.with(|timer| {
         timer.stop();
-        if OUT.is_zero() {
+        if OUT.is_zero() || ui.global::<crate::Theme>().get_glass() {
             let _ = ui.hide();
             return;
         }
@@ -290,6 +290,7 @@ pub fn linger(ui: &Panel, timer: &slint::Timer) {
     let lasts = lingering_for(crate::here::double_click());
     ui.set_linger(i64::try_from(lasts.as_millis()).unwrap_or(0));
     ui.set_lingering(true);
+    crate::app::bare(ui);
     clicks_activate(ui, false);
     let weak = ui.as_weak();
     timer.start(slint::TimerMode::SingleShot, lasts, move || {
@@ -309,6 +310,7 @@ pub fn stop_lingering(ui: &Panel, timer: &slint::Timer) {
 fn settle(ui: &Panel) {
     if ui.get_lingering() {
         ui.set_lingering(false);
+        crate::app::wear(ui);
         clicks_activate(ui, true);
     }
 }

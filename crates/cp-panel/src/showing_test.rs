@@ -304,6 +304,15 @@ fn vanishing_closes_the_sheet_and_fades_the_panel_out() {
 }
 
 #[test]
+fn a_panel_in_glass_leaves_at_once_since_its_material_does_not_fade() {
+    let panel = a_panel();
+    panel.show().expect("shown");
+    panel.global::<crate::Theme>().set_glass(true);
+    vanish(&panel, Gone::Asked);
+    assert!(!panel.window().is_visible());
+}
+
+#[test]
 fn lingering_marks_the_panel_for_as_long_as_a_double_click_takes() {
     let panel = a_panel();
     let timer = slint::Timer::default();

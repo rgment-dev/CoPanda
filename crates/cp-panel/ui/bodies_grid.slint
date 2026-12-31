@@ -136,7 +136,7 @@ export component GridCell inherits Rectangle {
 
         Rectangle {
             height: 24px;
-            background: Theme.card;
+            background: Theme.glass && !root.current ? transparent : Theme.card-solid;
             HorizontalLayout {
                 padding-left: 8px;
                 padding-right: 8px;

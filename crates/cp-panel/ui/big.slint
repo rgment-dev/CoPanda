@@ -119,7 +119,7 @@ export component BigView inherits Rectangle {
         words.content-y = 0px;
     }
 
-    background: Theme.panel;
+    background: Theme.glass ? transparent : Theme.panel;
     accessible-role: AccessibleRole.groupbox;
     accessible-label: root.card.title;
 
