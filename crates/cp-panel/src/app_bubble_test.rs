@@ -188,9 +188,7 @@ fn a_change_of_contrast_under_the_panel_raises_the_bubble_on_show_anew() {
     let theme = bench.panel.global::<crate::Theme>();
 
     balloon.hide();
-    let light = shelf.get().light(here::system_is_light());
-    super::dress(&bench.panel, "", light);
-    crate::dress::dress(bench.panel.global::<crate::Theme>(), shelf.get());
+    super::dress(&bench.panel, &shelf.get());
     frames(60);
     assert_eq!(up(&bench), None, "dressing alone raises nothing");
 

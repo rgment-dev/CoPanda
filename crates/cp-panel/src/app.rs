@@ -182,7 +182,7 @@ impl App {
         app.wire_settling(&panel);
         app.wire_forms(&panel);
         panel.set_one_click(kept.one_click);
-        crate::dress::dress(panel.global::<crate::Theme>(), kept);
+        dress(&panel, &kept);
         refresh(&panel, &app.state);
         Ok((panel, app))
     }
@@ -208,7 +208,7 @@ impl App {
         if !serving {
             panel.show()?;
             crate::showing::zoom(panel);
-            self.dress(panel);
+            wear(panel);
             appear(panel);
             panel.invoke_focus_search();
         }
@@ -246,7 +246,6 @@ impl App {
             crate::orders::listen(
                 panel.as_weak(),
                 state.ahead.clone(),
-                state.options.backdrop.clone(),
                 state.options.late,
                 state.kept.clone(),
             );
@@ -734,7 +733,7 @@ impl App {
                 ui.set_one_click(kept.one_click);
                 let where_left = kept.where_left;
                 crate::newer::show_strip(&ui);
-                crate::dress::dress(ui.global::<crate::Theme>(), kept);
+                dress(&ui, &kept);
                 refresh(&ui, &state);
                 back_to_the_newest(&ui, &state);
                 if where_left && let Some(id) = left {
@@ -863,15 +862,6 @@ impl App {
             list_anew(&panel, &self.state);
         }
     }
-
-    fn dress(&self, panel: &Panel) {
-        let state = self.state.borrow();
-        dress(
-            panel,
-            &state.options.backdrop,
-            state.kept.get().light(here::system_is_light()),
-        );
-    }
 }
 
 pub fn handle_of(window: &slint::Window) -> Option<raw_window_handle::RawWindowHandle> {
@@ -882,9 +872,24 @@ pub fn handle_of(window: &slint::Window) -> Option<raw_window_handle::RawWindowH
         .map(|raw| raw.as_raw())
 }
 
-pub fn dress(panel: &Panel, wanted: &str, light: bool) {
-    if let Some(handle) = handle_of(panel.window()) {
-        here::dress(handle, wanted, light);
+pub fn dress(panel: &Panel, kept: &crate::kept::Kept) {
+    crate::dress::dress_the_panel(panel.global::<crate::Theme>(), kept.clone());
+    if !wear(panel) {
+        crate::dress::dress(panel.global::<crate::Theme>(), kept.clone());
+    }
+}
+
+// the window library rewrites the style each time the window is shown, so it is worn after that too
+pub fn wear(panel: &Panel) -> bool {
+    let theme = panel.global::<crate::Theme>();
+    let light = crate::dress::light_behind(&theme);
+    handle_of(panel.window()).is_none_or(|handle| here::dress(handle, theme.get_glass(), light))
+}
+
+pub fn bare(panel: &Panel) {
+    let theme = panel.global::<crate::Theme>();
+    if let Some(handle) = handle_of(panel.window()).filter(|_| theme.get_glass()) {
+        here::dress(handle, false, theme.get_light());
     }
 }
 
@@ -1406,11 +1411,10 @@ pub fn forward(panel: &Panel) {
 
 fn watch_leaving(ui: &Panel, state: &Rc<RefCell<State>>) {
     let held = state.borrow();
-    let (kept, backdrop) = (held.kept.get(), held.options.backdrop.clone());
+    let kept = held.kept.get();
     crate::showing::watch_leaving(ui, &held.leaving, kept.hides);
-    crate::contrast::watch(ui, kept, move |ui, kept| {
-        dress(ui, &backdrop, kept.light(here::system_is_light()));
-        crate::dress::dress(ui.global::<crate::Theme>(), kept);
+    crate::contrast::watch(ui, kept, |ui, kept| {
+        dress(ui, &kept);
         ui.invoke_settled();
     });
 }

@@ -13,7 +13,7 @@ component SpotAction inherits Rectangle {
     width: 20px;
     height: 20px;
     border-radius: Theme.radius-inset;
-    background: touch.has-hover ? Theme.field-hover : Theme.card;
+    background: !touch.has-hover ? Theme.card-solid : Theme.glass ? Theme.tile : Theme.field-hover;
     border-width: 1px;
     border-color: Theme.field-border;
     Image {

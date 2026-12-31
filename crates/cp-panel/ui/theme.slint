@@ -28,6 +28,7 @@ export global Theme {
     in-out property <float> zoom: 1;
     in-out property <bool> contrast: false;
     in-out property <bool> listing: false;
+    in-out property <bool> glass: false;
     in-out property <bool> own-ground: false;
     in-out property <bool> own-card: false;
     in-out property <Inks> on-panel;
@@ -37,6 +38,7 @@ export global Theme {
     in-out property <color> panel-border;
     in-out property <color> footer;
     in-out property <color> card;
+    in-out property <color> card-solid;
     in-out property <color> card-edge;
     in-out property <color> menu;
     in-out property <color> menu-edge;
@@ -51,10 +53,11 @@ export global Theme {
     in-out property <bool> outlined;
     in-out property <color> focused-edge;
     out property <color> focused-halo: accent.with-alpha(focused-edge == accent ? 0.2 : 0.1);
-    out property <color> window-edge: apple && !light-ground && !outlined ? panel : panel-border;
+    out property <color> cover: glass ? panel.with-alpha(0.94) : panel;
+    out property <color> window-edge: glass ? transparent : apple && !light-ground && !outlined ? panel : panel-border;
     out property <length> outline: outlined ? 1px : 0px;
     in-out property <color> row-hover;
-    out property <color> field: card;
+    in-out property <color> field;
     in-out property <color> field-border;
     in-out property <color> tile;
     out property <color> hover: own-ground ? body.with-alpha(0.14) : light ? #1418301F : contrast ? #333853 : #FFFFFF17;
@@ -76,7 +79,7 @@ export global Theme {
     out property <color> scrim: #000000A6;
     out property <color> sheet-shade: light && !contrast ? #00000033 : scrim;
     out property <color> on-scrim: #FFFFFF;
-    out property <length> radius: apple ? 0px : 8px;
+    out property <length> radius: apple || glass ? 0px : 8px;
     out property <length> radius-card: 12px;
     out property <length> radius-control: 9px;
     out property <length> radius-inset: 8px;

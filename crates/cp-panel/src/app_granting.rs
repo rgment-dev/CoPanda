@@ -29,6 +29,7 @@ pub fn back_in_sight(ui: &Panel, state: &Rc<RefCell<State>>, ahead: isize) -> bo
     if ui.show().is_err() {
         return false;
     }
+    wear(ui);
     forward(ui);
     appear(ui);
     watch_leaving(ui, state);

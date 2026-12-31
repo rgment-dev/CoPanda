@@ -315,6 +315,7 @@ component HeadActions inherits Rectangle {
     in property <bool> open;
     in property <bool> awake: true;
     in property <float> shown-at: 1;
+    property <color> cover: Theme.glass && root.ground.alpha < 255 ? Theme.card-solid : root.ground;
     opacity: root.shown-at;
     callback open-asked();
     callback edit();
@@ -330,12 +331,12 @@ component HeadActions inherits Rectangle {
     Rectangle {
         x: 0px;
         width: 14px;
-        background: @linear-gradient(90deg, root.ground.transparentize(1) 0%, root.ground 100%);
+        background: @linear-gradient(90deg, root.cover.transparentize(1) 0%, root.cover 100%);
     }
     Rectangle {
         x: 14px;
         width: parent.width - 14px;
-        background: root.ground;
+        background: root.cover;
     }
     shown := HorizontalLayout {
         padding-left: 18px;

@@ -1,15 +1,18 @@
 use super::*;
 
 #[test]
-fn the_names_a_setting_would_use_map_to_a_backdrop() {
-    assert_eq!(Backdrop::from_name("mica"), Some(Backdrop::Mica));
-    assert_eq!(Backdrop::from_name("acrylic"), Some(Backdrop::Acrylic));
-    assert_eq!(Backdrop::from_name("none"), Some(Backdrop::None));
-    assert_eq!(Backdrop::from_name("blur"), None);
+fn acrylic_begins_with_the_second_version_of_windows_11() {
+    assert!(!has_acrylic(None));
+    assert!(!has_acrylic(Some(19_045)));
+    assert!(!has_acrylic(Some(22_000)));
+    assert!(has_acrylic(Some(22_621)));
+    assert!(has_acrylic(Some(26_100)));
 }
 
 #[test]
 fn a_window_that_does_not_exist_is_refused_not_crashed_on() {
-    assert!(!apply(0, Backdrop::Mica, true));
-    assert!(!apply(0x7fff_ffff, Backdrop::None, false));
+    for window in [0, 0x7fff_ffff] {
+        assert!(!wear_acrylic(window, true));
+        assert!(!take_off_acrylic(window, false));
+    }
 }

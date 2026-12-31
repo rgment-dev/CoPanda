@@ -17,9 +17,9 @@ pub use platform::{
     is_screen_capture, keep_awake, kept_at, keys_with_another_of_ours, kind_of_files,
     left_in_the_cloud, marked_late_since, media_of, narrowed, ocr_available, on_foreground,
     open_link, open_path, ours_up_front, pointer, read_stuck, rebuilds_whole, screen_of, sequence,
-    still_open, system_is_light, system_wants_contrast, takes_files, tell_the_stuck_read, text_in,
-    thumb_of_file, tie, to_clipboard, towards, unreadable, utc_offset_at, watch_start,
-    worn_sequence,
+    still_open, system_is_light, system_wants_contrast, system_wears_glass, takes_files,
+    tell_the_stuck_read, text_in, thumb_of_file, tie, to_clipboard, towards, unreadable,
+    utc_offset_at, watch_start, worn_sequence,
 };
 
 #[cfg(test)]
@@ -460,14 +460,22 @@ mod platform {
 
     const BADGE: &[u8] = include_bytes!("../../../app/src-tauri/icons/small.ico");
 
-    pub fn dress(handle: RawWindowHandle, wanted: &str, light: bool) {
+    pub fn system_wears_glass() -> bool {
+        cp_win_sys::backdrop::acrylic_is_worn_here()
+    }
+
+    pub fn dress(handle: RawWindowHandle, glass: bool, light: bool) -> bool {
+        use cp_win_sys::backdrop::{take_off_acrylic, wear_acrylic};
         let RawWindowHandle::Win32(win32) = handle else {
-            return;
+            return !glass;
         };
-        let backdrop = cp_win_sys::backdrop::Backdrop::from_name(wanted)
-            .unwrap_or(cp_win_sys::backdrop::Backdrop::Mica);
-        cp_win_sys::backdrop::apply(win32.hwnd.get(), backdrop, !light);
-        cp_win_sys::badge::wear(win32.hwnd.get(), BADGE);
+        let window = win32.hwnd.get();
+        cp_win_sys::badge::wear(window, BADGE);
+        let worn = glass && wear_acrylic(window, !light);
+        if !worn {
+            take_off_acrylic(window, !light);
+        }
+        worn == glass
     }
 
     pub fn forward(handle: RawWindowHandle) {
@@ -926,7 +934,13 @@ mod platform {
         cp_mac_sys::activation::is_ours_up_front()
     }
 
-    pub fn dress(_handle: RawWindowHandle, _wanted: &str, _light: bool) {}
+    pub fn system_wears_glass() -> bool {
+        false
+    }
+
+    pub fn dress(_handle: RawWindowHandle, glass: bool, _light: bool) -> bool {
+        !glass
+    }
 
     pub fn forward(handle: RawWindowHandle) {
         let RawWindowHandle::AppKit(appkit) = handle else {
