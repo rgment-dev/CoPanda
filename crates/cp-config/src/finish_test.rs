@@ -157,15 +157,16 @@ fn colors_of_ones_own_read_over_the_material_as_well_as_they_did_before() {
 }
 
 #[test]
-fn a_finish_nobody_knows_reads_as_solid_and_leaves_the_rest_alone() {
+fn only_a_solid_finish_that_was_kept_is_not_glass_and_the_rest_is_left_alone() {
     for (said, finish) in [
-        ("\"glass\"", Finish::Glass),
-        ("\"solid\"", Finish::Solid),
-        ("\"velvet\"", Finish::Solid),
-        ("3", Finish::Solid),
-        ("[\"glass\"]", Finish::Solid),
+        ("", Finish::Glass),
+        ("finish = \"glass\"", Finish::Glass),
+        ("finish = \"solid\"", Finish::Solid),
+        ("finish = \"velvet\"", Finish::Glass),
+        ("finish = 3", Finish::Glass),
+        ("finish = [\"solid\"]", Finish::Glass),
     ] {
-        let text = format!("finish = {said}\ntheme = \"dark\"\n");
+        let text = format!("{said}\ntheme = \"dark\"\n");
         let kept: crate::Config = toml::from_str(&text).expect("reads");
         assert_eq!(kept.finish, finish, "{said}");
         assert_eq!(kept.theme, crate::Theme::Dark, "{said}");

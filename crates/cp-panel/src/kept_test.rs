@@ -272,15 +272,16 @@ fn the_panel_size_the_finish_and_the_contrast_chosen_reach_the_panel() {
     let chosen = cp_config::Config {
         panel_size: cp_config::PanelSize::Tall,
         high_contrast: true,
-        finish: cp_config::Finish::Glass,
+        finish: cp_config::Finish::Solid,
         ..cp_config::Config::default()
     };
     let look = look_of(&chosen, &fonts());
     assert_eq!(look.panel_size, cp_config::PanelSize::Tall);
     assert!(look.contrast);
-    assert_eq!(look.finish, cp_config::Finish::Glass);
+    assert_eq!(look.finish, cp_config::Finish::Solid);
     let plain = look_of(&cp_config::Config::default(), &fonts());
     assert_eq!(plain.panel_size, cp_config::PanelSize::Normal);
+    assert_eq!(plain.finish, cp_config::Finish::Glass);
     assert!(!plain.contrast);
 }
 
