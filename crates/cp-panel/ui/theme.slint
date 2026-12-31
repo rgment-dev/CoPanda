@@ -45,6 +45,7 @@ export global Theme {
     in-out property <color> menu-accent;
     in-out property <color> lit-edge;
     in-out property <color> lit-mark;
+    out property <color> hair: outlined ? panel-border : panel-border.with-alpha(0.6);
     out property <color> pill: contrast ? card : transparent;
     out property <color> pill-edge: contrast ? field-border : panel-border;
     out property <color> pill-hover: contrast ? field-hover : card;
@@ -64,7 +65,7 @@ export global Theme {
     out property <color> field-hover: own-ground ? row-hover : light ? #E2E3E6 : contrast ? hover : row-hover;
     out property <color> pressed: own-ground ? body.with-alpha(0.2) : light ? #14183029 : contrast ? #3A3F66 : #FFFFFF24;
     in-out property <color> grip;
-    out property <color> handle: contrast || outlined ? grip : panel-border;
+    out property <color> handle: contrast || outlined ? grip : transparent;
     out property <color> grip-hover: on-panel.muted;
     out property <color> body: on-card.body;
     out property <color> muted: on-card.muted;
@@ -79,8 +80,11 @@ export global Theme {
     out property <color> scrim: #000000A6;
     out property <color> sheet-shade: light && !contrast ? #00000033 : scrim;
     out property <color> on-scrim: #FFFFFF;
-    out property <length> radius: apple ? 0px : glass ? 0px : 8px;
+    out property <color> sheen: #FFFFFF12;
+    out property <length> radius: apple ? 0px : glass ? 0px : 14px;
+    out property <length> radius-sheet: 14px;
     out property <length> radius-card: 12px;
+    out property <length> radius-field: 11px;
     out property <length> radius-control: 9px;
     out property <length> radius-inset: 8px;
     out property <length> radius-badge: 4px;
@@ -100,7 +104,7 @@ export global Theme {
     out property <int> fw-body: contrast ? 500 : 400;
     out property <int> fw-mid: contrast ? 600 : 500;
     out property <int> fw-title: contrast ? 700 : 600;
-    out property <length> lit-bar: contrast ? 4px : 3px;
+    out property <length> lit-bar: 4px;
     out property <length> row-thumb: 148px;
     out property <length> row-plain: apple ? 88px : 92px;
     out property <length> row-mixed: 60px;
@@ -110,7 +114,9 @@ export global Theme {
     out property <length> body-papers: 40px;
     out property <length> body-media: apple ? 36px : 40px;
     out property <length> row-json: 114px;
-    out property <length> row-head: apple ? 23px : 24px;
+    out property <length> row-head: apple ? 29px : 30px;
+    out property <length> head-top: 8px;
+    out property <length> side: 14px;
     out property <length> cell: 184px;
     out property <length> spot-cell: 80px;
     out property <length> spot-gap: 6px;
@@ -124,7 +130,7 @@ export global Theme {
     in-out property <length> wanted-width: 480px;
     in-out property <length> wanted-height: 620px;
     out property <length> row-listed: 32px;
-    out property <length> card-gap: 8px;
+    out property <length> card-gap: 6px;
     out property <length> row-gap: listing ? 2px : card-gap;
     out property <length> drag-start: 6px;
     out property <duration> double-click: 500ms;
@@ -138,8 +144,6 @@ export global Theme {
     out property <duration> let-go: contrast ? 90ms : hurried ? 0ms : 110ms;
     out property <duration> light-up: at-once ? 0ms : 70ms;
     out property <duration> warm-up: contrast ? 0ms : 110ms;
-    out property <duration> bar-in: at-once ? 0ms : 140ms;
-    out property <duration> bar-out: at-once ? 0ms : 90ms;
     out property <duration> sheet-in: contrast ? 0ms : 140ms;
     out property <duration> sheet-rise: contrast ? 0ms : 200ms;
     out property <duration> sheet-out: contrast ? 0ms : 110ms;

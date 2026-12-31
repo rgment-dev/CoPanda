@@ -5,8 +5,8 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
 
-const HEAD: f32 = 23.0;
-const GAP: f32 = 8.0;
+const HEAD: f32 = 29.0;
+const GAP: f32 = 6.0;
 const SHUT: f32 = 58.0;
 const OPEN: f32 = 190.0;
 const BIG: f32 = 340.0;
@@ -709,16 +709,14 @@ fn contrast_darkens_the_text_outlines_the_cards_and_thickens_the_type() {
     let bench = bench(1);
     let theme = theme_of(&bench.panel);
     worn_by(&theme, true, false);
-    let (body, edge, weight, mid, bar, light_body) = (
+    let (body, edge, weight, mid, light_body) = (
         theme.get_body(),
         theme.get_card_edge(),
         theme.get_fw_title(),
         theme.get_fw_mid(),
-        theme.get_lit_bar(),
         theme.get_fw_body(),
     );
     assert_eq!((light_body, mid, weight), (400, 500, 600));
-    assert_eq!(bar, 3.0);
 
     worn_by(&theme, true, true);
     assert_ne!(theme.get_body(), body);
@@ -726,7 +724,6 @@ fn contrast_darkens_the_text_outlines_the_cards_and_thickens_the_type() {
     assert_eq!(theme.get_fw_body(), 500);
     assert_eq!(theme.get_fw_mid(), 600);
     assert_eq!(theme.get_fw_title(), 700);
-    assert_eq!(theme.get_lit_bar(), 4.0);
 }
 
 #[test]
@@ -771,7 +768,7 @@ fn the_gap_between_rows_follows_listing() {
     let bench = bench(1);
     let theme = theme_of(&bench.panel);
     theme.set_listing(false);
-    assert_eq!(theme.get_row_gap(), 8.0);
+    assert_eq!(theme.get_row_gap(), 6.0);
     theme.set_listing(true);
     assert_eq!(theme.get_row_gap(), 2.0);
     assert_eq!(theme.get_row_listed(), 32.0);
@@ -918,7 +915,7 @@ fn failures_of_the_theme(
     worn_by(&theme, light, contrast);
     let checks = [
         (
-            listing == if density.lists() { 2.0 } else { 8.0 },
+            listing == if density.lists() { 2.0 } else { 6.0 },
             "row-gap",
         ),
         (theme.get_row_listed() == 32.0, "row-listed"),

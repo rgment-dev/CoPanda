@@ -24,7 +24,7 @@ use std::sync::atomic::{AtomicIsize, AtomicU64, Ordering};
 use std::sync::{Arc, mpsc};
 use std::time::{Duration, Instant};
 
-const CHIP_STEP: f32 = 78.0;
+const CHIP_STEP: f32 = 84.0;
 const KEPT_IN_VIEW: usize = 2;
 const SETTLES: Duration = Duration::from_millis(70);
 const SETTLES_SHEET: Duration = Duration::from_millis(260);

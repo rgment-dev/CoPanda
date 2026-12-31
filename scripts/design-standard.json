@@ -24,7 +24,9 @@
     "card line": { "panel": "line", "windows": "20px", "macos": "18px" },
     "two card lines": { "panel": "two-lines", "windows": "40px", "macos": "36px" },
     "control line": { "settings": "--lh-control", "value": "24px" },
-    "window corner": { "panel": "radius", "windows": "8px", "macos": "0px" },
+    "window corner": { "panel": "radius", "windows": "14px", "macos": "0px" },
+    "sheet corner": { "panel": "radius-sheet", "value": "14px" },
+    "field corner": { "panel": "radius-field", "value": "11px" },
     "card corner": { "panel": "radius-card", "settings": "--r-card", "value": "12px" },
     "control corner": { "panel": "radius-control", "settings": "--r-control", "value": "9px" },
     "inset corner": { "panel": "radius-inset", "settings": "--r-inset", "value": "8px" },
@@ -348,7 +350,7 @@
       "panel": { "size": "fs-body", "weight": "fw-body", "family": "font", "inks": ["placeholder", "accent"], "texts": ["Words.hint", "Words.tags-hint", "Panel.kind-hint"] }
     },
     "chip": {
-      "panel": { "size": "fs-meta", "weight": ["fw-body", "fw-mid", "fw-title"], "family": "font", "inks": ["body", "accent"], "texts": ["chip.label", "tag.label"] },
+      "panel": { "size": "fs-meta", "weight": ["fw-body", "fw-mid", "fw-title"], "family": "font", "inks": ["body", "muted", "accent"], "texts": ["chip.label", "tag.label"] },
       "settings": { "size": "--fs-meta", "weight": ["--fw-body", "--fw-mid", "--fw-title"], "family": "--ui", "inks": ["--title", "--ink", "--accent"], "selectors": [".chip-pill", ".mock-chip"] }
     },
     "note": {
@@ -520,8 +522,10 @@
   },
   "corners": {
     "window": { "panel": { "radius": "radius", "shapes": ["Panel.panel", "Chooser/panel"] } },
+    "sheet": { "panel": { "radius": "radius-sheet", "shapes": ["Chooser/panel", "Panel/menu", "TagSheet"] } },
+    "field": { "panel": { "radius": "radius-field", "shapes": ["Panel.search-box"] } },
     "card": {
-      "panel": { "radius": "radius-card", "shapes": ["CardView", "EdgeBar", "GridCell", "BigView/card", "Panel.halo", "Chooser/panel", "Panel/menu", "TagSheet"] },
+      "panel": { "radius": "radius-card", "shapes": ["CardView", "GridCell", "BigView/card", "Panel.halo"] },
       "settings": {
         "radius": "--r-card",
         "selectors": [
@@ -550,10 +554,12 @@
           "NewerStrip",
           "GrantStrip",
           "StripButton.ring",
-          "Panel.search-box",
+          "Pill",
+          "Panel/accent+pill-hover+pill",
+          "Panel.pin",
+          "Panel/pill-hover+pill",
           "BigView.frame",
           "TagSheet/tile",
-          "EdgeBar",
           "TagSheet/selected+row-hover",
           "Panel/selected+row-hover",
           "Chooser/selected+row-hover",
@@ -594,7 +600,6 @@
         "radius": "radius-inset",
         "shapes": [
           "NameField",
-          "EdgeBar",
           "SpotAction",
           "SpotCell.frame",
           "Panel/tile",

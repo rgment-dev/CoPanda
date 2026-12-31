@@ -224,6 +224,9 @@ fn a_page_down_and_a_page_up_move_the_choice_and_keep_it_in_sight() {
     assert!(bench.panel.get_current() > first);
     assert!(in_sight(&bench));
     strike(&bench, &[], Key::PageUp);
+    assert!(bench.panel.get_current() <= first);
+    assert!(in_sight(&bench));
+    strike(&bench, &[], Key::PageUp);
     strike(&bench, &[], Key::PageUp);
     assert_eq!(bench.panel.get_current(), 0);
     assert!(in_sight(&bench));

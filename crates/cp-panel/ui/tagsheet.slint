@@ -43,12 +43,12 @@ export component TagSheet inherits Rectangle {
     callback picked(int);
     callback closed();
     background: Theme.menu;
-    border-radius: Theme.radius-card;
+    border-radius: Theme.radius-sheet;
     border-width: 1px;
     border-color: Theme.menu-edge;
-    drop-shadow-blur: 20px;
+    drop-shadow-blur: 40px;
     drop-shadow-color: Theme.sheet-shade;
-    drop-shadow-offset-y: 8px;
+    drop-shadow-offset-y: 18px;
     clip: true;
 
     TouchArea {
@@ -145,7 +145,7 @@ export component TagSheet inherits Rectangle {
             height: 32px;
             border-radius: Theme.radius-control;
             background: root.current == 0 ? Theme.selected : make-touch.has-hover ? Theme.row-hover : transparent;
-            EdgeBar { on: root.current == 0; height: parent.height; corner: Theme.radius-control; inset-y: 7px; strong-width: 3px; }
+            EdgeBar { on: root.current == 0; height: parent.height; inset-y: 7px; strong-width: 3px; }
             HorizontalLayout {
                 padding-left: 10px;
                 padding-right: 10px;
@@ -191,7 +191,7 @@ export component TagSheet inherits Rectangle {
             border-radius: Theme.radius-control;
             background: chosen-here ? Theme.selected : row-touch.has-hover ? Theme.row-hover : transparent;
             animate background { duration: chosen-here ? Theme.light-up : row-touch.has-hover ? Theme.warm-up : Theme.let-go; easing: ease-out; }
-            EdgeBar { on: chosen-here; height: parent.height; corner: Theme.radius-control; inset-y: 7px; strong-width: 3px; }
+            EdgeBar { on: chosen-here; height: parent.height; inset-y: 7px; strong-width: 3px; }
             HorizontalLayout {
                 padding-left: 10px;
                 padding-right: 10px;
