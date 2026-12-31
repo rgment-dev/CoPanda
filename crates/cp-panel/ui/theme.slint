@@ -54,7 +54,7 @@ export global Theme {
     in-out property <bool> outlined;
     in-out property <color> focused-edge;
     out property <color> focused-halo: accent.with-alpha(focused-edge == accent ? 0.2 : 0.1);
-    out property <color> window-edge: glass ? transparent : apple && !light-ground && !outlined ? panel : panel-border;
+    out property <color> window-edge: glass && !apple ? transparent : glass ? (light-ground ? #1418321F : #FFFFFF21) : apple && !light-ground && !outlined ? panel : panel-border;
     out property <length> outline: outlined ? 1px : 0px;
     in-out property <color> row-hover;
     in-out property <color> field;
@@ -81,6 +81,7 @@ export global Theme {
     out property <color> sheet-shade: light && !contrast ? #00000033 : scrim;
     out property <color> on-scrim: #FFFFFF;
     out property <color> sheen: #FFFFFF12;
+    out property <length> radius-panel: glass && !apple ? 0px : 14px;
     out property <length> radius: apple ? 0px : glass ? 0px : 14px;
     out property <length> radius-sheet: 14px;
     out property <length> radius-card: 12px;

@@ -883,13 +883,15 @@ pub fn dress(panel: &Panel, kept: &crate::kept::Kept) {
 pub fn wear(panel: &Panel) -> bool {
     let theme = panel.global::<crate::Theme>();
     let light = crate::dress::light_behind(&theme);
-    handle_of(panel.window()).is_none_or(|handle| here::dress(handle, theme.get_glass(), light))
+    let corner = theme.get_radius_panel();
+    handle_of(panel.window())
+        .is_none_or(|handle| here::dress(handle, theme.get_glass(), light, corner))
 }
 
 pub fn bare(panel: &Panel) {
     let theme = panel.global::<crate::Theme>();
     if let Some(handle) = handle_of(panel.window()).filter(|_| theme.get_glass()) {
-        here::dress(handle, false, theme.get_light());
+        here::dress(handle, false, theme.get_light(), theme.get_radius_panel());
     }
 }
 

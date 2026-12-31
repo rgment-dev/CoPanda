@@ -21,7 +21,7 @@ fn a_panel() -> crate::Panel {
 }
 
 #[test]
-fn a_panel_in_glass_lets_the_material_through_and_leaves_its_edge_to_the_system() {
+fn a_panel_in_glass_lets_the_material_through_and_draws_its_edge_only_on_a_mac() {
     let panel = a_panel();
     let theme = panel.global::<crate::Theme>();
     dress_in(&theme, in_glass(), Finish::Glass);
@@ -36,8 +36,9 @@ fn a_panel_in_glass_lets_the_material_through_and_leaves_its_edge_to_the_system(
     }
     assert_eq!(theme.get_card_solid().alpha(), 255);
     assert_eq!(theme.get_selected_solid().alpha(), 255);
-    assert_eq!(theme.get_window_edge().alpha(), 0);
-    assert_eq!(theme.get_radius(), 0.0);
+    let mac = cfg!(target_os = "macos");
+    assert_eq!(theme.get_window_edge().alpha() > 0, mac);
+    assert_eq!(theme.get_radius_panel(), if mac { 14.0 } else { 0.0 });
     assert!(!light_behind(&theme));
 }
 

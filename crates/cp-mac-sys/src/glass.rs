@@ -4,10 +4,11 @@ use objc2::runtime::AnyClass;
 use objc2::{MainThreadOnly, define_class, msg_send, sel};
 use objc2_app_kit::{
     NSAccessibility, NSAppearance, NSAppearanceCustomization, NSAppearanceNameAqua,
-    NSAppearanceNameDarkAqua, NSBackingStoreType, NSColor, NSGlassEffectView, NSResponder, NSView,
+    NSAppearanceNameDarkAqua, NSBackingStoreType, NSColor, NSGlassEffectView,
+    NSGlassEffectViewStyle, NSResponder, NSScreen, NSTitlebarSeparatorStyle, NSView,
     NSVisualEffectBlendingMode, NSVisualEffectMaterial, NSVisualEffectState, NSVisualEffectView,
     NSWindow, NSWindowAnimationBehavior, NSWindowDidResizeNotification, NSWindowOrderingMode,
-    NSWindowStyleMask, NSWorkspace,
+    NSWindowStyleMask, NSWindowTitleVisibility, NSWorkspace,
 };
 use objc2_foundation::{
     MainThreadMarker, NSNotification, NSNotificationCenter, NSObject, NSPoint, NSRect, NSSize,
@@ -22,6 +23,21 @@ define_class!(
     struct Glass;
 
     impl Glass {
+        #[unsafe(method(canBecomeKeyWindow))]
+        fn can_become_key(&self) -> bool {
+            false
+        }
+
+        #[unsafe(method(canBecomeMainWindow))]
+        fn can_become_main(&self) -> bool {
+            false
+        }
+
+        #[unsafe(method(constrainFrameRect:toScreen:))]
+        fn stays_with_the_panel(&self, wanted: NSRect, _screen: Option<&NSScreen>) -> NSRect {
+            wanted
+        }
+
         #[unsafe(method(panelResized:))]
         fn panel_resized(&self, _said: &NSNotification) {
             if let Some(panel) = self.parentWindow() {
@@ -36,7 +52,7 @@ pub struct Glazed {
     pub right_behind: bool,
     pub refuses_the_keys: bool,
     pub lets_clicks_through: bool,
-    pub without_shadow: bool,
+    pub casts_the_only_shadow: bool,
     pub silent_to_a_reader: bool,
     pub follows_a_move: bool,
     pub follows_a_resize: bool,
@@ -45,10 +61,15 @@ pub struct Glazed {
     pub worn_once: bool,
     pub hides_with_the_panel: bool,
     pub comes_off: bool,
+    pub gives_the_shadow_back: bool,
 }
 
 pub fn glass_is_worn_here() -> bool {
     !NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceTransparency()
+}
+
+pub fn round_the_panel(ns_view: NonNull<c_void>, corner: f64) -> bool {
+    window_of(ns_view).is_some_and(|panel| round(&panel, corner))
 }
 
 pub fn wear_glass(ns_view: NonNull<c_void>, dark: bool) -> bool {
@@ -62,6 +83,14 @@ pub fn take_off_glass(ns_view: NonNull<c_void>) -> bool {
     window_of(ns_view).is_some_and(|panel| take_off(&panel))
 }
 
+fn round(panel: &NSWindow, corner: f64) -> bool {
+    panel.setOpaque(false);
+    panel.setBackgroundColor(Some(&NSColor::clearColor()));
+    let done = rounded(panel, corner);
+    panel.invalidateShadow();
+    done
+}
+
 fn wear(mtm: MainThreadMarker, panel: &NSWindow, dark: bool) -> bool {
     let glass = behind(panel).unwrap_or_else(|| put_behind(mtm, panel));
     let Some(material) = glass.contentView() else {
@@ -69,6 +98,7 @@ fn wear(mtm: MainThreadMarker, panel: &NSWindow, dark: bool) -> bool {
     };
     glass.setLevel(panel.level());
     glass.setCollectionBehavior(panel.collectionBehavior() | crate::floating::REACHES);
+    panel.setHasShadow(false);
     cover(panel, &glass);
     toned(&material, dark);
     let corner = corner_of(panel).0.unwrap_or(0.0);
@@ -85,6 +115,7 @@ fn take_off(panel: &NSWindow) -> bool {
     };
     panel.removeChildWindow(&glass);
     glass.close();
+    panel.setHasShadow(true);
     true
 }
 
@@ -95,12 +126,16 @@ fn behind(panel: &NSWindow) -> Option<Retained<Glass>> {
         .find_map(|child| child.downcast::<Glass>().ok())
 }
 
+// the system keeps its wide, soft shadow for windows with a title bar
+const CASTS_WIDE: NSWindowStyleMask =
+    NSWindowStyleMask::Titled.union(NSWindowStyleMask::FullSizeContentView);
+
 fn put_behind(mtm: MainThreadMarker, panel: &NSWindow) -> Retained<Glass> {
     let glass: Retained<Glass> = unsafe {
         msg_send![
             Glass::alloc(mtm),
             initWithContentRect: panel.frame(),
-            styleMask: NSWindowStyleMask::Borderless,
+            styleMask: CASTS_WIDE,
             backing: NSBackingStoreType::Buffered,
             defer: false,
         ]
@@ -108,7 +143,10 @@ fn put_behind(mtm: MainThreadMarker, panel: &NSWindow) -> Retained<Glass> {
     unsafe { glass.setReleasedWhenClosed(false) };
     glass.setOpaque(false);
     glass.setBackgroundColor(Some(&NSColor::clearColor()));
-    glass.setHasShadow(false);
+    glass.setTitlebarAppearsTransparent(true);
+    glass.setTitleVisibility(NSWindowTitleVisibility::Hidden);
+    glass.setTitlebarSeparatorStyle(NSTitlebarSeparatorStyle::None);
+    glass.setHasShadow(true);
     glass.setIgnoresMouseEvents(true);
     glass.setHidesOnDeactivate(false);
     glass.setAnimationBehavior(NSWindowAnimationBehavior::None);
@@ -130,10 +168,12 @@ fn put_behind(mtm: MainThreadMarker, panel: &NSWindow) -> Retained<Glass> {
 
 fn material(mtm: MainThreadMarker) -> Retained<NSView> {
     if has_liquid_glass() {
-        return Retained::into_super(NSGlassEffectView::new(mtm));
+        let liquid = NSGlassEffectView::new(mtm);
+        liquid.setStyle(NSGlassEffectViewStyle::Clear);
+        return Retained::into_super(liquid);
     }
     let vibrant = NSVisualEffectView::new(mtm);
-    vibrant.setMaterial(NSVisualEffectMaterial::Menu);
+    vibrant.setMaterial(NSVisualEffectMaterial::HUDWindow);
     vibrant.setBlendingMode(NSVisualEffectBlendingMode::BehindWindow);
     vibrant.setState(NSVisualEffectState::Active);
     Retained::into_super(vibrant)
@@ -153,6 +193,7 @@ fn liquid(material: &NSView) -> Option<&NSGlassEffectView> {
 fn cover(panel: &NSWindow, glass: &NSWindow) {
     if let Some(content) = panel.contentView() {
         glass.setFrame_display(panel.convertRectToScreen(content.frame()), true);
+        glass.invalidateShadow();
     }
 }
 
@@ -180,7 +221,7 @@ pub fn a_panel_would_wear_glass(corner: f64) -> Option<Glazed> {
     let mtm = MainThreadMarker::new()?;
     let style = NSWindowStyleMask::Borderless | NSWindowStyleMask::Resizable;
     let panel = crate::bubble::plain(mtm, style);
-    rounded(&panel, corner);
+    round(&panel, corner);
     panel.orderFrontRegardless();
     let dressed = wear(mtm, &panel, true);
     let glass = behind(&panel)?;
@@ -201,7 +242,7 @@ pub fn a_panel_would_wear_glass(corner: f64) -> Option<Glazed> {
         right_behind: dressed && shown && glass.level() == panel.level(),
         refuses_the_keys: !glass.canBecomeKeyWindow() && !glass.canBecomeMainWindow(),
         lets_clicks_through: glass.ignoresMouseEvents(),
-        without_shadow: !glass.hasShadow(),
+        casts_the_only_shadow: glass.hasShadow() && !panel.hasShadow(),
         silent_to_a_reader: !glass.isAccessibilityElement() && glass.isAccessibilityHidden(),
         follows_a_move,
         follows_a_resize,
@@ -213,6 +254,7 @@ pub fn a_panel_would_wear_glass(corner: f64) -> Option<Glazed> {
             && behind(&panel).is_none()
             && !glass.isVisible()
             && !take_off(&panel),
+        gives_the_shadow_back: panel.hasShadow(),
     };
     panel.orderOut(None);
     panel.close();

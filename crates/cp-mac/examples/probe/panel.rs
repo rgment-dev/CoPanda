@@ -143,7 +143,7 @@ fn the_panel_and_its_windows(b: &mut Battery) {
                 right_behind: true,
                 refuses_the_keys: true,
                 lets_clicks_through: true,
-                without_shadow: true,
+                casts_the_only_shadow: true,
                 silent_to_a_reader: true,
                 follows_a_move: true,
                 follows_a_resize: true,
@@ -152,6 +152,7 @@ fn the_panel_and_its_windows(b: &mut Battery) {
                 worn_once: true,
                 hides_with_the_panel: true,
                 comes_off: true,
+                gives_the_shadow_back: true,
             };
             if glazed != wanted {
                 return Err(format!("the glass does not behave: {glazed:?}"));

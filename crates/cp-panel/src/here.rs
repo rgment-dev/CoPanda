@@ -464,7 +464,7 @@ mod platform {
         cp_win_sys::backdrop::acrylic_is_worn_here()
     }
 
-    pub fn dress(handle: RawWindowHandle, glass: bool, light: bool) -> bool {
+    pub fn dress(handle: RawWindowHandle, glass: bool, light: bool, _corner: f32) -> bool {
         use cp_win_sys::backdrop::{take_off_acrylic, wear_acrylic};
         let RawWindowHandle::Win32(win32) = handle else {
             return !glass;
@@ -938,11 +938,12 @@ mod platform {
         cp_mac_sys::glass::glass_is_worn_here()
     }
 
-    pub fn dress(handle: RawWindowHandle, glass: bool, light: bool) -> bool {
-        use cp_mac_sys::glass::{take_off_glass, wear_glass};
+    pub fn dress(handle: RawWindowHandle, glass: bool, light: bool, corner: f32) -> bool {
+        use cp_mac_sys::glass::{round_the_panel, take_off_glass, wear_glass};
         let RawWindowHandle::AppKit(appkit) = handle else {
             return !glass;
         };
+        round_the_panel(appkit.ns_view, f64::from(corner));
         let worn = glass && wear_glass(appkit.ns_view, !light);
         if !worn {
             take_off_glass(appkit.ns_view);
