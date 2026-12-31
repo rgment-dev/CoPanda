@@ -823,7 +823,7 @@ fn a_file_that_could_not_be_saved_brings_the_card_back_with_the_reason() {
     assert!(chooser.window().is_visible());
     assert_eq!(
         Some(chooser.get_complaint().as_str()),
-        Kept::Failed.complaint()
+        Kept::Failed.complaint().as_deref()
     );
     assert_eq!(bench.ahead.load(Ordering::Relaxed), 42);
 }
@@ -837,7 +837,7 @@ fn a_file_saved_or_given_up_leaves_the_card_away() {
     bench.quick.hide();
 
     for kept in [Kept::Cancelled, Kept::Saved] {
-        bench.quick.saved(id, 42, kept);
+        bench.quick.saved(id, 42, kept.clone());
         assert!(!chooser.window().is_visible(), "{kept:?}");
         assert_eq!(chooser.get_complaint(), "", "{kept:?}");
     }

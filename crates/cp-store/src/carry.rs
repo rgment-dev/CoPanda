@@ -5,7 +5,7 @@ use crate::{Error, Result};
 
 const LOGS: &str = "logs";
 
-const OURS: [&str; 9] = [
+const OURS: [&str; 10] = [
     "history.db",
     "history.db-wal",
     "history.db-shm",
@@ -15,6 +15,7 @@ const OURS: [&str; 9] = [
     LOGS,
     "blobs",
     "thumbs",
+    "rescued",
 ];
 
 #[derive(Debug, Default)]

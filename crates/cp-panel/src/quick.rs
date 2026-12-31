@@ -337,7 +337,7 @@ impl Quick {
             let _ = self
                 .ahead
                 .compare_exchange(0, ahead, Ordering::Relaxed, Ordering::Relaxed);
-            self.explain(said);
+            self.explain(&said);
         } else if !aim.panel_open && !self.on_screen() {
             here::hand_back(ahead);
         }

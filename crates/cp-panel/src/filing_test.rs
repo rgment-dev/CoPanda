@@ -40,10 +40,6 @@ fn pasted(rooms: &[PathBuf], room: usize, bytes: &[u8], local_secs: i64) -> Stri
     name
 }
 
-fn spare() -> PathBuf {
-    crate::copies::opened(true)
-}
-
 fn names_in(dir: &Path) -> Vec<String> {
     let mut names: Vec<String> = std::fs::read_dir(dir)
         .expect("a folder")
@@ -206,9 +202,9 @@ fn a_room_that_is_really_a_file_takes_nothing() {
 fn a_saved_file_is_written_and_replaces_the_one_that_was_there() {
     let dir = tempfile::tempdir().expect("a folder");
     let at = dir.path().join("acta.txt");
-    saved(&at, b"first", &spare()).expect("written");
+    saved(&at, b"first", rescued().as_deref()).expect("written");
     assert_eq!(std::fs::read(&at).expect("read"), b"first");
-    saved(&at, b"2", &spare()).expect("replaced");
+    saved(&at, b"2", rescued().as_deref()).expect("replaced");
     assert_eq!(std::fs::read(&at).expect("read"), b"2");
     assert_eq!(names_in(dir.path()), ["acta.txt"]);
 }
@@ -217,12 +213,12 @@ fn a_saved_file_is_written_and_replaces_the_one_that_was_there() {
 fn a_save_that_fails_keeps_what_was_there_and_leaves_no_draft() {
     let dir = tempfile::tempdir().expect("a folder");
     let at = occupied(dir.path());
-    assert!(saved(&at, b"new", &spare()).is_err());
+    assert!(saved(&at, b"new", rescued().as_deref()).is_err());
     assert_eq!(std::fs::read(at.join("inside")).expect("read"), b"old");
     assert_eq!(names_in(dir.path()), ["taken.txt"]);
 
     let nowhere = dir.path().join("missing").join("acta.txt");
-    assert!(saved(&nowhere, b"new", &spare()).is_err());
+    assert!(saved(&nowhere, b"new", rescued().as_deref()).is_err());
     assert_eq!(names_in(dir.path()), ["taken.txt"]);
 }
 
@@ -293,10 +289,27 @@ fn a_folder_that_takes_no_new_file_still_lets_the_chosen_one_be_replaced() {
         std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(mode)).expect("set");
     };
     allow(0o500);
-    let done = saved(&at, b"after", &spare());
+    let done = saved(&at, b"after", rescued().as_deref());
     allow(0o700);
     done.expect("replaced in place");
     assert_eq!(std::fs::read(&at).expect("read"), b"after");
+}
+
+#[cfg(unix)]
+#[test]
+fn without_a_place_for_the_copy_the_chosen_file_is_left_as_it_was() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempfile::tempdir().expect("a folder");
+    let at = dir.path().join("nota.txt");
+    std::fs::write(&at, "before").expect("written");
+    let allow = |mode| {
+        std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(mode)).expect("set");
+    };
+    allow(0o500);
+    let done = saved(&at, b"after", None);
+    allow(0o700);
+    assert!(matches!(done, Err(Unsaved::Untouched(_))), "{done:?}");
+    assert_eq!(std::fs::read(&at).expect("read"), b"before");
 }
 
 fn interrupted(file: &mut File) -> std::io::Result<()> {
@@ -324,7 +337,79 @@ fn a_file_that_could_not_be_put_back_is_said_to_be_damaged() {
         std::fs::remove_dir_all(&spare).expect("the copy is gone");
         interrupted(file)
     });
-    assert!(matches!(done, Err(Unsaved::Damaged(_))), "{done:?}");
+    assert!(matches!(done, Err(Unsaved::Damaged(_, None))), "{done:?}");
+}
+
+fn beyond_repair(at: &Path, spare: &Path) -> PathBuf {
+    let done = in_place(at, spare, |file| {
+        interrupted(file).expect_err("it stops halfway");
+        *file = File::open(at)?;
+        Err(std::io::ErrorKind::StorageFull.into())
+    });
+    match done {
+        Err(Unsaved::Damaged(_, Some(copy))) => copy,
+        other => panic!("the copy is not said: {other:?}"),
+    }
+}
+
+#[test]
+fn a_file_that_could_not_be_put_back_leaves_its_copy_and_says_where() {
+    let dir = tempfile::tempdir().expect("a folder");
+    let (at, spare) = (dir.path().join("nota.txt"), dir.path().join("spare"));
+    std::fs::write(&at, "before").expect("written");
+    let copy = beyond_repair(&at, &spare);
+    assert_eq!(copy, spare.join("nota.txt"));
+    assert_eq!(std::fs::read(&copy).expect("read"), b"before");
+    assert_eq!(std::fs::read(&at).expect("read"), b"half");
+}
+
+#[test]
+fn a_copy_rescued_before_is_not_overwritten_by_the_next_one() {
+    let dir = tempfile::tempdir().expect("a folder");
+    let (at, spare) = (dir.path().join("nota.txt"), dir.path().join("spare"));
+    let copies = ["first", "second", "third"].map(|words| {
+        std::fs::write(&at, words).expect("written");
+        beyond_repair(&at, &spare)
+    });
+    let words = copies.map(|copy| std::fs::read_to_string(copy).expect("read"));
+    assert_eq!(words, ["first", "second", "third"]);
+    assert_eq!(
+        names_in(&spare),
+        ["nota (2).txt", "nota (3).txt", "nota.txt"]
+    );
+}
+
+#[test]
+fn a_file_replaced_in_place_leaves_no_copy_behind() {
+    let dir = tempfile::tempdir().expect("a folder");
+    let (at, spare) = (dir.path().join("nota.txt"), dir.path().join("spare"));
+    std::fs::write(&at, "before").expect("written");
+    in_place(&at, &spare, |file| file.write_all(b"after")).expect("replaced");
+    assert_eq!(std::fs::read(&at).expect("read"), b"after");
+    assert!(names_in(&spare).is_empty(), "the copy is not left behind");
+}
+
+#[test]
+fn a_rescued_copy_outlives_the_sweep_of_our_own_copies() {
+    let dir = tempfile::tempdir().expect("a folder");
+    let at = dir.path().join("nota.txt");
+    std::fs::write(&at, "before").expect("written");
+    let copy = beyond_repair(&at, &rescued().expect("a folder"));
+    let root = crate::copies::root();
+    let much_later = SystemTime::now() + crate::copies::KEPT_FOR * 48;
+    crate::copies::sweep(&root, much_later);
+    crate::copies::drop_private(&root);
+    assert_eq!(std::fs::read(copy).expect("read"), b"before");
+}
+
+#[test]
+fn the_notice_of_a_damaged_file_says_the_folder_its_copy_is_in() {
+    let copy = Path::new("a").join("long").join("way").join("CopyPaste");
+    let short = Path::new("CopyPaste").join("rescued");
+    let kept = Kept::Damaged(Some(copy.join("rescued").join("nota.txt")));
+    let said = kept.complaint().expect("a notice");
+    assert!(said.ends_with(&format!(" {}", short.display())), "{said}");
+    assert!(!said.contains("way"), "{said}");
 }
 
 #[test]
@@ -343,6 +428,6 @@ fn only_a_save_that_went_wrong_has_something_to_complain_about() {
     assert_eq!(Kept::Saved.complaint(), None);
     assert_eq!(Kept::Cancelled.complaint(), None);
     let failed = Kept::Failed.complaint().expect("a notice");
-    let damaged = Kept::Damaged.complaint().expect("a notice");
+    let damaged = Kept::Damaged(None).complaint().expect("a notice");
     assert_ne!(failed, damaged);
 }

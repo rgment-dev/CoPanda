@@ -38,6 +38,7 @@
   "saveTitle": "儲存為檔案",
   "saveOpen": "請先選擇另一個檔案的儲存位置",
   "saveDamaged": "無法儲存檔案，原有檔案已損毀",
+  "saveRescued": "檔案已損毀，完好副本在 {{folder}}",
   "formLater": "≈ {{seconds}} 秒 · 選擇時產生",
   "formLaterSoon": "< 1 秒 · 選擇時產生",
   "formMaking": "約剩 {{seconds}} 秒 · Esc 取消",

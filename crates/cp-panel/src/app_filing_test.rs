@@ -33,7 +33,7 @@ fn a_file_that_could_not_be_saved_brings_the_panel_back_with_the_complaint() {
     assert!(bench.panel.get_complaining());
     assert_eq!(
         Some(bench.panel.get_count_text().as_str()),
-        Kept::Failed.complaint()
+        Kept::Failed.complaint().as_deref()
     );
     assert_eq!(uses(&bench, id), 0);
 }
@@ -73,13 +73,13 @@ fn an_answer_that_comes_with_the_panel_open_again_leaves_it_open_and_aimed() {
     bench.panel.show().expect("the panel shows");
     let ahead = bench.app.state.borrow().ahead.clone();
     ahead.store(7, Ordering::Relaxed);
-    for kept in [Kept::Cancelled, Kept::Saved, Kept::Damaged] {
-        saved(&bench.panel, &bench.app.state, id, 42, kept);
+    for kept in [Kept::Cancelled, Kept::Saved, Kept::Damaged(None)] {
+        saved(&bench.panel, &bench.app.state, id, 42, kept.clone());
         assert!(bench.panel.window().is_visible(), "{kept:?}");
         assert_eq!(ahead.load(Ordering::Relaxed), 7, "{kept:?}");
     }
     assert_eq!(
         Some(bench.panel.get_count_text().as_str()),
-        Kept::Damaged.complaint()
+        Kept::Damaged(None).complaint().as_deref()
     );
 }
