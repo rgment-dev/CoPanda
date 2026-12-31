@@ -129,19 +129,20 @@ A rule for one app, for all its kinds or just one, which wins over the one for t
 
 All of this is explained in [[Backup and migration|Backup-and-Migration]].
 
-## About
-
-**Updates**
+## Updates
 
 - The version you have and whether a newer one exists: **Check now** and **Update**, with the progress of the download. The Store updates the Microsoft Store copy.
 - **Update automatically**: the new version installs when CoPanda starts, never while you use it.
 - **Get release candidates**: **Update** also offers the test versions, which come before a version is finished. It starts on when the copy you have is a test version. Turning it off keeps the one you have until the next stable version replaces it. Not on the Microsoft Store copy.
-- **Look for updates on its own**: on by default. Turned off, CoPanda asks nothing in the background and downloads nothing ahead; **Check now** still works. Not on the Microsoft Store copy.
-- **Your own update source**: an advanced option, behind **Set up**. An https address that serves CoPanda's signed feed, asked before ours; what it says is believed only with our signature. Leave it empty to use ours. See [[Privacy|Privacy#the-only-network-request]].
 
-**The rest**
+## Advanced
 
 - **If something goes wrong**: **Save a report…** and **Open the log**. See [[Troubleshooting|Troubleshooting#putting-together-a-report]].
+- **Check for new versions**: once a day, on by default. Turned off, CoPanda asks nothing in the background and downloads nothing ahead, so **Update automatically** has nothing to install; **Check now** still works. Not on the Microsoft Store copy.
+- **Your own update source**: an advanced option, behind **Set up**. An https address that serves CoPanda's signed feed, asked before ours; what it says is believed only with our signature. Leave it empty to use ours. See [[Privacy|Privacy#the-only-network-request]].
+
+## About
+
 - **Support**: give it a star, rate it on the Store, sponsor the project or buy me a coffee.
 - **Show the welcome**, and links to the repository, the privacy policy, the third-party notices and the licence texts.
 

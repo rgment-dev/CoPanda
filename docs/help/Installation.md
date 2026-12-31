@@ -19,7 +19,7 @@ CoPanda runs on **Windows** and **macOS**. There is no Linux or mobile version t
 winget install rgdevment.CoPanda
 ```
 
-Afterwards CoPanda updates itself from **Settings › About**, and `winget upgrade rgdevment.CoPanda` works too. `winget upgrade --all` leaves it alone.
+Afterwards CoPanda updates itself from **Settings › Updates**, and `winget upgrade rgdevment.CoPanda` works too. `winget upgrade --all` leaves it alone.
 
 **`.exe` installer**: download it from [GitHub Releases](https://github.com/rgment-dev/CoPanda/releases/latest). It's called `copanda-installer-<version>-windows-x86_64.exe`.
 
@@ -41,7 +41,7 @@ If you'd rather not see those warnings, use the Microsoft Store.
 brew tap rgment-dev/tap && brew trust rgment-dev/tap && brew install --cask rgment-dev/tap/copanda
 ```
 
-Afterwards CoPanda updates itself from **Settings › About**, and `brew upgrade --cask` keeps working too.
+Afterwards CoPanda updates itself from **Settings › Updates**, and `brew upgrade --cask` keeps working too.
 
 **`.dmg` image**: download it from [GitHub Releases](https://github.com/rgment-dev/CoPanda/releases/latest). There's one per chip:
 
@@ -62,7 +62,7 @@ brew tap rgment-dev/tap && brew trust rgment-dev/tap && brew install --cask rgme
 
 On Windows, test versions are marked *Pre-release* on [GitHub Releases](https://github.com/rgment-dev/CoPanda/releases). The Microsoft Store and winget only deliver stable versions.
 
-Already have CoPanda from GitHub, Homebrew or winget? Turn on **Get release candidates** in **Settings › About**, and **Update** offers the test versions too. Turning it off takes you back to the stable ones with the next stable version, without going back a version. The Microsoft Store copy doesn't have this option.
+Already have CoPanda from GitHub, Homebrew or winget? Turn on **Get release candidates** in **Settings › Updates**, and **Update** offers the test versions too. Turning it off takes you back to the stable ones with the next stable version, without going back a version. The Microsoft Store copy doesn't have this option.
 
 ## Requirements
 
@@ -94,7 +94,7 @@ Compare the result with the matching line in `SHA256SUMS`.
 ## Updates
 
 - **Microsoft Store**: the Store handles it. CoPanda checks nothing in the background; while **Settings** is open it asks the Store.
-- **Homebrew, winget and direct downloads**: CoPanda checks once a day while it's running, and when you press **Check now** in **Settings › About**. If there's a newer version, an **Update** button appears there: it downloads, verifies the signature, installs, and CoPanda restarts itself. With **Update automatically** on, the new version downloads on its own and installs the next time CoPanda starts.
+- **Homebrew, winget and direct downloads**: CoPanda checks once a day while it's running, and when you press **Check now** in **Settings › Updates**. If there's a newer version, an **Update** button appears there: it downloads, verifies the signature, installs, and CoPanda restarts itself. With **Update automatically** on, the new version downloads on its own and installs the next time CoPanda starts.
 
 Nothing is downloaded or installed unless you press **Update** or turn on **Update automatically**. Details in [[Privacy]].
 
