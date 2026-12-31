@@ -115,7 +115,7 @@ its own; see the next section.
 | **How often** | It looks 20 seconds after CoPanda starts, every hour, and when Settings opens, but asks only when the last answer is a day old or came from another version. It asks at once when you press **Check now**, switch **Get release candidates** or save your own source |
 | **Timeout** | 10 seconds for each request, and 30 seconds for the whole look |
 | **If it fails** | It tries again at the next turn |
-| **How to turn it off** | **Look for updates on its own**, in Settings › About. After that it asks only when you do one of the three things above or press **Update** |
+| **How to turn it off** | **Check for new versions**, in Settings › Advanced. After that it asks only when you do one of the three things above or press **Update** |
 
 **Everything is signed.** Each file of the feed carries an SLH-DSA signature
 (minisign), checked against public keys built into your copy. It names the file
@@ -253,7 +253,7 @@ no pin, is deleted.
 
 ## A report for a bug
 
-**Save a report…**, in Settings › About, writes a text file where you choose. It
+**Save a report…**, in Settings › Advanced, writes a text file where you choose. It
 is made on your computer and **never sent anywhere**.
 
 It holds:
