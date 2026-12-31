@@ -769,7 +769,6 @@ export type Looked = {
   looked: boolean;
   ready: Ready | null;
   notSold?: boolean;
-  replacesItself?: boolean;
 };
 
 export type Underway = { stage: "getting" | "installing"; far: number };

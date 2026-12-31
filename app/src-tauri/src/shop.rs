@@ -197,7 +197,6 @@ pub async fn looked(owner: Option<isize>, pressed: bool) -> Result<Looked, Strin
             looked: fresh && held.checked_at.is_some(),
             ready: last_said(HERE, &was),
             not_sold,
-            replaces_itself: false,
         });
     };
 
@@ -235,7 +234,6 @@ pub async fn looked(owner: Option<isize>, pressed: bool) -> Result<Looked, Strin
         looked: true,
         ready: verdict.ready,
         not_sold,
-        replaces_itself: false,
     })
 }
 

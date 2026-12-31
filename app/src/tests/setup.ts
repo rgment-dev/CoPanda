@@ -146,6 +146,9 @@ vi.mock("@tauri-apps/api/core", () => ({
     if (what === "install_route") {
       return Promise.resolve("download");
     }
+    if (what === "replaces_itself") {
+      return Promise.resolve(false);
+    }
     if (what === "update_install") {
       return Promise.resolve(null);
     }

@@ -67,7 +67,6 @@ pub struct Looked {
     pub looked: bool,
     pub ready: Option<Ready>,
     pub not_sold: bool,
-    pub replaces_itself: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -434,6 +433,7 @@ fn poured(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     file.sync_all()
 }
 
+#[tauri::command]
 pub fn replaces_itself() -> bool {
     self_installs(route()) && !mounted(std::env::current_exe().ok().as_deref())
 }
@@ -478,7 +478,6 @@ async fn looked_for_download(asked: bool) -> Result<Looked, String> {
             looked: held.checked_at.is_some(),
             ready: held.found.as_deref().and_then(|one| offered(one, route)),
             not_sold: false,
-            replaces_itself: replaces_itself(),
         });
     }
 
@@ -500,7 +499,6 @@ async fn looked_for_download(asked: bool) -> Result<Looked, String> {
         looked: true,
         ready: seen.as_deref().and_then(|one| offered(one, route)),
         not_sold: false,
-        replaces_itself: replaces_itself(),
     })
 }
 
