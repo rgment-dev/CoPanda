@@ -21,7 +21,7 @@ export default function Advanced({
   return (
     <>
       <h1>{t("railAdvanced")}</h1>
-      <p className="note">{t("advancedWhat")}</p>
+      <p className="sub">{t("advancedWhat")}</p>
       {trouble && <p className="alarm">{trouble}</p>}
       <Report onTrouble={setTrouble} />
       {kept && route === "download" && (

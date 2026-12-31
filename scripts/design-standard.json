@@ -249,9 +249,9 @@
           ".finish b",
           ".give b",
           ".tool b",
-          ".chips-order b",
           ".chip-name",
           ".tag-rule-how b",
+          ".bindings th",
           ".kinds th",
           ".kinds td",
           ".ready-who b",
@@ -293,7 +293,7 @@
     },
     "strong text": {
       "panel": { "size": "fs-body", "weight": "fw-title", "family": "font", "inks": ["body", "accent"], "texts": ["card.hit", "card.link-domain", "\"+\""] },
-      "settings": { "size": "--fs-body", "weight": "--fw-title", "family": "--ui", "inks": ["--ink", "--accent"], "selectors": [".line.newer .what > b", ".welcome-news b"] }
+      "settings": { "size": "--fs-body", "weight": "--fw-title", "family": "--ui", "inks": ["--ink", "--accent"], "selectors": [".line.newer .what > b", ".welcome-news b", ".chrome-brand"] }
     },
     "lead": {
       "settings": {
@@ -302,7 +302,7 @@
         "family": "--ui",
         "line": ["--lh-text", "--lh-read"],
         "inks": ["--ink", "--title", "--muted"],
-        "selectors": ["body", ".welcome-heading p", ".welcome-hello p", ".welcome-plus", ".ready-empty"]
+        "selectors": ["body", ".sub", ".welcome-heading p", ".welcome-hello p", ".welcome-plus", ".ready-empty"]
       }
     },
     "row": {
@@ -311,7 +311,7 @@
         "size": "--fs-body",
         "weight": ["--fw-body", "--fw-mid", "--fw-title"],
         "family": "--ui",
-        "inks": ["--ink", "--title", "--accent"],
+        "inks": ["--ink", "--title", "--accent", "--muted"],
         "selectors": [".rail button", ".font-options [role=\"option\"]", ".segment", ".token.mine span"],
         "line": "--lh-control"
       }
@@ -516,7 +516,7 @@
         "family": "--mono",
         "line": ["--lh-mono", "--lh-note"],
         "inks": ["--ink", "--muted", "--accent"],
-        "selectors": [".keys", ".path", ".bindings th", ".ready-cap kbd", ".welcome-spare button", ".welcome-use dt", ".welcome-version"]
+        "selectors": [".keys", ".path", ".ready-cap kbd", ".welcome-spare button", ".welcome-use dt", ".welcome-version"]
       }
     },
     "bubble text": { "why": "the person chooses its size in Settings", "panel": { "size": "free", "weight": "fw-body", "family": "font", "inks": ["body"], "texts": ["Bubble.text"] }, "settings": { "size": "--b-size", "weight": "--fw-body", "family": "--ui", "inks": ["--b-body"], "selectors": [".mock-bubble"] } },
@@ -531,7 +531,7 @@
       "settings": {
         "radius": "--r-card",
         "selectors": [
-          ".stage", ".card",
+          ".card",
           ".card > .hot:first-child",
           ".card > .hot:last-child",
           ".kinds thead th:first-child",
@@ -627,6 +627,8 @@
       "settings": {
         "radius": "--r-inset",
         "selectors": [
+          ".cap",
+          ".spare-one",
           ".segment",
           ".finish-sample",
           ".finish-sample i",
@@ -722,6 +724,7 @@
           "History.Shots",
           "KeepRules.KindRules",
           "KeepRules.AppRules",
+          "Keys.Caps",
           "Keys.Shortcut",
           "TagRule.TagRuleEditor",
           "Tokens.Tokens"

@@ -422,14 +422,13 @@ export default function Backup({ kept }: { kept: Kept | null }) {
   return (
     <>
       <h1>{t("railBackup")}</h1>
-
-      <DataFolder />
+      <p className="sub">{t("backupWhat")}</p>
 
       <Card says={t("bandCopies")}>
         <Line says={t("out")} told why={said ?? t("outWhy")}>
           <button
             type="button"
-            className="strong"
+            className="mild"
             disabled={!ready}
             {...whileBusy(busy !== null, out)}
           >
@@ -505,6 +504,8 @@ export default function Backup({ kept }: { kept: Kept | null }) {
           (crossed ?? trouble) && <Line says={t("former")} told why={crossed ?? trouble} />
         )}
       </Card>
+
+      <DataFolder />
     </>
   );
 }

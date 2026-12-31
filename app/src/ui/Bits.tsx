@@ -174,6 +174,7 @@ export function Segments<T extends string>({
   chosen,
   label,
   pick,
+  "aria-describedby": described,
 }: {
   name: string;
   says: string;
@@ -181,9 +182,10 @@ export function Segments<T extends string>({
   chosen: T;
   label: (one: T) => string;
   pick: (one: T) => void;
+  "aria-describedby"?: string;
 }) {
   return (
-    <div className="segments" role="radiogroup" aria-label={says}>
+    <div className="segments" role="radiogroup" aria-label={says} aria-describedby={described}>
       {all.map((one) => (
         <label key={one} className={one === chosen ? "segment on" : "segment"}>
           <input

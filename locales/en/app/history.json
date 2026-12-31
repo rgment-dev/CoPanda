@@ -1,4 +1,5 @@
 {
+  "historyWhat": "How much CoPanda keeps, and for how long.",
   "bandKeeps": "Limits",
   "keeps": "Keep",
   "keepsWhy": "Older items are deleted automatically. Pinned items never expire",
@@ -66,7 +67,7 @@
   "screenshotsOpen": "Open Privacy",
   "screenshotsMissing": "The folder macOS saves screenshots to cannot be found or read.",
   "screenshotsOff": "Turn off",
-  "chipsWhy": "Hiding a filter deletes nothing.",
+  "chipsWhy": "Which buttons show at the top of the panel. Hiding one deletes nothing.",
   "chipsPreview": "How it will look",
   "chipsAll": "All",
   "chipsNothing": "Nothing to filter yet",
@@ -83,7 +84,6 @@
   "chipsTaken": "That name belongs to a CoPanda kind or colour; pick another",
   "chipsUp": "Move {{name}} up",
   "chipsDown": "Move {{name}} down",
-  "chipsHide": "Hide {{name}}",
   "chipsShow": "Show {{name}}",
   "chipsForget": "Remove {{name}}, which no item has",
   "tagRuleOf": "Rule for {{name}}",

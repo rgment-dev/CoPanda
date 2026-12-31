@@ -1,4 +1,5 @@
 {
+  "historyWhat": "CoPanda 保存多少内容，以及保存多久。",
   "bandKeeps": "限制",
   "keeps": "保留时间",
   "keepsWhy": "过期内容会自动删除，固定的内容永不过期",
@@ -64,7 +65,7 @@
   "screenshotsOpen": "打开隐私设置",
   "screenshotsMissing": "找不到或无法读取 macOS 保存截图的文件夹。",
   "screenshotsOff": "关闭",
-  "chipsWhy": "隐藏筛选不会删除任何内容。",
+  "chipsWhy": "面板顶部显示哪些按钮。隐藏筛选不会删除任何内容。",
   "chipsPreview": "预览",
   "chipsAll": "全部",
   "chipsNothing": "还没有可筛选的内容",
@@ -81,7 +82,6 @@
   "chipsTaken": "这个名称已是 CoPanda 的类型或颜色，请换一个",
   "chipsUp": "上移{{name}}",
   "chipsDown": "下移{{name}}",
-  "chipsHide": "隐藏{{name}}",
   "chipsShow": "显示{{name}}",
   "chipsForget": "移除没有任何条目使用的{{name}}",
   "tagRuleOf": "{{name}}的规则",

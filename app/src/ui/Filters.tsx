@@ -29,8 +29,8 @@ import {
   tagRuleOf,
 } from "../core";
 import { currentLanguage, type Said, t } from "../locales";
-import { besideRow, Card, Segments } from "./Bits";
-import { Cross, Down, Eye, EyeOff, Grip, Pencil, Up } from "./Icons";
+import { besideRow, Card, Knob, Line, Segments } from "./Bits";
+import { Cross, Down, Grip, Pencil, Up } from "./Icons";
 import TagRuleEditor, { TagRuleSaid } from "./TagRule";
 
 const HUES: Record<string, [string, string]> = {
@@ -286,14 +286,6 @@ export default function Filters({ kept, change }: { kept: Kept; change: Change }
             </button>
           </>
         )}
-        <button
-          type="button"
-          className="chip-tool"
-          aria-label={t(one.hidden ? "chipsShow" : "chipsHide", { name: said })}
-          onClick={() => change({ "hidden-chips": chipsHidden(kept, one.key) })}
-        >
-          {one.hidden ? <EyeOff /> : <Eye />}
-        </button>
         {own && one.count === 0 && (
           <button
             type="button"
@@ -307,6 +299,11 @@ export default function Filters({ kept, change }: { kept: Kept; change: Change }
             <Cross />
           </button>
         )}
+        <Knob
+          on={!one.hidden}
+          says={t("chipsShow", { name: said })}
+          onPress={() => change({ "hidden-chips": chipsHidden(kept, one.key) })}
+        />
       </div>
     );
     return (
@@ -328,105 +325,101 @@ export default function Filters({ kept, change }: { kept: Kept; change: Change }
   return (
     <>
       <h1>{t("railFilters")}</h1>
+      <p className="sub">{t("chipsWhy")}</p>
 
-      <div className="two">
-        <div className="first">
-          <Card says={t("chipsKinds")} note={t("chipsWhy")}>
-            <ul ref={kindList} className="rows" aria-label={t("chipsKinds")}>
-              {shown.kinds.map((one, at) => row(one, false, at, shown.kinds.length))}
-            </ul>
-          </Card>
-        </div>
-
-        <div className="first">
-          <Card says={t("chipsPreview")}>
-            <div className="chips-preview">
-              <ul className="chips-strip" aria-label={t("chipsPreview")}>
-                <li className="chip-pill on">{t("chipsAll")}</li>
-                {strip.kinds.map((one) => (
-                  <li key={one.key} className="chip-pill">
-                    <Mark chip={one.key} />
-                    {chipName(one.key)}
-                    <span className="chip-count">{counted(one.count)}</span>
-                  </li>
-                ))}
-                {strip.kinds.length > 0 && strip.tags.length > 0 && (
-                  <li className="chips-divider" aria-hidden="true" />
-                )}
-                {strip.tags.map((one) => (
-                  <li key={one.key} className="chip-pill">
-                    <Mark chip={one.key} />
-                    {one.key}
-                    <span className="chip-count">{counted(one.count)}</span>
-                  </li>
-                ))}
-              </ul>
-              {strip.kinds.length + strip.tags.length === 0 && (
-                <div className="said-plain">{t("chipsNothing")}</div>
-              )}
-            </div>
-          </Card>
-
-          <div className="chips-order">
-            <b>{t("chipsOrder")}</b>
-            <Segments
-              name="chips-order"
-              says={t("chipsOrder")}
-              all={CHIPS_ORDERS}
-              chosen={kept["chips-order"] ?? "by-use"}
-              label={(one) => t(ORDER_SAID[one])}
-              pick={(one) => change({ "chips-order": one })}
-            />
-            <button type="button" className="mild" onClick={() => change(chipsReset())}>
-              {t("chipsReset")}
-            </button>
-          </div>
-
-          <Card says={t("chipsTags")}>
-            {shown.tags.length === 0 ? (
-              <p className="line bare">{t("chipsNoTags")}</p>
-            ) : (
-              <ul ref={tagList} className="rows" aria-label={t("chipsTags")}>
-                {shown.tags.map((one, at) => row(one, true, at, shown.tags.length))}
-              </ul>
-            )}
-            <form
-              className="line chips-new"
-              onSubmit={(event) => {
-                event.preventDefault();
-                create();
-              }}
-            >
-              <input
-                type="text"
-                className="field"
-                spellCheck={false}
-                autoComplete="off"
-                maxLength={80}
-                aria-label={t("chipsNewName")}
-                aria-invalid={refused !== null}
-                placeholder={t("chipsNewName")}
-                value={name}
-                onChange={(event) => {
-                  setName(event.target.value);
-                  setRefused(null);
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") clearName();
-                }}
-              />
-              <button type="submit" className="mild">
-                {t("chipsNew")}
-              </button>
-              {refused && (
-                <div className="alarm" role="alert">
-                  {refused}
-                </div>
-              )}
-            </form>
-          </Card>
-        </div>
+      <div className="card">
+        <Line says={t("chipsOrder")}>
+          <Segments
+            name="chips-order"
+            says={t("chipsOrder")}
+            all={CHIPS_ORDERS}
+            chosen={kept["chips-order"] ?? "by-use"}
+            label={(one) => t(ORDER_SAID[one])}
+            pick={(one) => change({ "chips-order": one })}
+          />
+          <button type="button" className="mild" onClick={() => change(chipsReset())}>
+            {t("chipsReset")}
+          </button>
+        </Line>
       </div>
+
+      <Card says={t("chipsPreview")}>
+        <div className="chips-preview">
+          <ul className="chips-strip" aria-label={t("chipsPreview")}>
+            <li className="chip-pill on">{t("chipsAll")}</li>
+            {strip.kinds.map((one) => (
+              <li key={one.key} className="chip-pill">
+                <Mark chip={one.key} />
+                {chipName(one.key)}
+                <span className="chip-count">{counted(one.count)}</span>
+              </li>
+            ))}
+            {strip.kinds.length > 0 && strip.tags.length > 0 && (
+              <li className="chips-divider" aria-hidden="true" />
+            )}
+            {strip.tags.map((one) => (
+              <li key={one.key} className="chip-pill">
+                <Mark chip={one.key} />
+                {one.key}
+                <span className="chip-count">{counted(one.count)}</span>
+              </li>
+            ))}
+          </ul>
+          {strip.kinds.length + strip.tags.length === 0 && (
+            <div className="said-plain">{t("chipsNothing")}</div>
+          )}
+        </div>
+      </Card>
+
+      <Card says={t("chipsKinds")}>
+        <ul ref={kindList} className="rows" aria-label={t("chipsKinds")}>
+          {shown.kinds.map((one, at) => row(one, false, at, shown.kinds.length))}
+        </ul>
+      </Card>
+
+      <Card says={t("chipsTags")}>
+        {shown.tags.length === 0 ? (
+          <p className="line bare">{t("chipsNoTags")}</p>
+        ) : (
+          <ul ref={tagList} className="rows" aria-label={t("chipsTags")}>
+            {shown.tags.map((one, at) => row(one, true, at, shown.tags.length))}
+          </ul>
+        )}
+        <form
+          className="line chips-new"
+          onSubmit={(event) => {
+            event.preventDefault();
+            create();
+          }}
+        >
+          <input
+            type="text"
+            className="field"
+            spellCheck={false}
+            autoComplete="off"
+            maxLength={80}
+            aria-label={t("chipsNewName")}
+            aria-invalid={refused !== null}
+            placeholder={t("chipsNewName")}
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value);
+              setRefused(null);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") clearName();
+            }}
+          />
+          <button type="submit" className="mild">
+            {t("chipsNew")}
+          </button>
+          {refused && (
+            <div className="alarm" role="alert">
+              {refused}
+            </div>
+          )}
+        </form>
+      </Card>
     </>
   );
 }
