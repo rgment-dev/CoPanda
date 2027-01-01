@@ -4,7 +4,7 @@
   "packageManager": "pnpm@12.15.0",
   "repository": "github:rgment-dev/CoPanda",
   "devDependencies": {
-    "markdownlint-cli2": "^0.24.0"
+    "markdownlint-cli2": "^0.25.0"
   },
   "scripts": {
     "prepare": "git config --get core.hooksPath || git config core.hooksPath hooks || echo the hooks are not set: this is not a git clone",
